@@ -9,6 +9,180 @@ class PdfEditingController {
 
   static final Map<String, List<List<int>>> _undo = {};
 
+  /// Applies a user-drawn gesture in the PDF viewport's coordinate space.
+  /// The viewer fits the page to its width and centers short pages vertically.
+  static Future<void> applyAnnotationGesture(
+    String path,
+    int pageNumber,
+    String tool,
+    List<Offset> viewportPoints,
+    Size viewportSize,
+    Color color, {
+    String? text,
+  }) => _edit(path, (document) {
+    if (viewportPoints.isEmpty) return;
+    final page = _page(document, pageNumber);
+    final pageSize = page.getClientSize();
+    final scale = viewportSize.width / pageSize.width;
+    final renderedHeight = pageSize.height * scale;
+    final top = renderedHeight < viewportSize.height
+        ? (viewportSize.height - renderedHeight) / 2
+        : 0.0;
+    final pageRect = Rect.fromLTWH(0, top, viewportSize.width, renderedHeight);
+    final points = viewportPoints.where(pageRect.contains).map((point) {
+      final local = Offset(point.dx - pageRect.left, point.dy - pageRect.top);
+      return Offset(
+        (local.dx / scale).clamp(0.0, pageSize.width),
+        (local.dy / scale).clamp(0.0, pageSize.height),
+      );
+    }).toList();
+    if (points.isEmpty) return;
+    final first = points.first;
+    final argb = color.toARGB32();
+    final red = (argb >> 16) & 0xFF;
+    final green = (argb >> 8) & 0xFF;
+    final blue = argb & 0xFF;
+    final pdfColor = PdfColor(red, green, blue);
+    final left = points
+        .map((point) => point.dx)
+        .reduce((a, b) => a < b ? a : b);
+    final right = points
+        .map((point) => point.dx)
+        .reduce((a, b) => a > b ? a : b);
+    final topEdge = points
+        .map((point) => point.dy)
+        .reduce((a, b) => a < b ? a : b);
+    final bottom = points
+        .map((point) => point.dy)
+        .reduce((a, b) => a > b ? a : b);
+
+    switch (tool) {
+      case 'Highlight' || 'Underline' || 'Strikethrough':
+        final selection = points.length == 1
+            ? Rect.fromCenter(center: first, width: 36, height: 26)
+            : Rect.fromLTRB(left, topEdge, right, bottom).inflate(7);
+        final selectedWords =
+            PdfTextExtractor(document)
+                .extractTextLines(
+                  startPageIndex: pageNumber - 1,
+                  endPageIndex: pageNumber - 1,
+                )
+                .expand((line) => line.wordCollection)
+                .where((word) => word.bounds.overlaps(selection))
+                .toList()
+              ..sort((a, b) {
+                final byLine = a.bounds.top.compareTo(b.bounds.top);
+                return byLine != 0
+                    ? byLine
+                    : a.bounds.left.compareTo(b.bounds.left);
+              });
+        final markupBounds = selectedWords.isEmpty
+            ? <Rect>[
+                Rect.fromLTRB(
+                  left,
+                  topEdge,
+                  right > left ? right : left + 72,
+                  bottom > topEdge ? bottom : topEdge + 14,
+                ),
+              ]
+            : selectedWords.map((word) => word.bounds).toList();
+        final selectedText = selectedWords.map((word) => word.text).join(' ');
+        final type = switch (tool) {
+          'Underline' => PdfTextMarkupAnnotationType.underline,
+          'Strikethrough' => PdfTextMarkupAnnotationType.strikethrough,
+          _ => PdfTextMarkupAnnotationType.highlight,
+        };
+        page.annotations.add(
+          PdfTextMarkupAnnotation(
+            markupBounds.first,
+            selectedText.isEmpty ? (text ?? tool) : selectedText,
+            pdfColor,
+            opacity: tool == 'Highlight' ? .42 : 1,
+            setAppearance: true,
+            boundsCollection: markupBounds,
+            textMarkupAnnotationType: type,
+          ),
+        );
+      case 'Pen' || 'Pencil' || 'Eraser':
+        final erase = tool == 'Eraser';
+        if (erase) {
+          for (final point in points) {
+            final area = Rect.fromCircle(center: point, radius: 13);
+            for (var index = page.annotations.count - 1; index >= 0; index--) {
+              final annotation = page.annotations[index];
+              if (annotation.text == 'pdfedit-ink' &&
+                  annotation.bounds.overlaps(area)) {
+                page.annotations.remove(annotation);
+              }
+            }
+          }
+        } else {
+          final width = tool == 'Pencil' ? 1.2 : 2.6;
+          final segments = points.length == 1
+              ? <(Offset, Offset)>[(first, first + const Offset(1, 1))]
+              : <(Offset, Offset)>[
+                  for (var i = 0; i < points.length - 1; i++)
+                    (points[i], points[i + 1]),
+                ];
+          for (final (start, end) in segments) {
+            page.annotations.add(
+              PdfLineAnnotation(
+                [
+                  start.dx.round(),
+                  start.dy.round(),
+                  end.dx.round(),
+                  end.dy.round(),
+                ],
+                'pdfedit-ink',
+                color: pdfColor,
+                opacity: 1,
+                border: PdfAnnotationBorder(width),
+                setAppearance: true,
+                lineIntent: PdfLineIntent.lineDimension,
+              ),
+            );
+          }
+        }
+      case 'Shape':
+        final bounds = Rect.fromLTRB(
+          left,
+          topEdge,
+          right > left ? right : left + 80,
+          bottom > topEdge ? bottom : topEdge + 50,
+        );
+        page.graphics.drawRectangle(
+          pen: PdfPen(pdfColor, width: 3),
+          brush: PdfSolidBrush(PdfColor(red, green, blue, 90)),
+          bounds: bounds,
+        );
+      case 'Comment':
+        final note = text ?? '';
+        final bounds = Rect.fromLTWH(first.dx, first.dy, 180, 46);
+        page.graphics.drawRectangle(
+          brush: PdfSolidBrush(pdfColor),
+          bounds: bounds,
+        );
+        page.graphics.drawString(
+          note,
+          PdfStandardFont(PdfFontFamily.helvetica, 11),
+          brush: PdfBrushes.black,
+          bounds: bounds.deflate(6),
+        );
+      case 'Add Text':
+        page.graphics.drawString(
+          text ?? '',
+          PdfStandardFont(PdfFontFamily.helvetica, 16),
+          brush: PdfSolidBrush(pdfColor),
+          bounds: Rect.fromLTWH(
+            first.dx,
+            first.dy,
+            pageSize.width - first.dx - 20,
+            48,
+          ),
+        );
+    }
+  });
+
   static Future<void> addText(String path, int pageNumber, String text) =>
       _edit(path, (document) {
         final page = _page(document, pageNumber);
@@ -25,63 +199,79 @@ class PdfEditingController {
   static Future<void> addImage(String path, int pageNumber, String imagePath) =>
       _edit(path, (document) {
         final page = _page(document, pageNumber);
-        final size = page.getClientSize();
         final image = PdfBitmap(File(imagePath).readAsBytesSync());
-        final scale = <double>[1, 220 / image.width, 180 / image.height]
-            .reduce((smallest, value) => smallest < value ? smallest : value);
+        final scale = <double>[
+          1,
+          220 / image.width,
+          180 / image.height,
+        ].reduce((smallest, value) => smallest < value ? smallest : value);
         final double width = image.width * scale;
         final double height = image.height * scale;
-        page.graphics.drawImage(
-          image,
-          Rect.fromLTWH(36, 96, width, height),
-        );
+        page.graphics.drawImage(image, Rect.fromLTWH(36, 96, width, height));
       });
 
-  static Future<void> addMarkup(
-    String path,
-    int pageNumber,
-    String kind,
-  ) => _edit(path, (document) {
-    final page = _page(document, pageNumber);
-    final size = page.getClientSize();
-    final bounds = Rect.fromLTWH(
-      36,
-      (size.height * .52).clamp(36.0, size.height - 48),
-      size.width - 72,
-      18,
-    );
-    final type = switch (kind) {
-      'Underline' => PdfTextMarkupAnnotationType.underline,
-      'Strikethrough' => PdfTextMarkupAnnotationType.strikethrough,
-      _ => PdfTextMarkupAnnotationType.highlight,
-    };
-    final color = switch (kind) {
-      'Underline' => PdfColor(45, 135, 80),
-      'Strikethrough' => PdfColor(225, 65, 65),
-      _ => PdfColor(255, 225, 40),
-    };
-    page.annotations.add(PdfTextMarkupAnnotation(
-      bounds,
-      'Added $kind',
-      color,
-      textMarkupAnnotationType: type,
-      setAppearance: true,
-    ));
-  });
+  static Future<void> addMarkup(String path, int pageNumber, String kind) =>
+      _edit(path, (document) {
+        final page = _page(document, pageNumber);
+        final size = page.getClientSize();
+        final bounds = Rect.fromLTWH(
+          36,
+          (size.height * .52).clamp(36.0, size.height - 48),
+          size.width - 72,
+          18,
+        );
+        final type = switch (kind) {
+          'Underline' => PdfTextMarkupAnnotationType.underline,
+          'Strikethrough' => PdfTextMarkupAnnotationType.strikethrough,
+          _ => PdfTextMarkupAnnotationType.highlight,
+        };
+        final color = switch (kind) {
+          'Underline' => PdfColor(45, 135, 80),
+          'Strikethrough' => PdfColor(225, 65, 65),
+          _ => PdfColor(255, 225, 40),
+        };
+        page.annotations.add(
+          PdfTextMarkupAnnotation(
+            bounds,
+            'Added $kind',
+            color,
+            textMarkupAnnotationType: type,
+            setAppearance: true,
+          ),
+        );
+      });
 
   static Future<void> addMark(String path, int pageNumber, String mark) =>
       _edit(path, (document) {
         final page = _page(document, pageNumber);
         final size = page.getClientSize();
-        final color = mark == '✕' ? PdfColor(220, 45, 45) : PdfColor(40, 150, 75);
+        final color = mark == '✕'
+            ? PdfColor(220, 45, 45)
+            : PdfColor(40, 150, 75);
         final pen = PdfPen(color, width: 5);
         final center = Offset(size.width - 52, 70);
         if (mark == '✕') {
-          page.graphics.drawLine(pen, center + const Offset(-13, -13), center + const Offset(13, 13));
-          page.graphics.drawLine(pen, center + const Offset(-13, 13), center + const Offset(13, -13));
+          page.graphics.drawLine(
+            pen,
+            center + const Offset(-13, -13),
+            center + const Offset(13, 13),
+          );
+          page.graphics.drawLine(
+            pen,
+            center + const Offset(-13, 13),
+            center + const Offset(13, -13),
+          );
         } else {
-          page.graphics.drawLine(pen, center + const Offset(-14, 0), center + const Offset(-3, 12));
-          page.graphics.drawLine(pen, center + const Offset(-3, 12), center + const Offset(17, -14));
+          page.graphics.drawLine(
+            pen,
+            center + const Offset(-14, 0),
+            center + const Offset(-3, 12),
+          );
+          page.graphics.drawLine(
+            pen,
+            center + const Offset(-3, 12),
+            center + const Offset(17, -14),
+          );
         }
       });
 
@@ -93,16 +283,20 @@ class PdfEditingController {
             ? PdfColor(220, 45, 45)
             : PdfColor(45, 145, 85);
         final rect = Rect.fromLTWH(size.width - 170, 115, 145, 34);
-        page.graphics.drawRectangle(
-          pen: PdfPen(color, width: 2),
-          bounds: rect,
-        );
+        page.graphics.drawRectangle(pen: PdfPen(color, width: 2), bounds: rect);
         page.graphics.drawString(
           label.toUpperCase(),
-          PdfStandardFont(PdfFontFamily.helvetica, 12, style: PdfFontStyle.bold),
+          PdfStandardFont(
+            PdfFontFamily.helvetica,
+            12,
+            style: PdfFontStyle.bold,
+          ),
           brush: PdfSolidBrush(color),
           bounds: rect,
-          format: PdfStringFormat(alignment: PdfTextAlignment.center, lineAlignment: PdfVerticalAlignment.middle),
+          format: PdfStringFormat(
+            alignment: PdfTextAlignment.center,
+            lineAlignment: PdfVerticalAlignment.middle,
+          ),
         );
       });
 
@@ -110,7 +304,12 @@ class PdfEditingController {
       _edit(path, (document) {
         final page = _page(document, pageNumber);
         final size = page.getClientSize();
-        final bounds = Rect.fromLTWH(36, size.height * .62, size.width - 72, 46);
+        final bounds = Rect.fromLTWH(
+          36,
+          size.height * .62,
+          size.width - 72,
+          46,
+        );
         page.graphics.drawRectangle(
           brush: PdfSolidBrush(PdfColor(255, 249, 196)),
           pen: PdfPen(PdfColor(230, 190, 40)),
@@ -124,32 +323,35 @@ class PdfEditingController {
         );
       });
 
-  static Future<void> whiteout(String path, int pageNumber) => _edit(
-    path,
-    (document) {
-      final page = _page(document, pageNumber);
-      final size = page.getClientSize();
-      page.graphics.drawRectangle(
-        brush: PdfBrushes.white,
-        bounds: Rect.fromLTWH(36, size.height * .52, size.width - 72, 28),
-      );
-    },
-  );
-
-  static Future<void> drawStroke(String path, int pageNumber, List<Offset> points, {bool pencil = false}) =>
+  static Future<void> whiteout(String path, int pageNumber) =>
       _edit(path, (document) {
-        if (points.length < 2) throw StateError('Draw a line before saving.');
         final page = _page(document, pageNumber);
         final size = page.getClientSize();
-        final color = pencil ? PdfColor(90, 110, 145) : PdfColor(35, 75, 145);
-        final pen = PdfPen(color, width: pencil ? 1.3 : 2.5);
-        final left = size.width * .08, top = size.height * .38;
-        final drawWidth = size.width * .84, drawHeight = size.height * .3;
-        Offset mapPoint(Offset point) => Offset(left + point.dx * drawWidth, top + point.dy * drawHeight);
-        for (var i = 0; i < points.length - 1; i++) {
-          page.graphics.drawLine(pen, mapPoint(points[i]), mapPoint(points[i + 1]));
-        }
+        page.graphics.drawRectangle(
+          brush: PdfBrushes.white,
+          bounds: Rect.fromLTWH(36, size.height * .52, size.width - 72, 28),
+        );
       });
+
+  static Future<void> drawStroke(
+    String path,
+    int pageNumber,
+    List<Offset> points, {
+    bool pencil = false,
+  }) => _edit(path, (document) {
+    if (points.length < 2) throw StateError('Draw a line before saving.');
+    final page = _page(document, pageNumber);
+    final size = page.getClientSize();
+    final color = pencil ? PdfColor(90, 110, 145) : PdfColor(35, 75, 145);
+    final pen = PdfPen(color, width: pencil ? 1.3 : 2.5);
+    final left = size.width * .08, top = size.height * .38;
+    final drawWidth = size.width * .84, drawHeight = size.height * .3;
+    Offset mapPoint(Offset point) =>
+        Offset(left + point.dx * drawWidth, top + point.dy * drawHeight);
+    for (var i = 0; i < points.length - 1; i++) {
+      page.graphics.drawLine(pen, mapPoint(points[i]), mapPoint(points[i + 1]));
+    }
+  });
 
   static Future<void> addSignature(String path, int pageNumber, String name) =>
       _edit(path, (document) {
@@ -157,7 +359,11 @@ class PdfEditingController {
         final size = page.getClientSize();
         page.graphics.drawString(
           name,
-          PdfStandardFont(PdfFontFamily.helvetica, 24, style: PdfFontStyle.italic),
+          PdfStandardFont(
+            PdfFontFamily.helvetica,
+            24,
+            style: PdfFontStyle.italic,
+          ),
           brush: PdfBrushes.black,
           bounds: Rect.fromLTWH(40, size.height - 100, size.width - 80, 42),
         );
@@ -183,7 +389,8 @@ class PdfEditingController {
 
   static Future<void> deletePages(String path, Iterable<int> pageNumbers) =>
       _edit(path, (document) {
-        final indexes = pageNumbers.map((page) => page - 1).toSet().toList()..sort((a, b) => b.compareTo(a));
+        final indexes = pageNumbers.map((page) => page - 1).toSet().toList()
+          ..sort((a, b) => b.compareTo(a));
         if (indexes.length >= document.pages.count) {
           throw StateError('A PDF must keep at least one page.');
         }
@@ -194,19 +401,21 @@ class PdfEditingController {
         }
       });
 
-  static Future<void> rotatePages(String path, Iterable<int> pageNumbers) =>
-      _edit(path, (document) {
-        for (final number in pageNumbers) {
-          if (number < 1 || number > document.pages.count) continue;
-          final page = document.pages[number - 1];
-          page.rotation = switch (page.rotation) {
-            PdfPageRotateAngle.rotateAngle0 => PdfPageRotateAngle.rotateAngle90,
-            PdfPageRotateAngle.rotateAngle90 => PdfPageRotateAngle.rotateAngle180,
-            PdfPageRotateAngle.rotateAngle180 => PdfPageRotateAngle.rotateAngle270,
-            PdfPageRotateAngle.rotateAngle270 => PdfPageRotateAngle.rotateAngle0,
-          };
-        }
-      });
+  static Future<void> rotatePages(
+    String path,
+    Iterable<int> pageNumbers,
+  ) => _edit(path, (document) {
+    for (final number in pageNumbers) {
+      if (number < 1 || number > document.pages.count) continue;
+      final page = document.pages[number - 1];
+      page.rotation = switch (page.rotation) {
+        PdfPageRotateAngle.rotateAngle0 => PdfPageRotateAngle.rotateAngle90,
+        PdfPageRotateAngle.rotateAngle90 => PdfPageRotateAngle.rotateAngle180,
+        PdfPageRotateAngle.rotateAngle180 => PdfPageRotateAngle.rotateAngle270,
+        PdfPageRotateAngle.rotateAngle270 => PdfPageRotateAngle.rotateAngle0,
+      };
+    }
+  });
 
   static Future<bool> undo(String path) async {
     final history = _undo[path];
@@ -222,7 +431,10 @@ class PdfEditingController {
     return document.pages[pageNumber - 1];
   }
 
-  static Future<void> _edit(String path, void Function(PdfDocument) action) async {
+  static Future<void> _edit(
+    String path,
+    void Function(PdfDocument) action,
+  ) async {
     final file = File(path);
     final sourceBytes = await file.readAsBytes();
     final document = PdfDocument(inputBytes: sourceBytes);
