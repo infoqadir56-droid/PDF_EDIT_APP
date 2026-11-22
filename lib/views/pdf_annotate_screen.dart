@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../controllers/pdf_editing_controller.dart';
 import '../models/library_item.dart';
+import 'pdf_edit_actions.dart';
 import 'pdf_editor_screen.dart';
 
 class PdfAnnotateScreen extends StatelessWidget {
@@ -14,12 +17,16 @@ class PdfAnnotateScreen extends StatelessWidget {
         mode: PdfEditorMode.annotate,
         onModeSelected: onModeSelected,
         onMore: onMore,
-        toolbarBuilder: (_) => const _AnnotateToolbar(),
+        toolbarBuilder: (_, page, onChanged) => _AnnotateToolbar(item: item, page: page, onChanged: onChanged),
       );
 }
 
 class _AnnotateToolbar extends StatefulWidget {
-  const _AnnotateToolbar();
+  const _AnnotateToolbar({required this.item, required this.page, required this.onChanged});
+  final LibraryItem item;
+  final int page;
+  final VoidCallback onChanged;
+
   @override
   State<_AnnotateToolbar> createState() => _AnnotateToolbarState();
 }
@@ -45,11 +52,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
           scrollDirection: Axis.horizontal,
           child: Row(children: [
             for (var i = 0; i < _tools.length; i++) _tool(context, i),
-            IconButton(
-              tooltip: 'Undo',
-              onPressed: () => _message(context, 'Nothing to undo yet.'),
-              icon: const Icon(Icons.undo_rounded, color: Colors.black38),
-            ),
+            IconButton(tooltip: 'Undo', onPressed: () => _undo(context), icon: const Icon(Icons.undo_rounded, color: Colors.black54)),
           ]),
         ),
       );
@@ -59,28 +62,49 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     return Tooltip(
       message: label,
       child: InkWell(
-        onTap: () {
+        onTap: () async {
           setState(() => _selected = index);
-          if (index >= 6) _message(context, '$label needs a PDF editing engine.');
+          switch (label) {
+            case 'Highlight' || 'Underline' || 'Strikethrough':
+              await runPdfEdit(context, () => PdfEditingController.addMarkup(widget.item.path, widget.page, label), widget.onChanged);
+            case 'Pen' || 'Pencil':
+              final points = await askForStroke(context);
+              if (points != null && context.mounted) {
+                await runPdfEdit(context, () => PdfEditingController.drawStroke(widget.item.path, widget.page, points, pencil: label == 'Pencil'), widget.onChanged);
+              }
+            case 'Eraser':
+              await runPdfEdit(context, () => PdfEditingController.whiteout(widget.item.path, widget.page), widget.onChanged);
+            case 'Comment':
+              final text = await askForText(context, title: 'Add a comment');
+              if (text != null && context.mounted) {
+                await runPdfEdit(context, () => PdfEditingController.addComment(widget.item.path, widget.page, text), widget.onChanged);
+              }
+            case 'Add Text':
+              await addTextToPdf(context, widget.item.path, widget.page, widget.onChanged);
+          }
         },
         child: Container(
           width: 45,
           height: 40,
           margin: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
-            color: _selected == index ? (color ?? Colors.transparent) : Colors.transparent,
-            border: _selected == index && color == null
-                ? const Border(bottom: BorderSide(color: Color(0xFF2F80ED), width: 2))
-                : null,
-            borderRadius: BorderRadius.circular(4),
+            color: _selected == index ? (color ?? const Color(0xFFE8F1FF)) : Colors.transparent,
+            borderRadius: BorderRadius.circular(7),
           ),
-          child: Icon(icon, size: 22, color: Colors.black54),
+          child: Icon(icon, size: 22, color: const Color(0xFF555B66)),
         ),
       ),
     );
   }
 
-  void _message(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
-      );
+  Future<void> _undo(BuildContext context) async {
+    final undone = await PdfEditingController.undo(widget.item.path);
+    if (!context.mounted) return;
+    if (undone) {
+      widget.onChanged();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Last PDF change undone.')));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nothing to undo yet.')));
+    }
+  }
 }

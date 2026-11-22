@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../controllers/pdf_editing_controller.dart';
 import '../models/library_item.dart';
+import 'pdf_edit_actions.dart';
 import 'pdf_editor_screen.dart';
 
 class PdfOrganizePagesScreen extends StatelessWidget {
@@ -14,13 +16,21 @@ class PdfOrganizePagesScreen extends StatelessWidget {
         mode: PdfEditorMode.organize,
         onModeSelected: onModeSelected,
         onMore: onMore,
-        toolbarBuilder: (pageCount) => _OrganizeToolbar(pageCount: pageCount),
+        toolbarBuilder: (pageCount, currentPage, onChanged) => _OrganizeToolbar(
+          pageCount: pageCount,
+          currentPage: currentPage,
+          item: item,
+          onChanged: onChanged,
+        ),
       );
 }
 
 class _OrganizeToolbar extends StatefulWidget {
-  const _OrganizeToolbar({required this.pageCount});
+  const _OrganizeToolbar({required this.pageCount, required this.currentPage, required this.item, required this.onChanged});
   final int pageCount;
+  final int currentPage;
+  final LibraryItem item;
+  final VoidCallback onChanged;
   @override
   State<_OrganizeToolbar> createState() => _OrganizeToolbarState();
 }
@@ -72,14 +82,14 @@ class _OrganizeToolbarState extends State<_OrganizeToolbar> {
             _action(context, Icons.copy_outlined, 'Duplicate'),
             _action(context, Icons.delete_outline_rounded, 'Delete'),
             _action(context, Icons.rotate_right_rounded, 'Rotate'),
-            IconButton(onPressed: () => _message(context, 'Nothing to undo yet.'), icon: const Icon(Icons.undo_rounded, color: Colors.black38)),
+            IconButton(onPressed: () => _undo(context), icon: const Icon(Icons.undo_rounded, color: Colors.black54)),
           ]),
         ),
       );
 
   Widget _action(BuildContext context, IconData icon, String label) => IconButton(
         tooltip: label,
-        onPressed: () => _message(context, '$label needs a PDF editing engine.'),
+        onPressed: () => _perform(context, label),
         icon: Icon(icon, size: 23, color: Colors.black54),
       );
 
@@ -111,7 +121,33 @@ class _OrganizeToolbarState extends State<_OrganizeToolbar> {
         }
       });
 
-  void _message(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
+  Future<void> _perform(BuildContext context, String action) async {
+    final pages = _selectedPages.isEmpty ? <int>{widget.currentPage} : _selectedPages;
+    switch (action) {
+      case 'Insert page':
+        await runPdfEdit(context, () => PdfEditingController.insertBlankPage(widget.item.path, widget.currentPage), widget.onChanged);
+      case 'Duplicate':
+        // Duplicate from the end toward the beginning so each insertion does
+        // not shift the page numbers that are still waiting to be copied.
+        for (final page in pages.toList()..sort((a, b) => b.compareTo(a))) {
+          await runPdfEdit(context, () => PdfEditingController.duplicatePage(widget.item.path, page), widget.onChanged);
+        }
+      case 'Delete':
+        await runPdfEdit(context, () => PdfEditingController.deletePages(widget.item.path, pages), widget.onChanged);
+        setState(_selectedPages.clear);
+      case 'Rotate':
+        await runPdfEdit(context, () => PdfEditingController.rotatePages(widget.item.path, pages), widget.onChanged);
+    }
+  }
+
+  Future<void> _undo(BuildContext context) async {
+    final undone = await PdfEditingController.undo(widget.item.path);
+    if (!context.mounted) return;
+    if (undone) {
+      widget.onChanged();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Last PDF change undone.')));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nothing to undo yet.')));
+    }
+  }
 }

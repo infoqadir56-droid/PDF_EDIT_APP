@@ -16,7 +16,7 @@ class PdfEditorScreen extends StatefulWidget {
 
   final LibraryItem item;
   final PdfEditorMode mode;
-  final Widget Function(int pageCount) toolbarBuilder;
+  final Widget Function(int pageCount, int currentPage, VoidCallback onChanged) toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
   final VoidCallback onMore;
 
@@ -25,7 +25,9 @@ class PdfEditorScreen extends StatefulWidget {
 }
 
 class _PdfEditorScreenState extends State<PdfEditorScreen> {
-  int _pageCount = 0;
+  int _pageCount = 0, _currentPage = 1, _revision = 0;
+
+  void _documentChanged() => setState(() => _revision++);
 
   String get _title => switch (widget.mode) {
         PdfEditorMode.annotate => 'Annotate',
@@ -44,12 +46,14 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
               Expanded(
                 child: Column(
                   children: [
-                    widget.toolbarBuilder(_pageCount),
+                    widget.toolbarBuilder(_pageCount, _currentPage, _documentChanged),
                     Expanded(
                       child: PdfReaderCanvas(
+                        key: ValueKey(_revision),
                         filePath: widget.item.path,
                         showControls: false,
                         onPageCount: (count) => setState(() => _pageCount = count),
+                        onPageChanged: (page) => setState(() => _currentPage = page),
                       ),
                     ),
                   ],

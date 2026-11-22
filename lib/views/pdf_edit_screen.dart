@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/library_item.dart';
+import 'pdf_edit_actions.dart';
 import 'pdf_editor_screen.dart';
 
 class PdfEditScreen extends StatefulWidget {
@@ -20,10 +21,10 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
         mode: PdfEditorMode.edit,
         onModeSelected: widget.onModeSelected,
         onMore: widget.onMore,
-        toolbarBuilder: (_) => _toolbar(context),
+        toolbarBuilder: (_, page, onChanged) => _toolbar(context, page, onChanged),
       );
 
-  Widget _toolbar(BuildContext context) => Column(children: [
+  Widget _toolbar(BuildContext context, int page, VoidCallback onChanged) => Column(children: [
         Container(
           height: 42,
           color: const Color(0xFFF5F5F5),
@@ -35,9 +36,9 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
         SizedBox(
           height: 46,
           child: InkWell(
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(_imageTab ? 'Choose an image to add.' : 'Text placement needs a PDF editing engine.')),
-            ),
+            onTap: () => _imageTab
+                ? addImageToPdf(context, widget.item.path, page, onChanged)
+                : addTextToPdf(context, widget.item.path, page, onChanged),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(_imageTab ? Icons.image_outlined : Icons.text_fields_rounded, color: const Color(0xFF2F80ED)),
               const SizedBox(width: 9),
