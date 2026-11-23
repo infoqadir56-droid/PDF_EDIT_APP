@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
+import 'package:pdfrx/pdfrx.dart' as pr;
 import '../../models/pdf_view_settings.dart';
 
+typedef PdfPageGestureHandler =
+    Future<void> Function(int pageNumber, List<Offset> points, Size pageSize);
+
 class PdfReaderCanvas extends StatefulWidget {
-  const PdfReaderCanvas({super.key, required this.filePath, this.onPageChanged, this.onPageCount, this.onControllerReady, this.showControls = true, this.scrollDirection = Axis.vertical, this.pageBackground = Colors.white, this.brightness = 0, this.paperTheme = PdfPaperTheme.original});
+  const PdfReaderCanvas({
+    super.key,
+    required this.filePath,
+    this.onPageChanged,
+    this.onPageCount,
+    this.onControllerReady,
+    this.showControls = true,
+    this.scrollDirection = Axis.vertical,
+    this.pageBackground = Colors.white,
+    this.brightness = 0,
+    this.paperTheme = PdfPaperTheme.original,
+    this.annotationAwareRenderer = false,
+    this.onPageGesture,
+  });
   final String filePath;
   final ValueChanged<int>? onPageChanged;
   final ValueChanged<int>? onPageCount;
@@ -13,46 +30,309 @@ class PdfReaderCanvas extends StatefulWidget {
   final Color pageBackground;
   final double brightness;
   final PdfPaperTheme paperTheme;
+  final bool annotationAwareRenderer;
+  final PdfPageGestureHandler? onPageGesture;
   @override
   State<PdfReaderCanvas> createState() => _PdfReaderCanvasState();
 }
 
 class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
-  late final PdfControllerPinch _controller = PdfControllerPinch(document: PdfDocument.openFile(widget.filePath));
+  PdfControllerPinch? _controller;
+  late final pr.PdfViewerController _annotationController =
+      pr.PdfViewerController();
   int _page = 1, _pageCount = 0;
   Object? _error;
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) widget.onControllerReady?.call(_controller); }); }
+  void initState() {
+    super.initState();
+    if (!widget.annotationAwareRenderer) {
+      _controller = PdfControllerPinch(
+        document: PdfDocument.openFile(widget.filePath),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller != null) {
+          widget.onControllerReady?.call(_controller!);
+        }
+      });
+    }
+  }
+
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
   @override
-  Widget build(BuildContext context) => Column(children: [
-    Expanded(child: _error == null ? ColorFiltered(colorFilter: _viewFilter, child: PdfViewPinch(controller: _controller,
-      scrollDirection: widget.scrollDirection,
-      backgroundDecoration: BoxDecoration(color: widget.pageBackground),
-      onPageChanged: (page) { setState(() => _page = page); widget.onPageChanged?.call(page); },
-      onDocumentLoaded: (document) { setState(() => _pageCount = document.pagesCount); widget.onPageCount?.call(document.pagesCount); },
-      onDocumentError: (error) => setState(() => _error = error),
-    )) : Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.picture_as_pdf_rounded, size: 48, color: Color(0xFFD75D57)),
-      const SizedBox(height: 12), const Text('Could not display this PDF', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-      const SizedBox(height: 6), Text('The file may be damaged or protected.\n$_error', textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54, fontSize: 12)),
-    ])))),
-    if (widget.showControls && _pageCount > 1) Container(height: 46, color: Colors.white, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      IconButton(onPressed: _page > 1 ? () => _controller.previousPage(duration: const Duration(milliseconds: 180), curve: Curves.easeOut) : null, icon: const Icon(Icons.chevron_left_rounded)),
-      Text('$_page / $_pageCount', style: const TextStyle(fontSize: 13, color: Colors.black54)),
-      IconButton(onPressed: _page < _pageCount ? () => _controller.nextPage(duration: const Duration(milliseconds: 180), curve: Curves.easeOut) : null, icon: const Icon(Icons.chevron_right_rounded)),
-    ])),
-  ]);
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(
+        child: _error == null
+            ? ColorFiltered(
+                colorFilter: _viewFilter,
+                child: widget.annotationAwareRenderer
+                    ? pr.PdfViewer.file(
+                        widget.filePath,
+                        controller: _annotationController,
+                        params: pr.PdfViewerParams(
+                          margin: 0,
+                          backgroundColor: widget.pageBackground,
+                          annotationRenderingMode:
+                              pr.PdfAnnotationRenderingMode.annotationAndForms,
+                          onPageChanged: (page) {
+                            if (page == null) return;
+                            setState(() => _page = page);
+                            widget.onPageChanged?.call(page);
+                          },
+                          onDocumentLoadFinished: (_, succeeded) {
+                            if (!succeeded || !_annotationController.isReady) {
+                              if (mounted) {
+                                setState(() => _error = 'Could not load this PDF.');
+                              }
+                              return;
+                            }
+                            final count = _annotationController.pageCount;
+                            if (mounted) setState(() => _pageCount = count);
+                            widget.onPageCount?.call(count);
+                          },
+                          pageOverlaysBuilder: widget.onPageGesture == null
+                              ? null
+                              : (context, pageRect, page) => [
+                                  _PdfPageGestureLayer(
+                                    key: ValueKey(page.pageNumber),
+                                    onGesture: (points, size) =>
+                                        widget.onPageGesture!(
+                                          page.pageNumber,
+                                          points,
+                                          size,
+                                        ),
+                                  ),
+                                ],
+                        ),
+                      )
+                    : PdfViewPinch(
+                        controller: _controller!,
+                        scrollDirection: widget.scrollDirection,
+                        backgroundDecoration: BoxDecoration(
+                          color: widget.pageBackground,
+                        ),
+                        onPageChanged: (page) {
+                          setState(() => _page = page);
+                          widget.onPageChanged?.call(page);
+                        },
+                        onDocumentLoaded: (document) {
+                          setState(() => _pageCount = document.pagesCount);
+                          widget.onPageCount?.call(document.pagesCount);
+                        },
+                        onDocumentError: (error) =>
+                            setState(() => _error = error),
+                      ),
+              )
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.picture_as_pdf_rounded,
+                        size: 48,
+                        color: Color(0xFFD75D57),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Could not display this PDF',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'The file may be damaged or protected.\n$_error',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+      ),
+      if (widget.showControls && _pageCount > 1)
+        Container(
+          height: 46,
+          color: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                onPressed: _page > 1
+                    ? () => _controller!.previousPage(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOut,
+                      )
+                    : null,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Text(
+                '$_page / $_pageCount',
+                style: const TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              IconButton(
+                onPressed: _page < _pageCount
+                    ? () => _controller!.nextPage(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOut,
+                      )
+                    : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
 
   ColorFilter get _viewFilter {
     final b = widget.brightness * 255;
     final matrix = switch (widget.paperTheme) {
-      PdfPaperTheme.night => <double>[-1, 0, 0, 0, 255 + b, 0, -1, 0, 0, 255 + b, 0, 0, -1, 0, 255 + b, 0, 0, 0, 1, 0],
-      PdfPaperTheme.sepia => <double>[0.393, 0.769, 0.189, 0, b, 0.349, 0.686, 0.168, 0, b, 0.272, 0.534, 0.131, 0, b, 0, 0, 0, 1, 0],
-      PdfPaperTheme.green => <double>[0.9, 0.08, 0, 0, b, 0.04, 0.92, 0.04, 0, b, 0, 0.08, 0.9, 0, b, 0, 0, 0, 1, 0],
+      PdfPaperTheme.night => <double>[
+        -1,
+        0,
+        0,
+        0,
+        255 + b,
+        0,
+        -1,
+        0,
+        0,
+        255 + b,
+        0,
+        0,
+        -1,
+        0,
+        255 + b,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ],
+      PdfPaperTheme.sepia => <double>[
+        0.393,
+        0.769,
+        0.189,
+        0,
+        b,
+        0.349,
+        0.686,
+        0.168,
+        0,
+        b,
+        0.272,
+        0.534,
+        0.131,
+        0,
+        b,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ],
+      PdfPaperTheme.green => <double>[
+        0.9,
+        0.08,
+        0,
+        0,
+        b,
+        0.04,
+        0.92,
+        0.04,
+        0,
+        b,
+        0,
+        0.08,
+        0.9,
+        0,
+        b,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ],
       _ => <double>[1, 0, 0, 0, b, 0, 1, 0, 0, b, 0, 0, 1, 0, b, 0, 0, 0, 1, 0],
     };
     return ColorFilter.matrix(matrix);
   }
+}
+
+class _PdfPageGestureLayer extends StatefulWidget {
+  const _PdfPageGestureLayer({super.key, required this.onGesture});
+
+  final Future<void> Function(List<Offset> points, Size pageSize) onGesture;
+
+  @override
+  State<_PdfPageGestureLayer> createState() => _PdfPageGestureLayerState();
+}
+
+class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
+  final List<Offset> _points = [];
+
+  Future<void> _finish(Size size) async {
+    if (_points.isEmpty) return;
+    final points = List<Offset>.of(_points);
+    setState(_points.clear);
+    await widget.onGesture(points, size);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final size = constraints.biggest;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (details) => widget.onGesture([details.localPosition], size),
+        onPanStart: (details) => setState(
+          () => _points
+            ..clear()
+            ..add(details.localPosition),
+        ),
+        onPanUpdate: (details) =>
+            setState(() => _points.add(details.localPosition)),
+        onPanEnd: (_) => _finish(size),
+        child: CustomPaint(
+          painter: _PdfGesturePreviewPainter(_points),
+          child: const SizedBox.expand(),
+        ),
+      );
+    },
+  );
+}
+
+class _PdfGesturePreviewPainter extends CustomPainter {
+  const _PdfGesturePreviewPainter(this.points);
+  final List<Offset> points;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final paint = Paint()
+      ..color = const Color(0xAA2F80ED)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final point in points.skip(1)) {
+      path.lineTo(point.dx, point.dy);
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PdfGesturePreviewPainter oldDelegate) => true;
 }

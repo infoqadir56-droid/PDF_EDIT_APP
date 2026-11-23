@@ -5,7 +5,7 @@ import 'widgets/pdf_reader_canvas.dart';
 enum PdfEditorMode { annotate, edit, organize, fillSign }
 
 typedef PdfCanvasGestureHandler =
-    Future<void> Function(List<Offset> points, Size viewportSize);
+    Future<void> Function(List<Offset> points, Size pageSize, int pageNumber);
 
 class PdfEditorScreen extends StatefulWidget {
   const PdfEditorScreen({
@@ -63,40 +63,23 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                   (handler) => setState(() => _gestureHandler = handler),
                 ),
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Stack(
-                      children: [
-                        Positioned.fill(
-                          child: PdfReaderCanvas(
-                            key: ValueKey(_revision),
-                            filePath: widget.item.path,
-                            showControls: false,
-                            onPageCount: (count) =>
-                                setState(() => _pageCount = count),
-                            onPageChanged: (page) =>
-                                setState(() => _currentPage = page),
-                          ),
-                        ),
-                        if (_gestureHandler != null)
-                          Positioned.fill(
-                            child: _CanvasGestureLayer(
-                              onGesture: (points) async {
-                                final handler = _gestureHandler;
-                                if (handler != null) {
-                                  await handler(
-                                    points,
-                                    Size(
-                                      constraints.maxWidth,
-                                      constraints.maxHeight,
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                      ],
+                  child: PdfReaderCanvas(
+                    key: ValueKey(_revision),
+                    filePath: widget.item.path,
+                    showControls: false,
+                    annotationAwareRenderer: true,
+                    onPageCount: (count) => setState(() => _pageCount = count),
+                    onPageChanged: (page) =>
+                        setState(() => _currentPage = page),
+                    onPageGesture: _gestureHandler == null
+                        ? null
+                        : (page, points, size) async {
+                            final handler = _gestureHandler;
+                            if (handler != null) {
+                              await handler(points, size, page);
+                            }
+                          },
                     ),
-                  ),
                 ),
               ],
             ),
@@ -173,62 +156,4 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
       ],
     ),
   );
-}
-
-class _CanvasGestureLayer extends StatefulWidget {
-  const _CanvasGestureLayer({required this.onGesture});
-  final Future<void> Function(List<Offset> points) onGesture;
-
-  @override
-  State<_CanvasGestureLayer> createState() => _CanvasGestureLayerState();
-}
-
-class _CanvasGestureLayerState extends State<_CanvasGestureLayer> {
-  final List<Offset> _points = [];
-
-  void _finish() {
-    if (_points.isNotEmpty) widget.onGesture(List.of(_points));
-    setState(_points.clear);
-  }
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTapUp: (details) => widget.onGesture([details.localPosition]),
-    onPanStart: (details) => setState(
-      () => _points
-        ..clear()
-        ..add(details.localPosition),
-    ),
-    onPanUpdate: (details) =>
-        setState(() => _points.add(details.localPosition)),
-    onPanEnd: (_) => _finish(),
-    child: CustomPaint(
-      painter: _GesturePreviewPainter(_points),
-      child: const SizedBox.expand(),
-    ),
-  );
-}
-
-class _GesturePreviewPainter extends CustomPainter {
-  const _GesturePreviewPainter(this.points);
-  final List<Offset> points;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-    final paint = Paint()
-      ..color = const Color(0xAA2F80ED)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final point in points.skip(1)) {
-      path.lineTo(point.dx, point.dy);
-    }
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GesturePreviewPainter oldDelegate) => true;
 }

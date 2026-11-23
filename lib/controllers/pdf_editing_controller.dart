@@ -9,31 +9,25 @@ class PdfEditingController {
 
   static final Map<String, List<List<int>>> _undo = {};
 
-  /// Applies a user-drawn gesture in the PDF viewport's coordinate space.
-  /// The viewer fits the page to its width and centers short pages vertically.
+  /// Applies a user gesture captured in the rendered PDF page's coordinates.
   static Future<void> applyAnnotationGesture(
     String path,
     int pageNumber,
     String tool,
     List<Offset> viewportPoints,
-    Size viewportSize,
+    Size renderedPageSize,
     Color color, {
     String? text,
   }) => _edit(path, (document) {
     if (viewportPoints.isEmpty) return;
     final page = _page(document, pageNumber);
     final pageSize = page.getClientSize();
-    final scale = viewportSize.width / pageSize.width;
-    final renderedHeight = pageSize.height * scale;
-    final top = renderedHeight < viewportSize.height
-        ? (viewportSize.height - renderedHeight) / 2
-        : 0.0;
-    final pageRect = Rect.fromLTWH(0, top, viewportSize.width, renderedHeight);
-    final points = viewportPoints.where(pageRect.contains).map((point) {
-      final local = Offset(point.dx - pageRect.left, point.dy - pageRect.top);
+    final scaleX = pageSize.width / renderedPageSize.width;
+    final scaleY = pageSize.height / renderedPageSize.height;
+    final points = viewportPoints.map((point) {
       return Offset(
-        (local.dx / scale).clamp(0.0, pageSize.width),
-        (local.dy / scale).clamp(0.0, pageSize.height),
+        (point.dx * scaleX).clamp(0.0, pageSize.width),
+        (point.dy * scaleY).clamp(0.0, pageSize.height),
       );
     }).toList();
     if (points.isEmpty) return;

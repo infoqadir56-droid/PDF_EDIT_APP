@@ -78,8 +78,10 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          for (final (icon, label) in _tools) _tool(icon, label, dark),
-          _colorButton(dark),
+          for (final (icon, label) in _tools) ...[
+            _tool(icon, label, dark),
+            if (_selected == label && label != 'Eraser') _colorButton(dark),
+          ],
           IconButton(
             tooltip: 'Undo',
             onPressed: () => _undo(context),
@@ -117,25 +119,12 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
               Icon(
                 icon,
                 size: 23,
-                color: dark ? Colors.white70 : const Color(0xFF60656D),
+                color: selected
+                    ? const Color(0xFF2F80ED)
+                    : dark
+                    ? Colors.white70
+                    : const Color(0xFF60656D),
               ),
-              if (selected)
-                Positioned(
-                  right: 5,
-                  top: 10,
-                  child: Container(
-                    width: 11,
-                    height: 11,
-                    decoration: BoxDecoration(
-                      color: _color,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: dark ? Colors.white : Colors.white,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
@@ -145,19 +134,24 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
 
   Widget _colorButton(bool dark) => InkWell(
     onTap: () => _chooseColor(),
-    child: SizedBox(
-      width: 43,
+    child: Container(
+      width: 42,
+      height: 52,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF25272B) : const Color(0xFFE8EDF4),
+        border: const Border(
+          bottom: BorderSide(color: Color(0xFF2F80ED), width: 2),
+        ),
+      ),
       child: Center(
         child: Container(
-          width: 23,
-          height: 23,
+          width: 25,
+          height: 25,
           decoration: BoxDecoration(
             color: _color,
             shape: BoxShape.circle,
-            border: Border.all(
-              color: dark ? Colors.white70 : Colors.black26,
-              width: 1,
-            ),
+            border: Border.all(color: dark ? Colors.white : Colors.black26),
           ),
         ),
       ),
@@ -167,7 +161,8 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   void _selectTool(String tool) {
     setState(() => _selected = tool);
     widget.onGestureHandlerChanged(
-      (points, size) => _applyGesture(tool, points, size),
+      (points, size, pageNumber) =>
+          _applyGesture(tool, points, size, pageNumber),
     );
   }
 
@@ -175,6 +170,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     String tool,
     List<Offset> points,
     Size size,
+    int pageNumber,
   ) async {
     if (!mounted) return;
     String? text;
@@ -192,7 +188,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
       context,
       () => PdfEditingController.applyAnnotationGesture(
         widget.item.path,
-        widget.page,
+        pageNumber,
         tool,
         points,
         size,
