@@ -83,7 +83,7 @@ class PdfEditingController {
       annotation.bounds.width,
       annotation.bounds.height,
     );
-    appearance.graphics.drawString(
+    appearance.graphics!.drawString(
       text,
       PdfStandardFont(PdfFontFamily.helvetica, 16),
       brush: PdfBrushes.black,
@@ -124,7 +124,7 @@ class PdfEditingController {
     );
     page.annotations.add(annotation);
     final appearance = PdfTemplate(bounds.width, bounds.height);
-    appearance.graphics.drawImage(
+    appearance.graphics!.drawImage(
       image,
       Rect.fromLTWH(0, 0, bounds.width, bounds.height),
     );
