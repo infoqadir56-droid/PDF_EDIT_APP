@@ -36,7 +36,7 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     selectedObjectBounds: _selectedObject?.bounds,
     selectedObjectPage: _selectedObject == null ? null : _selectedPage,
     selectedObjectPageSize: _selectedObject?.pageSize,
-    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged) {
+    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _) {
       _onDocumentChanged = onChanged;
       if (!_selectionHandlerInstalled) {
         _selectionHandlerInstalled = true;
@@ -50,7 +50,8 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     },
   );
 
-  int? get _selectedPage => _selectedObject == null ? null : _selectedPageNumber;
+  int? get _selectedPage =>
+      _selectedObject == null ? null : _selectedPageNumber;
   int? _selectedPageNumber;
 
   Widget _toolbar(
@@ -87,16 +88,16 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
             onTap: () => _imageTab
                 ? _chooseImage(onGestureHandlerChanged)
                 : _startTextPlacement(onGestureHandlerChanged),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                _imageTab ? Icons.image_outlined : Icons.text_fields_rounded,
-                color: const Color(0xFF2F80ED),
-              ),
-              const SizedBox(width: 9),
-              Text(_imageTab ? 'Add Image' : 'Add Text'),
-            ],
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  _imageTab ? Icons.image_outlined : Icons.text_fields_rounded,
+                  color: const Color(0xFF2F80ED),
+                ),
+                const SizedBox(width: 9),
+                Text(_imageTab ? 'Add Image' : 'Add Text'),
+              ],
             ),
           ),
         ),
@@ -242,7 +243,9 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
           0.0,
           pageSize.height - selected.bounds.height,
         );
-        nextBounds = selected.bounds.shift(Offset(left - selected.bounds.left, top - selected.bounds.top));
+        nextBounds = selected.bounds.shift(
+          Offset(left - selected.bounds.left, top - selected.bounds.top),
+        );
       } else {
         return;
       }

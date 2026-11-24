@@ -6,6 +6,7 @@ enum PdfEditorMode { annotate, edit, organize, fillSign }
 
 typedef PdfCanvasGestureHandler =
     Future<void> Function(List<Offset> points, Size pageSize, int pageNumber);
+typedef PdfCanvasSelection = ({Rect bounds, int page, Size pageSize});
 
 class PdfEditorScreen extends StatefulWidget {
   const PdfEditorScreen({
@@ -27,6 +28,7 @@ class PdfEditorScreen extends StatefulWidget {
     int currentPage,
     VoidCallback onChanged,
     ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged,
+    ValueChanged<PdfCanvasSelection?> onSelectionChanged,
   )
   toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
@@ -42,6 +44,7 @@ class PdfEditorScreen extends StatefulWidget {
 class _PdfEditorScreenState extends State<PdfEditorScreen> {
   int _pageCount = 0, _currentPage = 1, _revision = 0;
   PdfCanvasGestureHandler? _gestureHandler;
+  PdfCanvasSelection? _selection;
 
   void _documentChanged() => setState(() => _revision++);
 
@@ -67,6 +70,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                   _currentPage,
                   _documentChanged,
                   (handler) => setState(() => _gestureHandler = handler),
+                  (selection) => setState(() => _selection = selection),
                 ),
                 Expanded(
                   child: PdfReaderCanvas(
@@ -77,9 +81,12 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                     onPageCount: (count) => setState(() => _pageCount = count),
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),
-                    selectedObjectBounds: widget.selectedObjectBounds,
-                    selectedObjectPage: widget.selectedObjectPage,
-                    selectedObjectPageSize: widget.selectedObjectPageSize,
+                    selectedObjectBounds:
+                        _selection?.bounds ?? widget.selectedObjectBounds,
+                    selectedObjectPage:
+                        _selection?.page ?? widget.selectedObjectPage,
+                    selectedObjectPageSize:
+                        _selection?.pageSize ?? widget.selectedObjectPageSize,
                     onPageGesture: _gestureHandler == null
                         ? null
                         : (page, points, size) async {
@@ -88,7 +95,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                               await handler(points, size, page);
                             }
                           },
-                    ),
+                  ),
                 ),
               ],
             ),

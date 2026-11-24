@@ -46,6 +46,8 @@ class PdfEditingController {
   static String? _editableType(String? subject) {
     if (subject == 'pdfedit:text') return 'text';
     if (subject == 'pdfedit:image') return 'image';
+    if (subject == 'pdfedit:comment') return 'comment';
+    if (subject == 'pdfedit:shape') return 'shape';
     return null;
   }
 
@@ -78,7 +80,10 @@ class PdfEditingController {
     _drawEditableText(annotation, text);
   });
 
-  static void _drawEditableText(PdfRectangleAnnotation annotation, String text) {
+  static void _drawEditableText(
+    PdfRectangleAnnotation annotation,
+    String text,
+  ) {
     final appearance = PdfTemplate(
       annotation.bounds.width,
       annotation.bounds.height,
@@ -87,7 +92,12 @@ class PdfEditingController {
       text,
       PdfStandardFont(PdfFontFamily.helvetica, 16),
       brush: PdfBrushes.black,
-      bounds: Rect.fromLTWH(2, 2, annotation.bounds.width - 4, annotation.bounds.height - 4),
+      bounds: Rect.fromLTWH(
+        2,
+        2,
+        annotation.bounds.width - 4,
+        annotation.bounds.height - 4,
+      ),
     );
     annotation.appearance.normal = appearance;
   }
@@ -101,8 +111,11 @@ class PdfEditingController {
   ) => _edit(path, (document) {
     final page = _page(document, pageNumber);
     final image = PdfBitmap(File(imagePath).readAsBytesSync());
-    final scale = <double>[1, 220 / image.width, 180 / image.height]
-        .reduce((smallest, value) => smallest < value ? smallest : value);
+    final scale = <double>[
+      1,
+      220 / image.width,
+      180 / image.height,
+    ].reduce((smallest, value) => smallest < value ? smallest : value);
     final width = image.width * scale;
     final height = image.height * scale;
     final pageSize = page.getClientSize();
@@ -141,7 +154,8 @@ class PdfEditingController {
     final page = _page(document, pageNumber);
     for (var index = 0; index < page.annotations.count; index++) {
       final annotation = page.annotations[index];
-      if (annotation.author != id || _editableType(annotation.subject) == null) {
+      if (annotation.author != id ||
+          _editableType(annotation.subject) == null) {
         continue;
       }
       annotation.bounds = bounds;
@@ -162,7 +176,8 @@ class PdfEditingController {
     final page = _page(document, pageNumber);
     for (var index = page.annotations.count - 1; index >= 0; index--) {
       final annotation = page.annotations[index];
-      if (annotation.author == id && _editableType(annotation.subject) != null) {
+      if (annotation.author == id &&
+          _editableType(annotation.subject) != null) {
         page.annotations.remove(annotation);
       }
     }
@@ -177,6 +192,7 @@ class PdfEditingController {
     Size renderedPageSize,
     Color color, {
     String? text,
+    String? objectId,
   }) => _edit(path, (document) {
     if (viewportPoints.isEmpty) return;
     final page = _page(document, pageNumber);
@@ -211,9 +227,6 @@ class PdfEditingController {
 
     switch (tool) {
       case 'Highlight' || 'Underline' || 'Strikethrough':
-        final selection = points.length == 1
-            ? Rect.fromCenter(center: first, width: 36, height: 26)
-            : Rect.fromLTRB(left, topEdge, right, bottom).inflate(7);
         final selectedWords =
             PdfTextExtractor(document)
                 .extractTextLines(
@@ -221,7 +234,11 @@ class PdfEditingController {
                   endPageIndex: pageNumber - 1,
                 )
                 .expand((line) => line.wordCollection)
-                .where((word) => word.bounds.overlaps(selection))
+                .where(
+                  (word) => points.length == 1
+                      ? word.bounds.inflate(8).contains(first)
+                      : _gestureTouchesBounds(points, word.bounds.inflate(6)),
+                )
                 .toList()
               ..sort((a, b) {
                 final byLine = a.bounds.top.compareTo(b.bounds.top);
@@ -278,13 +295,17 @@ class PdfEditingController {
                     (points[i], points[i + 1]),
                 ];
           for (final (start, end) in segments) {
+            // PdfLineAnnotation endpoints use a bottom-left origin while
+            // the viewer gesture coordinates start at the top-left.
+            final pdfStart = Offset(start.dx, pageSize.height - start.dy);
+            final pdfEnd = Offset(end.dx, pageSize.height - end.dy);
             page.annotations.add(
               PdfLineAnnotation(
                 [
-                  start.dx.round(),
-                  start.dy.round(),
-                  end.dx.round(),
-                  end.dy.round(),
+                  pdfStart.dx.round(),
+                  pdfStart.dy.round(),
+                  pdfEnd.dx.round(),
+                  pdfEnd.dy.round(),
                 ],
                 'pdfedit-ink',
                 color: pdfColor,
@@ -303,24 +324,66 @@ class PdfEditingController {
           right > left ? right : left + 80,
           bottom > topEdge ? bottom : topEdge + 50,
         );
-        page.graphics.drawRectangle(
-          pen: PdfPen(pdfColor, width: 3),
-          brush: PdfSolidBrush(PdfColor(red, green, blue, 90)),
-          bounds: bounds,
+        final shape = PdfRectangleAnnotation(
+          bounds,
+          'pdfedit-shape',
+          author: objectId,
+          subject: 'pdfedit:shape',
+          color: pdfColor,
+          innerColor: PdfColor(red, green, blue, 90),
+          border: PdfAnnotationBorder(3),
+          setAppearance: true,
         );
+        page.annotations.add(shape);
       case 'Comment':
         final note = text ?? '';
-        final bounds = Rect.fromLTWH(first.dx, first.dy, 180, 46);
-        page.graphics.drawRectangle(
-          brush: PdfSolidBrush(pdfColor),
-          bounds: bounds,
+        final origin = Offset(
+          first.dx.clamp(0.0, pageSize.width - 48).toDouble(),
+          first.dy.clamp(0.0, pageSize.height - 30).toDouble(),
         );
-        page.graphics.drawString(
+        final maxWidth = pageSize.width - origin.dx;
+        final longestLine = note
+            .split('\n')
+            .fold<int>(
+              0,
+              (width, line) => line.length > width ? line.length : width,
+            );
+        final width = (longestLine * 6.8 + 18).clamp(48.0, maxWidth).toDouble();
+        final charsPerLine = ((width - 12) / 6.5)
+            .floor()
+            .clamp(1, 10000)
+            .toInt();
+        final lineCount = note
+            .split('\n')
+            .fold<int>(
+              0,
+              (count, line) =>
+                  count +
+                  (line.length / charsPerLine).ceil().clamp(1, 10000).toInt(),
+            );
+        final height = (lineCount * 15.0 + 12)
+            .clamp(30.0, pageSize.height - origin.dy)
+            .toDouble();
+        final bounds = Rect.fromLTWH(origin.dx, origin.dy, width, height);
+        final comment = PdfRectangleAnnotation(
+          bounds,
+          note,
+          author: objectId,
+          subject: 'pdfedit:comment',
+          color: pdfColor,
+          innerColor: pdfColor,
+          border: PdfAnnotationBorder(0),
+          setAppearance: true,
+        );
+        page.annotations.add(comment);
+        final appearance = PdfTemplate(bounds.width, bounds.height);
+        appearance.graphics!.drawString(
           note,
           PdfStandardFont(PdfFontFamily.helvetica, 11),
           brush: PdfBrushes.black,
-          bounds: bounds.deflate(6),
+          bounds: Rect.fromLTWH(6, 6, bounds.width - 12, bounds.height - 12),
         );
+        comment.appearance.normal = appearance;
       case 'Add Text':
         page.graphics.drawString(
           text ?? '',
@@ -335,6 +398,21 @@ class PdfEditingController {
         );
     }
   });
+
+  static bool _gestureTouchesBounds(List<Offset> points, Rect bounds) {
+    if (points.length == 1) return bounds.contains(points.single);
+    for (var segment = 0; segment < points.length - 1; segment++) {
+      final start = points[segment];
+      final end = points[segment + 1];
+      final distance = (end - start).distance;
+      final steps = (distance / 4).ceil().clamp(1, 500);
+      for (var step = 0; step <= steps; step++) {
+        final point = Offset.lerp(start, end, step / steps)!;
+        if (bounds.contains(point)) return true;
+      }
+    }
+    return false;
+  }
 
   static Future<void> addText(String path, int pageNumber, String text) =>
       _edit(path, (document) {

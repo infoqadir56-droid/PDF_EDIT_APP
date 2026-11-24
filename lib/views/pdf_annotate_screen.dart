@@ -22,13 +22,15 @@ class PdfAnnotateScreen extends StatelessWidget {
     mode: PdfEditorMode.annotate,
     onModeSelected: onModeSelected,
     onMore: onMore,
-    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged) =>
-        _AnnotateToolbar(
-          item: item,
-          page: page,
-          onChanged: onChanged,
-          onGestureHandlerChanged: onGestureHandlerChanged,
-        ),
+    toolbarBuilder:
+        (_, page, onChanged, onGestureHandlerChanged, onSelectionChanged) =>
+            _AnnotateToolbar(
+              item: item,
+              page: page,
+              onChanged: onChanged,
+              onGestureHandlerChanged: onGestureHandlerChanged,
+              onSelectionChanged: onSelectionChanged,
+            ),
   );
 }
 
@@ -38,11 +40,13 @@ class _AnnotateToolbar extends StatefulWidget {
     required this.page,
     required this.onChanged,
     required this.onGestureHandlerChanged,
+    required this.onSelectionChanged,
   });
   final LibraryItem item;
   final int page;
   final VoidCallback onChanged;
   final ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged;
+  final ValueChanged<PdfCanvasSelection?> onSelectionChanged;
 
   @override
   State<_AnnotateToolbar> createState() => _AnnotateToolbarState();
@@ -51,6 +55,8 @@ class _AnnotateToolbar extends StatefulWidget {
 class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   String? _selected;
   Color _color = const Color(0xFFFFEB00);
+  EditablePdfObject? _selectedObject;
+  int? _selectedObjectPage;
 
   static const _tools = <(IconData, String)>[
     (Icons.highlight_rounded, 'Highlight'),
@@ -81,6 +87,30 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
             _tool(icon, label, dark),
             if (_selected == label && label != 'Eraser') _colorButton(dark),
           ],
+          if (_selectedObject != null)
+            IconButton(
+              tooltip: 'Delete selected object',
+              onPressed: () async {
+                final selected = _selectedObject!;
+                final page = _selectedObjectPage!;
+                await runPdfEdit(
+                  context,
+                  () => PdfEditingController.deleteEditableObject(
+                    widget.item.path,
+                    page,
+                    selected.id,
+                  ),
+                  widget.onChanged,
+                );
+                if (!mounted) return;
+                setState(() {
+                  _selectedObject = null;
+                  _selectedObjectPage = null;
+                });
+                widget.onSelectionChanged(null);
+              },
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
           IconButton(
             tooltip: 'Undo',
             onPressed: () => _undo(context),
@@ -160,12 +190,8 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   void _selectTool(String tool) {
     setState(() => _selected = tool);
     widget.onGestureHandlerChanged(
-      (points, size, pageNumber) => _applyGesture(
-        tool,
-        points,
-        size,
-        pageNumber,
-      ),
+      (points, size, pageNumber) =>
+          _applyGesture(tool, points, size, pageNumber),
     );
   }
 
@@ -176,17 +202,97 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     int pageNumber,
   ) async {
     if (!mounted) return;
+    final objects = await PdfEditingController.editableObjects(
+      widget.item.path,
+      pageNumber,
+    );
+    final selected = _selectedObject;
+    final pdfPageSize = await PdfEditingController.pageSize(
+      widget.item.path,
+      pageNumber,
+    );
+    final toPdf = (Offset point) => Offset(
+      point.dx * pdfPageSize.width / size.width,
+      point.dy * pdfPageSize.height / size.height,
+    );
+    final pdfPoints = points.map(toPdf).toList();
+    if (selected != null &&
+        _selectedObjectPage == pageNumber &&
+        points.length > 1) {
+      final start = pdfPoints.first;
+      final end = pdfPoints.last;
+      final handleRadius = 20 * pdfPageSize.width / size.width;
+      final bounds = selected.bounds;
+      final Rect moved;
+      if ((start - bounds.bottomRight).distance < handleRadius) {
+        moved = Rect.fromLTRB(
+          bounds.left,
+          bounds.top,
+          end.dx.clamp(bounds.left + 24, pdfPageSize.width).toDouble(),
+          end.dy.clamp(bounds.top + 20, pdfPageSize.height).toDouble(),
+        );
+      } else if (bounds.inflate(handleRadius).contains(start)) {
+        final left = (bounds.left + end.dx - start.dx).clamp(
+          0.0,
+          pdfPageSize.width - bounds.width,
+        );
+        final top = (bounds.top + end.dy - start.dy).clamp(
+          0.0,
+          pdfPageSize.height - bounds.height,
+        );
+        moved = bounds.shift(Offset(left - bounds.left, top - bounds.top));
+      } else {
+        return;
+      }
+      await PdfEditingController.updateEditableObject(
+        widget.item.path,
+        pageNumber,
+        selected.id,
+        moved,
+      );
+      widget.onChanged();
+      await _refreshObject(pageNumber, selected.id);
+      return;
+    }
+    if (points.length == 1) {
+      EditablePdfObject? hit;
+      for (final object in objects.reversed) {
+        if (object.bounds.contains(pdfPoints.first)) {
+          hit = object;
+          break;
+        }
+      }
+      if (hit != null) {
+        setState(() {
+          _selectedObject = hit;
+          _selectedObjectPage = pageNumber;
+        });
+        widget.onSelectionChanged((
+          bounds: hit.bounds,
+          page: pageNumber,
+          pageSize: hit.pageSize,
+        ));
+        return;
+      } else if (_selectedObject != null) {
+        setState(() {
+          _selectedObject = null;
+          _selectedObjectPage = null;
+        });
+        widget.onSelectionChanged(null);
+      }
+    }
     String? text;
     if (tool == 'Comment') {
       text = await askForText(
         context,
         title: tool == 'Comment' ? 'Add a note' : 'Add text',
-        hint: tool == 'Comment'
-            ? 'Write your note'
-            : 'Write your note',
+        hint: tool == 'Comment' ? 'Write your note' : 'Write your note',
       );
       if (text == null || !mounted) return;
     }
+    final objectId = (tool == 'Comment' || tool == 'Shape')
+        ? DateTime.now().microsecondsSinceEpoch.toString()
+        : null;
     await runPdfEdit(
       context,
       () => PdfEditingController.applyAnnotationGesture(
@@ -197,8 +303,36 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
         size,
         _color,
         text: text,
+        objectId: objectId,
       ),
       widget.onChanged,
+    );
+    if (objectId != null && mounted) {
+      await _refreshObject(pageNumber, objectId);
+    }
+  }
+
+  Future<void> _refreshObject(int pageNumber, String id) async {
+    final objects = await PdfEditingController.editableObjects(
+      widget.item.path,
+      pageNumber,
+    );
+    if (!mounted) return;
+    EditablePdfObject? match;
+    for (final object in objects) {
+      if (object.id == id) {
+        match = object;
+        break;
+      }
+    }
+    setState(() {
+      _selectedObject = match;
+      _selectedObjectPage = match == null ? null : pageNumber;
+    });
+    widget.onSelectionChanged(
+      match == null
+          ? null
+          : (bounds: match.bounds, page: pageNumber, pageSize: match.pageSize),
     );
   }
 
