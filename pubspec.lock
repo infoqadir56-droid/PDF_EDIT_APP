@@ -628,10 +628,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdfrx
-      sha256: "4e0efc23547d319ae6089e9593c2c9aca6d858a844eaa7848f95e2c2efea919c"
+      sha256: "85a87117ae6358e0ef2cc90d4db9f5e689eabbd7f19ab98c97164584d0be4a4a"
       url: "https://pub.dev"
     source: hosted
-    version: "2.4.5"
+    version: "2.4.8"
   pdfrx_engine:
     dependency: "direct overridden"
     description:
