@@ -9,6 +9,165 @@ class PdfEditingController {
 
   static final Map<String, List<List<int>>> _undo = {};
 
+  static Future<Size> pageSize(String path, int pageNumber) async {
+    final document = PdfDocument(inputBytes: await File(path).readAsBytes());
+    try {
+      final size = _page(document, pageNumber).getClientSize();
+      return Size(size.width, size.height);
+    } finally {
+      document.dispose();
+    }
+  }
+
+  static Future<List<EditablePdfObject>> editableObjects(
+    String path,
+    int pageNumber,
+  ) async {
+    final document = PdfDocument(inputBytes: await File(path).readAsBytes());
+    try {
+      final page = _page(document, pageNumber);
+      final size = page.getClientSize();
+      return [
+        for (var index = 0; index < page.annotations.count; index++)
+          if (_editableType(page.annotations[index].subject) case final type?)
+            EditablePdfObject(
+              id: page.annotations[index].author,
+              type: type,
+              text: type == 'text' ? page.annotations[index].text : '',
+              bounds: page.annotations[index].bounds,
+              pageSize: Size(size.width, size.height),
+            ),
+      ];
+    } finally {
+      document.dispose();
+    }
+  }
+
+  static String? _editableType(String? subject) {
+    if (subject == 'pdfedit:text') return 'text';
+    if (subject == 'pdfedit:image') return 'image';
+    return null;
+  }
+
+  static Future<void> addTextAt(
+    String path,
+    int pageNumber,
+    String text,
+    String id,
+    Offset pagePoint,
+  ) => _edit(path, (document) {
+    final page = _page(document, pageNumber);
+    final pageSize = page.getClientSize();
+    final bounds = Rect.fromLTWH(
+      pagePoint.dx.clamp(0.0, pageSize.width - 80),
+      pagePoint.dy.clamp(0.0, pageSize.height - 36),
+      (pageSize.width - pagePoint.dx).clamp(80.0, pageSize.width),
+      36,
+    );
+    final annotation = PdfRectangleAnnotation(
+      bounds,
+      text,
+      subject: 'pdfedit:text',
+      author: id,
+      color: PdfColor(255, 255, 255, 0),
+      innerColor: PdfColor(255, 255, 255, 0),
+      border: PdfAnnotationBorder(0),
+      setAppearance: true,
+    );
+    page.annotations.add(annotation);
+    _drawEditableText(annotation, text);
+  });
+
+  static void _drawEditableText(PdfRectangleAnnotation annotation, String text) {
+    final appearance = PdfTemplate(
+      annotation.bounds.width,
+      annotation.bounds.height,
+    );
+    appearance.graphics.drawString(
+      text,
+      PdfStandardFont(PdfFontFamily.helvetica, 16),
+      brush: PdfBrushes.black,
+      bounds: Rect.fromLTWH(2, 2, annotation.bounds.width - 4, annotation.bounds.height - 4),
+    );
+    annotation.appearance.normal = appearance;
+  }
+
+  static Future<void> addImageAt(
+    String path,
+    int pageNumber,
+    String imagePath,
+    String id,
+    Offset pagePoint,
+  ) => _edit(path, (document) {
+    final page = _page(document, pageNumber);
+    final image = PdfBitmap(File(imagePath).readAsBytesSync());
+    final scale = <double>[1, 220 / image.width, 180 / image.height]
+        .reduce((smallest, value) => smallest < value ? smallest : value);
+    final width = image.width * scale;
+    final height = image.height * scale;
+    final pageSize = page.getClientSize();
+    final bounds = Rect.fromLTWH(
+      pagePoint.dx.clamp(0.0, pageSize.width - 20),
+      pagePoint.dy.clamp(0.0, pageSize.height - 20),
+      width.clamp(20.0, pageSize.width),
+      height.clamp(20.0, pageSize.height),
+    );
+    final annotation = PdfRectangleAnnotation(
+      bounds,
+      '',
+      subject: 'pdfedit:image',
+      author: id,
+      color: PdfColor(255, 255, 255, 0),
+      innerColor: PdfColor(255, 255, 255, 0),
+      border: PdfAnnotationBorder(0),
+      setAppearance: true,
+    );
+    page.annotations.add(annotation);
+    final appearance = PdfTemplate(bounds.width, bounds.height);
+    appearance.graphics.drawImage(
+      image,
+      Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+    );
+    annotation.appearance.normal = appearance;
+  });
+
+  static Future<void> updateEditableObject(
+    String path,
+    int pageNumber,
+    String id,
+    Rect bounds, {
+    String? text,
+  }) => _edit(path, (document) {
+    final page = _page(document, pageNumber);
+    for (var index = 0; index < page.annotations.count; index++) {
+      final annotation = page.annotations[index];
+      if (annotation.author != id || _editableType(annotation.subject) == null) {
+        continue;
+      }
+      annotation.bounds = bounds;
+      annotation.modifiedDate = DateTime.now();
+      if (text != null && annotation.subject == 'pdfedit:text') {
+        annotation.text = text;
+        _drawEditableText(annotation as PdfRectangleAnnotation, text);
+      }
+      return;
+    }
+  });
+
+  static Future<void> deleteEditableObject(
+    String path,
+    int pageNumber,
+    String id,
+  ) => _edit(path, (document) {
+    final page = _page(document, pageNumber);
+    for (var index = page.annotations.count - 1; index >= 0; index--) {
+      final annotation = page.annotations[index];
+      if (annotation.author == id && _editableType(annotation.subject) != null) {
+        page.annotations.remove(annotation);
+      }
+    }
+  });
+
   /// Applies a user gesture captured in the rendered PDF page's coordinates.
   static Future<void> applyAnnotationGesture(
     String path,
@@ -441,4 +600,20 @@ class PdfEditingController {
       document.dispose();
     }
   }
+}
+
+class EditablePdfObject {
+  const EditablePdfObject({
+    required this.id,
+    required this.type,
+    required this.text,
+    required this.bounds,
+    required this.pageSize,
+  });
+
+  final String id;
+  final String type;
+  final String text;
+  final Rect bounds;
+  final Size pageSize;
 }

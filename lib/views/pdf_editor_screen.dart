@@ -15,6 +15,9 @@ class PdfEditorScreen extends StatefulWidget {
     required this.toolbarBuilder,
     required this.onModeSelected,
     required this.onMore,
+    this.selectedObjectBounds,
+    this.selectedObjectPage,
+    this.selectedObjectPageSize,
   });
 
   final LibraryItem item;
@@ -28,6 +31,9 @@ class PdfEditorScreen extends StatefulWidget {
   toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
   final VoidCallback onMore;
+  final Rect? selectedObjectBounds;
+  final int? selectedObjectPage;
+  final Size? selectedObjectPageSize;
 
   @override
   State<PdfEditorScreen> createState() => _PdfEditorScreenState();
@@ -71,6 +77,9 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                     onPageCount: (count) => setState(() => _pageCount = count),
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),
+                    selectedObjectBounds: widget.selectedObjectBounds,
+                    selectedObjectPage: widget.selectedObjectPage,
+                    selectedObjectPageSize: widget.selectedObjectPageSize,
                     onPageGesture: _gestureHandler == null
                         ? null
                         : (page, points, size) async {

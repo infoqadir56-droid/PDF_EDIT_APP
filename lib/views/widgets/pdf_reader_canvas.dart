@@ -20,6 +20,9 @@ class PdfReaderCanvas extends StatefulWidget {
     this.paperTheme = PdfPaperTheme.original,
     this.annotationAwareRenderer = false,
     this.onPageGesture,
+    this.selectedObjectBounds,
+    this.selectedObjectPage,
+    this.selectedObjectPageSize,
   });
   final String filePath;
   final ValueChanged<int>? onPageChanged;
@@ -32,6 +35,9 @@ class PdfReaderCanvas extends StatefulWidget {
   final PdfPaperTheme paperTheme;
   final bool annotationAwareRenderer;
   final PdfPageGestureHandler? onPageGesture;
+  final Rect? selectedObjectBounds;
+  final int? selectedObjectPage;
+  final Size? selectedObjectPageSize;
   @override
   State<PdfReaderCanvas> createState() => _PdfReaderCanvasState();
 }
@@ -95,19 +101,41 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                             if (mounted) setState(() => _pageCount = count);
                             widget.onPageCount?.call(count);
                           },
-                          pageOverlaysBuilder: widget.onPageGesture == null
-                              ? null
-                              : (context, pageRect, page) => [
-                                  _PdfPageGestureLayer(
-                                    key: ValueKey(page.pageNumber),
-                                    onGesture: (points, size) =>
-                                        widget.onPageGesture!(
-                                          page.pageNumber,
-                                          points,
-                                          size,
-                                        ),
+                          pageOverlaysBuilder: (context, pageRect, page) {
+                            final overlays = <Widget>[];
+                            final bounds = widget.selectedObjectBounds;
+                            final sourceSize = widget.selectedObjectPageSize;
+                            if (bounds != null &&
+                                sourceSize != null &&
+                                widget.selectedObjectPage == page.pageNumber) {
+                              overlays.add(
+                                IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: _SelectionOutlinePainter(
+                                      bounds,
+                                      sourceSize,
+                                      Size(page.width, page.height),
+                                    ),
+                                    child: const SizedBox.expand(),
                                   ),
-                                ],
+                                ),
+                              );
+                            }
+                            if (widget.onPageGesture != null) {
+                              overlays.add(
+                                _PdfPageGestureLayer(
+                                  key: ValueKey('gesture-${page.pageNumber}'),
+                                  onGesture: (points, size) =>
+                                      widget.onPageGesture!(
+                                        page.pageNumber,
+                                        points,
+                                        size,
+                                      ),
+                                ),
+                              );
+                            }
+                            return overlays;
+                          },
                         ),
                       )
                     : PdfViewPinch(
@@ -335,4 +363,38 @@ class _PdfGesturePreviewPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PdfGesturePreviewPainter oldDelegate) => true;
+}
+
+class _SelectionOutlinePainter extends CustomPainter {
+  const _SelectionOutlinePainter(this.bounds, this.sourceSize, this.pageSize);
+
+  final Rect bounds;
+  final Size sourceSize;
+  final Size pageSize;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTRB(
+      bounds.left * pageSize.width / sourceSize.width,
+      bounds.top * pageSize.height / sourceSize.height,
+      bounds.right * pageSize.width / sourceSize.width,
+      bounds.bottom * pageSize.height / sourceSize.height,
+    );
+    final border = Paint()
+      ..color = const Color(0xFF2F80ED)
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    canvas.drawRect(rect, border);
+    final handle = Paint()..color = const Color(0xFF2F80ED);
+    canvas.drawRect(
+      Rect.fromCenter(center: rect.bottomRight, width: 12, height: 12),
+      handle,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SelectionOutlinePainter oldDelegate) =>
+      oldDelegate.bounds != bounds ||
+      oldDelegate.sourceSize != sourceSize ||
+      oldDelegate.pageSize != pageSize;
 }

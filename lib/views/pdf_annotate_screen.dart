@@ -61,7 +61,6 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     (Icons.cleaning_services_outlined, 'Eraser'),
     (Icons.chat_bubble_outline_rounded, 'Comment'),
     (Icons.crop_square_rounded, 'Shape'),
-    (Icons.text_fields_rounded, 'Add Text'),
   ];
 
   @override
@@ -161,8 +160,12 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   void _selectTool(String tool) {
     setState(() => _selected = tool);
     widget.onGestureHandlerChanged(
-      (points, size, pageNumber) =>
-          _applyGesture(tool, points, size, pageNumber),
+      (points, size, pageNumber) => _applyGesture(
+        tool,
+        points,
+        size,
+        pageNumber,
+      ),
     );
   }
 
@@ -174,13 +177,13 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   ) async {
     if (!mounted) return;
     String? text;
-    if (tool == 'Add Text' || tool == 'Comment') {
+    if (tool == 'Comment') {
       text = await askForText(
         context,
         title: tool == 'Comment' ? 'Add a note' : 'Add text',
         hint: tool == 'Comment'
             ? 'Write your note'
-            : 'Enter text to place on the page',
+            : 'Write your note',
       );
       if (text == null || !mounted) return;
     }
