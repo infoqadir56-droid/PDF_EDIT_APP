@@ -23,14 +23,21 @@ class PdfAnnotateScreen extends StatelessWidget {
     onModeSelected: onModeSelected,
     onMore: onMore,
     toolbarBuilder:
-        (_, page, onChanged, onGestureHandlerChanged, onSelectionChanged) =>
-            _AnnotateToolbar(
-              item: item,
-              page: page,
-              onChanged: onChanged,
-              onGestureHandlerChanged: onGestureHandlerChanged,
-              onSelectionChanged: onSelectionChanged,
-            ),
+        (
+          _,
+          page,
+          onChanged,
+          onGestureHandlerChanged,
+          onSelectionChanged,
+          onGesturePreviewModeChanged,
+        ) => _AnnotateToolbar(
+          item: item,
+          page: page,
+          onChanged: onChanged,
+          onGestureHandlerChanged: onGestureHandlerChanged,
+          onSelectionChanged: onSelectionChanged,
+          onGesturePreviewModeChanged: onGesturePreviewModeChanged,
+        ),
   );
 }
 
@@ -41,12 +48,14 @@ class _AnnotateToolbar extends StatefulWidget {
     required this.onChanged,
     required this.onGestureHandlerChanged,
     required this.onSelectionChanged,
+    required this.onGesturePreviewModeChanged,
   });
   final LibraryItem item;
   final int page;
   final VoidCallback onChanged;
   final ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged;
   final ValueChanged<PdfCanvasSelection?> onSelectionChanged;
+  final ValueChanged<String> onGesturePreviewModeChanged;
 
   @override
   State<_AnnotateToolbar> createState() => _AnnotateToolbarState();
@@ -87,6 +96,14 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
             _tool(icon, label, dark),
             if (_selected == label && label != 'Eraser') _colorButton(dark),
           ],
+          if (_selectedObject != null)
+            if (_selectedObject!.type == 'comment' ||
+                _selectedObject!.type == 'text')
+              IconButton(
+                tooltip: 'Edit selected text',
+                onPressed: _editSelectedObject,
+                icon: const Icon(Icons.edit_outlined),
+              ),
           if (_selectedObject != null)
             IconButton(
               tooltip: 'Delete selected object',
@@ -188,7 +205,19 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   );
 
   void _selectTool(String tool) {
-    setState(() => _selected = tool);
+    setState(() {
+      _selected = tool;
+      _selectedObject = null;
+      _selectedObjectPage = null;
+    });
+    widget.onSelectionChanged(null);
+    widget.onGesturePreviewModeChanged(
+      tool == 'Eraser'
+          ? 'none'
+          : tool == 'Shape'
+          ? 'rectangle'
+          : 'stroke',
+    );
     widget.onGestureHandlerChanged(
       (points, size, pageNumber) =>
           _applyGesture(tool, points, size, pageNumber),
@@ -334,6 +363,30 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
           ? null
           : (bounds: match.bounds, page: pageNumber, pageSize: match.pageSize),
     );
+  }
+
+  Future<void> _editSelectedObject() async {
+    final selected = _selectedObject;
+    final page = _selectedObjectPage;
+    if (selected == null || page == null) return;
+    final text = await askForText(
+      context,
+      title: selected.type == 'comment' ? 'Edit comment' : 'Edit text',
+      hint: selected.text,
+    );
+    if (text == null || !mounted) return;
+    await runPdfEdit(
+      context,
+      () => PdfEditingController.updateEditableObject(
+        widget.item.path,
+        page,
+        selected.id,
+        selected.bounds,
+        text: text,
+      ),
+      widget.onChanged,
+    );
+    await _refreshObject(page, selected.id);
   }
 
   Future<void> _chooseColor() async {

@@ -20,6 +20,7 @@ class PdfReaderCanvas extends StatefulWidget {
     this.paperTheme = PdfPaperTheme.original,
     this.annotationAwareRenderer = false,
     this.onPageGesture,
+    this.gesturePreviewMode = 'stroke',
     this.selectedObjectBounds,
     this.selectedObjectPage,
     this.selectedObjectPageSize,
@@ -35,6 +36,7 @@ class PdfReaderCanvas extends StatefulWidget {
   final PdfPaperTheme paperTheme;
   final bool annotationAwareRenderer;
   final PdfPageGestureHandler? onPageGesture;
+  final String gesturePreviewMode;
   final Rect? selectedObjectBounds;
   final int? selectedObjectPage;
   final Size? selectedObjectPageSize;
@@ -93,7 +95,9 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                           onDocumentLoadFinished: (_, succeeded) {
                             if (!succeeded || !_annotationController.isReady) {
                               if (mounted) {
-                                setState(() => _error = 'Could not load this PDF.');
+                                setState(
+                                  () => _error = 'Could not load this PDF.',
+                                );
                               }
                               return;
                             }
@@ -125,6 +129,7 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                               overlays.add(
                                 _PdfPageGestureLayer(
                                   key: ValueKey('gesture-${page.pageNumber}'),
+                                  previewMode: widget.gesturePreviewMode,
                                   onGesture: (points, size) =>
                                       widget.onPageGesture!(
                                         page.pageNumber,
@@ -300,9 +305,14 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
 }
 
 class _PdfPageGestureLayer extends StatefulWidget {
-  const _PdfPageGestureLayer({super.key, required this.onGesture});
+  const _PdfPageGestureLayer({
+    super.key,
+    required this.onGesture,
+    required this.previewMode,
+  });
 
   final Future<void> Function(List<Offset> points, Size pageSize) onGesture;
+  final String previewMode;
 
   @override
   State<_PdfPageGestureLayer> createState() => _PdfPageGestureLayerState();
@@ -334,7 +344,7 @@ class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
             setState(() => _points.add(details.localPosition)),
         onPanEnd: (_) => _finish(size),
         child: CustomPaint(
-          painter: _PdfGesturePreviewPainter(_points),
+          painter: _PdfGesturePreviewPainter(_points, widget.previewMode),
           child: const SizedBox.expand(),
         ),
       );
@@ -343,22 +353,27 @@ class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
 }
 
 class _PdfGesturePreviewPainter extends CustomPainter {
-  const _PdfGesturePreviewPainter(this.points);
+  const _PdfGesturePreviewPainter(this.points, this.previewMode);
   final List<Offset> points;
+  final String previewMode;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
+    if (previewMode == 'none' || points.length < 2) return;
     final paint = Paint()
       ..color = const Color(0xAA2F80ED)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final point in points.skip(1)) {
-      path.lineTo(point.dx, point.dy);
+    if (previewMode == 'rectangle') {
+      canvas.drawRect(Rect.fromPoints(points.first, points.last), paint);
+    } else {
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final point in points.skip(1)) {
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(path, paint);
     }
-    canvas.drawPath(path, paint);
   }
 
   @override

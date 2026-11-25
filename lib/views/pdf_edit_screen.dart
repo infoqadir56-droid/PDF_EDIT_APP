@@ -36,7 +36,7 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     selectedObjectBounds: _selectedObject?.bounds,
     selectedObjectPage: _selectedObject == null ? null : _selectedPage,
     selectedObjectPageSize: _selectedObject?.pageSize,
-    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _) {
+    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _, _) {
       _onDocumentChanged = onChanged;
       if (!_selectionHandlerInstalled) {
         _selectionHandlerInstalled = true;

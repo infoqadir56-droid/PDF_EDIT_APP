@@ -29,6 +29,7 @@ class PdfEditorScreen extends StatefulWidget {
     VoidCallback onChanged,
     ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged,
     ValueChanged<PdfCanvasSelection?> onSelectionChanged,
+    ValueChanged<String> onGesturePreviewModeChanged,
   )
   toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
@@ -45,6 +46,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
   int _pageCount = 0, _currentPage = 1, _revision = 0;
   PdfCanvasGestureHandler? _gestureHandler;
   PdfCanvasSelection? _selection;
+  String _gesturePreviewMode = 'stroke';
 
   void _documentChanged() => setState(() => _revision++);
 
@@ -71,6 +73,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                   _documentChanged,
                   (handler) => setState(() => _gestureHandler = handler),
                   (selection) => setState(() => _selection = selection),
+                  (mode) => setState(() => _gesturePreviewMode = mode),
                 ),
                 Expanded(
                   child: PdfReaderCanvas(
@@ -78,6 +81,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                     filePath: widget.item.path,
                     showControls: false,
                     annotationAwareRenderer: true,
+                    gesturePreviewMode: _gesturePreviewMode,
                     onPageCount: (count) => setState(() => _pageCount = count),
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),

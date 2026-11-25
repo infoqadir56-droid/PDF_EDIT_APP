@@ -82,15 +82,16 @@ class PdfEditingController {
 
   static void _drawEditableText(
     PdfRectangleAnnotation annotation,
-    String text,
-  ) {
+    String text, {
+    double fontSize = 16,
+  }) {
     final appearance = PdfTemplate(
       annotation.bounds.width,
       annotation.bounds.height,
     );
     appearance.graphics!.drawString(
       text,
-      PdfStandardFont(PdfFontFamily.helvetica, 16),
+      PdfStandardFont(PdfFontFamily.helvetica, fontSize),
       brush: PdfBrushes.black,
       bounds: Rect.fromLTWH(
         2,
@@ -160,9 +161,15 @@ class PdfEditingController {
       }
       annotation.bounds = bounds;
       annotation.modifiedDate = DateTime.now();
-      if (text != null && annotation.subject == 'pdfedit:text') {
+      if (text != null &&
+          (annotation.subject == 'pdfedit:text' ||
+              annotation.subject == 'pdfedit:comment')) {
         annotation.text = text;
-        _drawEditableText(annotation as PdfRectangleAnnotation, text);
+        _drawEditableText(
+          annotation as PdfRectangleAnnotation,
+          text,
+          fontSize: annotation.subject == 'pdfedit:comment' ? 11 : 16,
+        );
       }
       return;
     }
