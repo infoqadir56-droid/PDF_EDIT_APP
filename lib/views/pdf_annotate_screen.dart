@@ -216,6 +216,8 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
           ? 'none'
           : tool == 'Shape'
           ? 'rectangle'
+          : const {'Highlight', 'Underline', 'Strikethrough'}.contains(tool)
+          ? 'text-selection'
           : 'stroke',
     );
     widget.onGestureHandlerChanged(

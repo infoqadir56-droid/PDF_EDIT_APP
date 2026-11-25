@@ -9,7 +9,21 @@ Future<String?> askForText(BuildContext context, {required String title, String 
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
-      content: TextField(controller: controller, autofocus: true, maxLines: 3, decoration: InputDecoration(hintText: hint)),
+      content: SizedBox(
+        width: 260,
+        child: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: hint.contains('note') ? 3 : 1,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (text) => Navigator.pop(dialogContext, text.trim()),
+          decoration: InputDecoration(
+            hintText: hint,
+            isDense: true,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
         FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Add')),

@@ -360,6 +360,21 @@ class _PdfGesturePreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (previewMode == 'none' || points.length < 2) return;
+    if (previewMode == 'text-selection') {
+      // Show a soft selection area while the finger is down. The committed
+      // markup is created only from onPanEnd, after the user releases.
+      final paint = Paint()
+        ..color = const Color(0x8057A9F8)
+        ..strokeWidth = 22
+        ..strokeCap = StrokeCap.square
+        ..style = PaintingStyle.stroke;
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final point in points.skip(1)) {
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(path, paint);
+      return;
+    }
     final paint = Paint()
       ..color = const Color(0xAA2F80ED)
       ..strokeWidth = 3
