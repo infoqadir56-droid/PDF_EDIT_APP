@@ -91,7 +91,10 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                     showControls: false,
                     annotationAwareRenderer: true,
                     gesturePreviewMode: _gesturePreviewMode,
-                    onTextSelectionPreview: _textSelectionPreview,
+                    onTextSelectionPreview: _textSelectionPreview == null
+                        ? null
+                        : (page, points, size) =>
+                              _textSelectionPreview!(points, size, page),
                     onPageCount: (count) => setState(() => _pageCount = count),
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),
