@@ -60,11 +60,12 @@ class PdfEditingController {
   ) => _edit(path, (document) {
     final page = _page(document, pageNumber);
     final pageSize = page.getClientSize();
+    final width = (text.length * 9.0 + 8).clamp(48.0, 260.0).toDouble();
     final bounds = Rect.fromLTWH(
-      pagePoint.dx.clamp(0.0, pageSize.width - 80),
-      pagePoint.dy.clamp(0.0, pageSize.height - 36),
-      (pageSize.width - pagePoint.dx).clamp(80.0, pageSize.width),
-      36,
+      pagePoint.dx.clamp(0.0, pageSize.width - width),
+      pagePoint.dy.clamp(0.0, pageSize.height - 28),
+      width.clamp(0.0, pageSize.width),
+      28,
     );
     final annotation = PdfRectangleAnnotation(
       bounds,
@@ -234,25 +235,28 @@ class PdfEditingController {
 
     switch (tool) {
       case 'Highlight' || 'Underline' || 'Strikethrough':
-        final selectedWords =
-            PdfTextExtractor(document)
-                .extractTextLines(
-                  startPageIndex: pageNumber - 1,
-                  endPageIndex: pageNumber - 1,
-                )
-                .expand((line) => line.wordCollection)
-                .where(
-                  (word) => points.length == 1
-                      ? word.bounds.inflate(8).contains(first)
-                      : _gestureTouchesBounds(points, word.bounds.inflate(6)),
-                )
-                .toList()
-              ..sort((a, b) {
-                final byLine = a.bounds.top.compareTo(b.bounds.top);
-                return byLine != 0
-                    ? byLine
-                    : a.bounds.left.compareTo(b.bounds.left);
-              });
+        final lines = PdfTextExtractor(document).extractTextLines(
+          startPageIndex: pageNumber - 1,
+          endPageIndex: pageNumber - 1,
+        )..sort((a, b) => a.bounds.top.compareTo(b.bounds.top));
+        final words = [for (final line in lines)
+          ...([...line.wordCollection]..sort((a, b) => a.bounds.left.compareTo(b.bounds.left)))];
+        int nearestIndex(Offset point) {
+          var best = 0;
+          var distance = double.infinity;
+          for (var i = 0; i < words.length; i++) {
+            final rect = words[i].bounds;
+            final dx = point.dx < rect.left ? rect.left - point.dx : point.dx > rect.right ? point.dx - rect.right : 0.0;
+            final dy = point.dy < rect.top ? rect.top - point.dy : point.dy > rect.bottom ? point.dy - rect.bottom : 0.0;
+            final candidate = dx * dx + dy * dy;
+            if (candidate < distance) { distance = candidate; best = i; }
+          }
+          return best;
+        }
+        final selectedWords = words.isEmpty ? <dynamic>[] : words.sublist(
+          nearestIndex(points.first) < nearestIndex(points.last) ? nearestIndex(points.first) : nearestIndex(points.last),
+          (nearestIndex(points.first) > nearestIndex(points.last) ? nearestIndex(points.first) : nearestIndex(points.last)) + 1,
+        );
         final markupBounds = selectedWords.isEmpty
             ? <Rect>[
                 Rect.fromLTRB(
@@ -338,7 +342,7 @@ class PdfEditingController {
           subject: 'pdfedit:shape',
           color: pdfColor,
           innerColor: PdfColor(red, green, blue, 90),
-          border: PdfAnnotationBorder(3),
+          border: PdfAnnotationBorder(1.5),
           setAppearance: true,
         );
         page.annotations.add(shape);

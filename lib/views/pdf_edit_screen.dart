@@ -36,8 +36,9 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     selectedObjectBounds: _selectedObject?.bounds,
     selectedObjectPage: _selectedObject == null ? null : _selectedPage,
     selectedObjectPageSize: _selectedObject?.pageSize,
-    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _, _) {
+    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _, onPreviewModeChanged) {
       _onDocumentChanged = onChanged;
+      onPreviewModeChanged('none');
       if (!_selectionHandlerInstalled) {
         _selectionHandlerInstalled = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -140,6 +141,7 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
       _selectedObject = null;
       _selectedPageNumber = null;
     });
+    // Object placement and movement should never paint a finger trail.
     onGestureHandlerChanged(_handleCanvasGesture);
   }
 
