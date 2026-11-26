@@ -36,19 +36,28 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     selectedObjectBounds: _selectedObject?.bounds,
     selectedObjectPage: _selectedObject == null ? null : _selectedPage,
     selectedObjectPageSize: _selectedObject?.pageSize,
-    toolbarBuilder: (_, page, onChanged, onGestureHandlerChanged, _, onPreviewModeChanged) {
-      _onDocumentChanged = onChanged;
-      onPreviewModeChanged('none');
-      if (!_selectionHandlerInstalled) {
-        _selectionHandlerInstalled = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            onGestureHandlerChanged(_handleCanvasGesture);
+    toolbarBuilder:
+        (
+          _,
+          page,
+          onChanged,
+          onGestureHandlerChanged,
+          _,
+          onPreviewModeChanged,
+          _,
+        ) {
+          _onDocumentChanged = onChanged;
+          if (!_selectionHandlerInstalled) {
+            _selectionHandlerInstalled = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                onGestureHandlerChanged(_handleCanvasGesture);
+                onPreviewModeChanged('none');
+              }
+            });
           }
-        });
-      }
-      return _toolbar(context, page, onChanged, onGestureHandlerChanged);
-    },
+          return _toolbar(context, page, onChanged, onGestureHandlerChanged);
+        },
   );
 
   int? get _selectedPage =>
@@ -229,11 +238,29 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
           (start - selected.bounds.bottomRight).distance <= threshold * 1.5;
       Rect nextBounds;
       if (resizeHandle) {
-        nextBounds = Rect.fromLTRB(
+        final ratio = selected.bounds.width / selected.bounds.height;
+        final wantedWidth = (end.dx - selected.bounds.left).abs();
+        final wantedHeight = (end.dy - selected.bounds.top).abs();
+        final width =
+            (wantedWidth / selected.bounds.width >=
+                wantedHeight / selected.bounds.height)
+            ? wantedWidth
+            : wantedHeight * ratio;
+        final maxWidth = (pageSize.height - selected.bounds.top) * ratio;
+        final boundedWidth = width
+            .clamp(
+              36.0,
+              pageSize.width - selected.bounds.left < maxWidth
+                  ? pageSize.width - selected.bounds.left
+                  : maxWidth,
+            )
+            .toDouble();
+        final height = (boundedWidth / ratio).toDouble();
+        nextBounds = Rect.fromLTWH(
           selected.bounds.left,
           selected.bounds.top,
-          end.dx.clamp(selected.bounds.left + 36, pageSize.width),
-          end.dy.clamp(selected.bounds.top + 24, pageSize.height),
+          boundedWidth,
+          height.clamp(24.0, pageSize.height - selected.bounds.top).toDouble(),
         );
       } else if (selected.bounds.inflate(threshold).contains(start)) {
         final delta = end - start;

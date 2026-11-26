@@ -8,6 +8,8 @@ class PdfEditingController {
   PdfEditingController._();
 
   static final Map<String, List<List<int>>> _undo = {};
+  static final Map<String, ({Size pageSize, List<PdfTextSpan> spans})>
+  _textCache = {};
 
   static Future<Size> pageSize(String path, int pageNumber) async {
     final document = PdfDocument(inputBytes: await File(path).readAsBytes());
@@ -43,6 +45,108 @@ class PdfEditingController {
     }
   }
 
+  static Future<PdfTextSelection> selectText(
+    String path,
+    int pageNumber,
+    List<Offset> viewportPoints,
+    Size renderedPageSize,
+  ) async {
+    final cacheKey = '$path#$pageNumber';
+    var cached = _textCache[cacheKey];
+    if (cached == null) {
+      final document = PdfDocument(inputBytes: await File(path).readAsBytes());
+      try {
+        final size = _page(document, pageNumber).getClientSize();
+        cached = (
+          pageSize: Size(size.width, size.height),
+          spans: _textSpans(document, pageNumber),
+        );
+        _textCache[cacheKey] = cached;
+      } finally {
+        document.dispose();
+      }
+    }
+    final pageSize = cached.pageSize;
+    final spans = cached.spans;
+    {
+      if (spans.isEmpty || viewportPoints.isEmpty) {
+        return const PdfTextSelection.empty();
+      }
+      final scaleX = pageSize.width / renderedPageSize.width;
+      final scaleY = pageSize.height / renderedPageSize.height;
+      final points = viewportPoints
+          .map((point) => Offset(point.dx * scaleX, point.dy * scaleY))
+          .toList();
+      final start = _nearestSpan(spans, points.first);
+      final end = _nearestSpan(spans, points.last);
+      final first = start < end ? start : end;
+      final last = start > end ? start : end;
+      final selected = spans.sublist(first, last + 1);
+      final rects = <Rect>[];
+      var previousLine = -1;
+      for (final span in selected) {
+        if (span.line != previousLine) {
+          rects.add(span.bounds);
+          previousLine = span.line;
+        } else {
+          rects[rects.length - 1] = rects.last.expandToInclude(span.bounds);
+        }
+      }
+      return PdfTextSelection(_selectionText(selected), rects);
+    }
+  }
+
+  static List<PdfTextSpan> _textSpans(PdfDocument document, int pageNumber) {
+    final lines = PdfTextExtractor(document).extractTextLines(
+      startPageIndex: pageNumber - 1,
+      endPageIndex: pageNumber - 1,
+    )..sort((a, b) => a.bounds.top.compareTo(b.bounds.top));
+    final result = <PdfTextSpan>[];
+    for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      final words = [...lines[lineIndex].wordCollection]
+        ..sort((a, b) => a.bounds.left.compareTo(b.bounds.left));
+      for (final word in words) {
+        result.add(PdfTextSpan(word.text, word.bounds, lineIndex));
+      }
+    }
+    return result;
+  }
+
+  static int _nearestSpan(List<PdfTextSpan> spans, Offset point) {
+    var best = 0;
+    var distance = double.infinity;
+    for (var i = 0; i < spans.length; i++) {
+      final rect = spans[i].bounds;
+      final dx = point.dx < rect.left
+          ? rect.left - point.dx
+          : point.dx > rect.right
+          ? point.dx - rect.right
+          : 0.0;
+      final dy = point.dy < rect.top
+          ? rect.top - point.dy
+          : point.dy > rect.bottom
+          ? point.dy - rect.bottom
+          : 0.0;
+      final candidate = dx * dx + dy * dy;
+      if (candidate < distance) {
+        distance = candidate;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  static String _selectionText(List<PdfTextSpan> spans) {
+    final buffer = StringBuffer();
+    var line = -1;
+    for (final span in spans) {
+      if (line >= 0) buffer.write(line == span.line ? ' ' : '\n');
+      buffer.write(span.text);
+      line = span.line;
+    }
+    return buffer.toString();
+  }
+
   static String? _editableType(String? subject) {
     if (subject == 'pdfedit:text') return 'text';
     if (subject == 'pdfedit:image') return 'image';
@@ -60,12 +164,23 @@ class PdfEditingController {
   ) => _edit(path, (document) {
     final page = _page(document, pageNumber);
     final pageSize = page.getClientSize();
-    final width = (text.length * 9.0 + 8).clamp(48.0, 260.0).toDouble();
+    const fontSize = 16.0;
+    const padding = 6.0;
+    final measured = PdfStandardFont(
+      PdfFontFamily.helvetica,
+      fontSize,
+    ).measureString(text);
+    final width = (measured.width + padding * 2)
+        .clamp(24.0, pageSize.width)
+        .toDouble();
+    final height = (measured.height + padding * 2)
+        .clamp(24.0, pageSize.height)
+        .toDouble();
     final bounds = Rect.fromLTWH(
       pagePoint.dx.clamp(0.0, pageSize.width - width),
-      pagePoint.dy.clamp(0.0, pageSize.height - 28),
-      width.clamp(0.0, pageSize.width),
-      28,
+      pagePoint.dy.clamp(0.0, pageSize.height - height),
+      width,
+      height,
     );
     final annotation = PdfRectangleAnnotation(
       bounds,
@@ -78,7 +193,7 @@ class PdfEditingController {
       setAppearance: true,
     );
     page.annotations.add(annotation);
-    _drawEditableText(annotation, text);
+    _drawEditableText(annotation, text, fontSize: fontSize);
   });
 
   static void _drawEditableText(
@@ -95,10 +210,10 @@ class PdfEditingController {
       PdfStandardFont(PdfFontFamily.helvetica, fontSize),
       brush: PdfBrushes.black,
       bounds: Rect.fromLTWH(
-        2,
-        2,
-        annotation.bounds.width - 4,
-        annotation.bounds.height - 4,
+        6,
+        6,
+        annotation.bounds.width - 12,
+        annotation.bounds.height - 12,
       ),
     );
     annotation.appearance.normal = appearance;
@@ -166,6 +281,26 @@ class PdfEditingController {
           (annotation.subject == 'pdfedit:text' ||
               annotation.subject == 'pdfedit:comment')) {
         annotation.text = text;
+        if (annotation.subject == 'pdfedit:text') {
+          const padding = 6.0;
+          final measured = PdfStandardFont(
+            PdfFontFamily.helvetica,
+            16,
+          ).measureString(text);
+          final size = page.getClientSize();
+          final width = (measured.width + padding * 2)
+              .clamp(24.0, size.width - bounds.left)
+              .toDouble();
+          final height = (measured.height + padding * 2)
+              .clamp(24.0, size.height - bounds.top)
+              .toDouble();
+          annotation.bounds = Rect.fromLTWH(
+            bounds.left,
+            bounds.top,
+            width,
+            height,
+          );
+        }
         _drawEditableText(
           annotation as PdfRectangleAnnotation,
           text,
@@ -235,50 +370,8 @@ class PdfEditingController {
 
     switch (tool) {
       case 'Highlight' || 'Underline' || 'Strikethrough':
-        final lines = PdfTextExtractor(document).extractTextLines(
-          startPageIndex: pageNumber - 1,
-          endPageIndex: pageNumber - 1,
-        )..sort((a, b) => a.bounds.top.compareTo(b.bounds.top));
-        final words = [
-          for (final line in lines)
-            ...([...line.wordCollection]
-              ..sort((a, b) => a.bounds.left.compareTo(b.bounds.left))),
-        ];
-        int nearestIndex(Offset point) {
-          var best = 0;
-          var distance = double.infinity;
-          for (var i = 0; i < words.length; i++) {
-            final rect = words[i].bounds;
-            final dx = point.dx < rect.left
-                ? rect.left - point.dx
-                : point.dx > rect.right
-                ? point.dx - rect.right
-                : 0.0;
-            final dy = point.dy < rect.top
-                ? rect.top - point.dy
-                : point.dy > rect.bottom
-                ? point.dy - rect.bottom
-                : 0.0;
-            final candidate = dx * dx + dy * dy;
-            if (candidate < distance) {
-              distance = candidate;
-              best = i;
-            }
-          }
-          return best;
-        }
-        final selectedWords = words.isEmpty
-            ? <dynamic>[]
-            : words.sublist(
-                nearestIndex(points.first) < nearestIndex(points.last)
-                    ? nearestIndex(points.first)
-                    : nearestIndex(points.last),
-                (nearestIndex(points.first) > nearestIndex(points.last)
-                        ? nearestIndex(points.first)
-                        : nearestIndex(points.last)) +
-                    1,
-              );
-        final markupBounds = selectedWords.isEmpty
+        final selection = _selectTextFromDocument(document, pageNumber, points);
+        final markupBounds = selection.bounds.isEmpty
             ? <Rect>[
                 Rect.fromLTRB(
                   left,
@@ -287,10 +380,8 @@ class PdfEditingController {
                   bottom > topEdge ? bottom : topEdge + 14,
                 ),
               ]
-            : selectedWords
-                  .map<Rect>((dynamic word) => word.bounds as Rect)
-                  .toList();
-        final selectedText = selectedWords.map((word) => word.text).join(' ');
+            : selection.bounds;
+        final selectedText = selection.text;
         final type = switch (tool) {
           'Underline' => PdfTextMarkupAnnotationType.underline,
           'Strikethrough' => PdfTextMarkupAnnotationType.strikethrough,
@@ -432,6 +523,32 @@ class PdfEditingController {
         );
     }
   });
+
+  static PdfTextSelection _selectTextFromDocument(
+    PdfDocument document,
+    int pageNumber,
+    List<Offset> pdfPoints,
+  ) {
+    final spans = _textSpans(document, pageNumber);
+    if (spans.isEmpty || pdfPoints.isEmpty)
+      return const PdfTextSelection.empty();
+    final start = _nearestSpan(spans, pdfPoints.first);
+    final end = _nearestSpan(spans, pdfPoints.last);
+    final first = start < end ? start : end;
+    final last = start > end ? start : end;
+    final selected = spans.sublist(first, last + 1);
+    final rects = <Rect>[];
+    var previousLine = -1;
+    for (final span in selected) {
+      if (span.line != previousLine) {
+        rects.add(span.bounds);
+        previousLine = span.line;
+      } else {
+        rects[rects.length - 1] = rects.last.expandToInclude(span.bounds);
+      }
+    }
+    return PdfTextSelection(_selectionText(selected), rects);
+  }
 
   static bool _gestureTouchesBounds(List<Offset> points, Rect bounds) {
     if (points.length == 1) return bounds.contains(points.single);
@@ -728,4 +845,18 @@ class EditablePdfObject {
   final String text;
   final Rect bounds;
   final Size pageSize;
+}
+
+class PdfTextSpan {
+  const PdfTextSpan(this.text, this.bounds, this.line);
+  final String text;
+  final Rect bounds;
+  final int line;
+}
+
+class PdfTextSelection {
+  const PdfTextSelection(this.text, this.bounds);
+  const PdfTextSelection.empty() : text = '', bounds = const [];
+  final String text;
+  final List<Rect> bounds;
 }

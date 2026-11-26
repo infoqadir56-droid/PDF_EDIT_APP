@@ -21,7 +21,7 @@ class PdfFillSignScreen extends StatelessWidget {
     mode: PdfEditorMode.fillSign,
     onModeSelected: onModeSelected,
     onMore: onMore,
-    toolbarBuilder: (_, page, onChanged, _, _, _) =>
+    toolbarBuilder: (_, page, onChanged, _, _, _, _) =>
         _FillSignToolbar(item: item, page: page, onChanged: onChanged),
   );
 }

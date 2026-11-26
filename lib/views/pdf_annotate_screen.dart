@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/pdf_editing_controller.dart';
 import '../models/library_item.dart';
@@ -30,6 +31,7 @@ class PdfAnnotateScreen extends StatelessWidget {
           onGestureHandlerChanged,
           onSelectionChanged,
           onGesturePreviewModeChanged,
+          onTextSelectionPreviewChanged,
         ) => _AnnotateToolbar(
           item: item,
           page: page,
@@ -37,6 +39,7 @@ class PdfAnnotateScreen extends StatelessWidget {
           onGestureHandlerChanged: onGestureHandlerChanged,
           onSelectionChanged: onSelectionChanged,
           onGesturePreviewModeChanged: onGesturePreviewModeChanged,
+          onTextSelectionPreviewChanged: onTextSelectionPreviewChanged,
         ),
   );
 }
@@ -49,6 +52,7 @@ class _AnnotateToolbar extends StatefulWidget {
     required this.onGestureHandlerChanged,
     required this.onSelectionChanged,
     required this.onGesturePreviewModeChanged,
+    required this.onTextSelectionPreviewChanged,
   });
   final LibraryItem item;
   final int page;
@@ -56,6 +60,7 @@ class _AnnotateToolbar extends StatefulWidget {
   final ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged;
   final ValueChanged<PdfCanvasSelection?> onSelectionChanged;
   final ValueChanged<String> onGesturePreviewModeChanged;
+  final ValueChanged<PdfCanvasPreviewHandler?> onTextSelectionPreviewChanged;
 
   @override
   State<_AnnotateToolbar> createState() => _AnnotateToolbarState();
@@ -71,6 +76,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     (Icons.highlight_rounded, 'Highlight'),
     (Icons.format_underline_rounded, 'Underline'),
     (Icons.format_strikethrough_rounded, 'Strikethrough'),
+    (Icons.copy_rounded, 'Copy'),
     (Icons.edit_outlined, 'Pen'),
     (Icons.draw_outlined, 'Pencil'),
     (Icons.cleaning_services_outlined, 'Eraser'),
@@ -94,7 +100,8 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
         children: [
           for (final (icon, label) in _tools) ...[
             _tool(icon, label, dark),
-            if (_selected == label && label != 'Eraser') _colorButton(dark),
+            if (_selected == label && label != 'Eraser' && label != 'Copy')
+              _colorButton(dark),
           ],
           if (_selectedObject != null)
             if (_selectedObject!.type == 'comment' ||
@@ -216,7 +223,12 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
           ? 'none'
           : tool == 'Shape'
           ? 'rectangle'
-          : const {'Highlight', 'Underline', 'Strikethrough'}.contains(tool)
+          : const {
+              'Highlight',
+              'Underline',
+              'Strikethrough',
+              'Copy',
+            }.contains(tool)
           ? 'text-selection'
           : 'stroke',
     );
@@ -224,6 +236,38 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
       (points, size, pageNumber) =>
           _applyGesture(tool, points, size, pageNumber),
     );
+    widget.onTextSelectionPreviewChanged(
+      const {'Highlight', 'Underline', 'Strikethrough', 'Copy'}.contains(tool)
+          ? _previewTextSelection
+          : null,
+    );
+  }
+
+  Future<List<Rect>> _previewTextSelection(
+    List<Offset> points,
+    Size renderedSize,
+    int pageNumber,
+  ) async {
+    final selection = await PdfEditingController.selectText(
+      widget.item.path,
+      pageNumber,
+      points,
+      renderedSize,
+    );
+    final pageSize = await PdfEditingController.pageSize(
+      widget.item.path,
+      pageNumber,
+    );
+    return selection.bounds
+        .map(
+          (rect) => Rect.fromLTRB(
+            rect.left * renderedSize.width / pageSize.width,
+            rect.top * renderedSize.height / pageSize.height,
+            rect.right * renderedSize.width / pageSize.width,
+            rect.bottom * renderedSize.height / pageSize.height,
+          ),
+        )
+        .toList();
   }
 
   Future<void> _applyGesture(
@@ -233,6 +277,22 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     int pageNumber,
   ) async {
     if (!mounted) return;
+    if (tool == 'Copy') {
+      final selection = await PdfEditingController.selectText(
+        widget.item.path,
+        pageNumber,
+        points,
+        size,
+      );
+      if (selection.text.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: selection.text));
+        if (mounted)
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Selected text copied')));
+      }
+      return;
+    }
     final objects = await PdfEditingController.editableObjects(
       widget.item.path,
       pageNumber,

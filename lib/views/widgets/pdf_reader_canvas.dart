@@ -5,6 +5,12 @@ import '../../models/pdf_view_settings.dart';
 
 typedef PdfPageGestureHandler =
     Future<void> Function(int pageNumber, List<Offset> points, Size pageSize);
+typedef PdfPageGesturePreviewHandler =
+    Future<List<Rect>> Function(
+      int pageNumber,
+      List<Offset> points,
+      Size pageSize,
+    );
 
 class PdfReaderCanvas extends StatefulWidget {
   const PdfReaderCanvas({
@@ -21,6 +27,7 @@ class PdfReaderCanvas extends StatefulWidget {
     this.annotationAwareRenderer = false,
     this.onPageGesture,
     this.gesturePreviewMode = 'stroke',
+    this.onTextSelectionPreview,
     this.selectedObjectBounds,
     this.selectedObjectPage,
     this.selectedObjectPageSize,
@@ -37,6 +44,7 @@ class PdfReaderCanvas extends StatefulWidget {
   final bool annotationAwareRenderer;
   final PdfPageGestureHandler? onPageGesture;
   final String gesturePreviewMode;
+  final PdfPageGesturePreviewHandler? onTextSelectionPreview;
   final Rect? selectedObjectBounds;
   final int? selectedObjectPage;
   final Size? selectedObjectPageSize;
@@ -118,7 +126,7 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                                     painter: _SelectionOutlinePainter(
                                       bounds,
                                       sourceSize,
-                                      Size(page.width, page.height),
+                                      pageRect.size,
                                     ),
                                     child: const SizedBox.expand(),
                                   ),
@@ -130,6 +138,15 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                                 _PdfPageGestureLayer(
                                   key: ValueKey('gesture-${page.pageNumber}'),
                                   previewMode: widget.gesturePreviewMode,
+                                  onPreview:
+                                      widget.onTextSelectionPreview == null
+                                      ? null
+                                      : (points, size) =>
+                                            widget.onTextSelectionPreview!(
+                                              page.pageNumber,
+                                              points,
+                                              size,
+                                            ),
                                   onGesture: (points, size) =>
                                       widget.onPageGesture!(
                                         page.pageNumber,
@@ -309,10 +326,12 @@ class _PdfPageGestureLayer extends StatefulWidget {
     super.key,
     required this.onGesture,
     required this.previewMode,
+    this.onPreview,
   });
 
   final Future<void> Function(List<Offset> points, Size pageSize) onGesture;
   final String previewMode;
+  final Future<List<Rect>> Function(List<Offset>, Size)? onPreview;
 
   @override
   State<_PdfPageGestureLayer> createState() => _PdfPageGestureLayerState();
@@ -320,11 +339,27 @@ class _PdfPageGestureLayer extends StatefulWidget {
 
 class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
   final List<Offset> _points = [];
+  List<Rect> _selectionRects = const [];
+  int _previewRevision = 0;
+
+  Future<void> _updatePreview(Size size) async {
+    final callback = widget.onPreview;
+    if (widget.previewMode != 'text-selection' ||
+        callback == null ||
+        _points.isEmpty)
+      return;
+    final revision = ++_previewRevision;
+    final rects = await callback(List<Offset>.of(_points), size);
+    if (mounted && revision == _previewRevision)
+      setState(() => _selectionRects = rects);
+  }
 
   Future<void> _finish(Size size) async {
     if (_points.isEmpty) return;
     final points = List<Offset>.of(_points);
     setState(_points.clear);
+    setState(() => _selectionRects = const []);
+    _previewRevision++;
     await widget.onGesture(points, size);
   }
 
@@ -335,16 +370,25 @@ class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (details) => widget.onGesture([details.localPosition], size),
-        onPanStart: (details) => setState(
-          () => _points
-            ..clear()
-            ..add(details.localPosition),
-        ),
-        onPanUpdate: (details) =>
-            setState(() => _points.add(details.localPosition)),
+        onPanStart: (details) {
+          setState(
+            () => _points
+              ..clear()
+              ..add(details.localPosition),
+          );
+          _updatePreview(size);
+        },
+        onPanUpdate: (details) {
+          setState(() => _points.add(details.localPosition));
+          _updatePreview(size);
+        },
         onPanEnd: (_) => _finish(size),
         child: CustomPaint(
-          painter: _PdfGesturePreviewPainter(_points, widget.previewMode),
+          painter: _PdfGesturePreviewPainter(
+            _points,
+            widget.previewMode,
+            _selectionRects,
+          ),
           child: const SizedBox.expand(),
         ),
       );
@@ -353,28 +397,28 @@ class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
 }
 
 class _PdfGesturePreviewPainter extends CustomPainter {
-  const _PdfGesturePreviewPainter(this.points, this.previewMode);
+  const _PdfGesturePreviewPainter(
+    this.points,
+    this.previewMode,
+    this.selectionRects,
+  );
   final List<Offset> points;
   final String previewMode;
+  final List<Rect> selectionRects;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (previewMode == 'none' || points.length < 2) return;
+    if (previewMode == 'none') return;
     if (previewMode == 'text-selection') {
-      // Show a soft selection area while the finger is down. The committed
-      // markup is created only from onPanEnd, after the user releases.
       final paint = Paint()
         ..color = const Color(0x8057A9F8)
-        ..strokeWidth = 22
-        ..strokeCap = StrokeCap.square
-        ..style = PaintingStyle.stroke;
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (final point in points.skip(1)) {
-        path.lineTo(point.dx, point.dy);
+        ..style = PaintingStyle.fill;
+      for (final rect in selectionRects) {
+        canvas.drawRect(rect, paint);
       }
-      canvas.drawPath(path, paint);
       return;
     }
+    if (points.length < 2) return;
     final paint = Paint()
       ..color = const Color(0xAA2F80ED)
       ..strokeWidth = 3

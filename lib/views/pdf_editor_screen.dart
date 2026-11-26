@@ -7,6 +7,12 @@ enum PdfEditorMode { annotate, edit, organize, fillSign }
 typedef PdfCanvasGestureHandler =
     Future<void> Function(List<Offset> points, Size pageSize, int pageNumber);
 typedef PdfCanvasSelection = ({Rect bounds, int page, Size pageSize});
+typedef PdfCanvasPreviewHandler =
+    Future<List<Rect>> Function(
+      List<Offset> points,
+      Size pageSize,
+      int pageNumber,
+    );
 
 class PdfEditorScreen extends StatefulWidget {
   const PdfEditorScreen({
@@ -30,6 +36,7 @@ class PdfEditorScreen extends StatefulWidget {
     ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged,
     ValueChanged<PdfCanvasSelection?> onSelectionChanged,
     ValueChanged<String> onGesturePreviewModeChanged,
+    ValueChanged<PdfCanvasPreviewHandler?> onTextSelectionPreviewChanged,
   )
   toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
@@ -45,6 +52,7 @@ class PdfEditorScreen extends StatefulWidget {
 class _PdfEditorScreenState extends State<PdfEditorScreen> {
   int _pageCount = 0, _currentPage = 1, _revision = 0;
   PdfCanvasGestureHandler? _gestureHandler;
+  PdfCanvasPreviewHandler? _textSelectionPreview;
   PdfCanvasSelection? _selection;
   String _gesturePreviewMode = 'stroke';
 
@@ -74,6 +82,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                   (handler) => setState(() => _gestureHandler = handler),
                   (selection) => setState(() => _selection = selection),
                   (mode) => setState(() => _gesturePreviewMode = mode),
+                  (handler) => setState(() => _textSelectionPreview = handler),
                 ),
                 Expanded(
                   child: PdfReaderCanvas(
@@ -82,6 +91,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
                     showControls: false,
                     annotationAwareRenderer: true,
                     gesturePreviewMode: _gesturePreviewMode,
+                    onTextSelectionPreview: _textSelectionPreview,
                     onPageCount: (count) => setState(() => _pageCount = count),
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),

@@ -21,7 +21,7 @@ class PdfOrganizePagesScreen extends StatelessWidget {
     mode: PdfEditorMode.organize,
     onModeSelected: onModeSelected,
     onMore: onMore,
-    toolbarBuilder: (pageCount, currentPage, onChanged, _, _, _) =>
+    toolbarBuilder: (pageCount, currentPage, onChanged, _, _, _, _) =>
         _OrganizeToolbar(
           pageCount: pageCount,
           currentPage: currentPage,
