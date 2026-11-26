@@ -239,24 +239,45 @@ class PdfEditingController {
           startPageIndex: pageNumber - 1,
           endPageIndex: pageNumber - 1,
         )..sort((a, b) => a.bounds.top.compareTo(b.bounds.top));
-        final words = [for (final line in lines)
-          ...([...line.wordCollection]..sort((a, b) => a.bounds.left.compareTo(b.bounds.left)))];
+        final words = [
+          for (final line in lines)
+            ...([...line.wordCollection]
+              ..sort((a, b) => a.bounds.left.compareTo(b.bounds.left))),
+        ];
         int nearestIndex(Offset point) {
           var best = 0;
           var distance = double.infinity;
           for (var i = 0; i < words.length; i++) {
             final rect = words[i].bounds;
-            final dx = point.dx < rect.left ? rect.left - point.dx : point.dx > rect.right ? point.dx - rect.right : 0.0;
-            final dy = point.dy < rect.top ? rect.top - point.dy : point.dy > rect.bottom ? point.dy - rect.bottom : 0.0;
+            final dx = point.dx < rect.left
+                ? rect.left - point.dx
+                : point.dx > rect.right
+                ? point.dx - rect.right
+                : 0.0;
+            final dy = point.dy < rect.top
+                ? rect.top - point.dy
+                : point.dy > rect.bottom
+                ? point.dy - rect.bottom
+                : 0.0;
             final candidate = dx * dx + dy * dy;
-            if (candidate < distance) { distance = candidate; best = i; }
+            if (candidate < distance) {
+              distance = candidate;
+              best = i;
+            }
           }
           return best;
         }
-        final selectedWords = words.isEmpty ? <dynamic>[] : words.sublist(
-          nearestIndex(points.first) < nearestIndex(points.last) ? nearestIndex(points.first) : nearestIndex(points.last),
-          (nearestIndex(points.first) > nearestIndex(points.last) ? nearestIndex(points.first) : nearestIndex(points.last)) + 1,
-        );
+        final selectedWords = words.isEmpty
+            ? <dynamic>[]
+            : words.sublist(
+                nearestIndex(points.first) < nearestIndex(points.last)
+                    ? nearestIndex(points.first)
+                    : nearestIndex(points.last),
+                (nearestIndex(points.first) > nearestIndex(points.last)
+                        ? nearestIndex(points.first)
+                        : nearestIndex(points.last)) +
+                    1,
+              );
         final markupBounds = selectedWords.isEmpty
             ? <Rect>[
                 Rect.fromLTRB(
@@ -266,7 +287,9 @@ class PdfEditingController {
                   bottom > topEdge ? bottom : topEdge + 14,
                 ),
               ]
-            : selectedWords.map((word) => word.bounds).toList();
+            : selectedWords
+                  .map<Rect>((dynamic word) => word.bounds as Rect)
+                  .toList();
         final selectedText = selectedWords.map((word) => word.text).join(' ');
         final type = switch (tool) {
           'Underline' => PdfTextMarkupAnnotationType.underline,
