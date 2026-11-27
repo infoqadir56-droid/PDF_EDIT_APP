@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../controllers/pdf_editing_controller.dart';
 import '../models/library_item.dart';
 import 'pdf_edit_actions.dart';
@@ -26,6 +27,9 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
   EditablePdfObject? _selectedObject;
   bool _selectionHandlerInstalled = false;
   VoidCallback? _onDocumentChanged;
+  List<EditablePdfObject> _textBlocks=[];
+  EditablePdfObject? _selectedTextBlock;
+  bool _textBlocksLoaded=false;
 
   @override
   Widget build(BuildContext context) => PdfEditorScreen(
@@ -47,6 +51,7 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
           _,
         ) {
           _onDocumentChanged = onChanged;
+          if(!_imageTab && !_textBlocksLoaded) { _textBlocksLoaded=true; WidgetsBinding.instance.addPostFrameCallback((_)=>_loadTextBlocks(page)); }
           if (!_selectionHandlerInstalled) {
             _selectionHandlerInstalled = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -111,6 +116,7 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
             ),
           ),
         ),
+      if (!_imageTab && _textBlocks.isEmpty && _textBlocksLoaded) const Padding(padding: EdgeInsets.all(8),child: Text('No editable text on this page',style: TextStyle(color:Colors.black54))),
       if (_selectedObject != null) _selectedObjectActions(page, onChanged),
     ],
   );
@@ -141,6 +147,8 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
       ],
     ),
   );
+
+  Future<void> _loadTextBlocks(int page) async { final blocks=await PdfEditingController.existingTextBlocks(widget.item.path,page); if(mounted)setState(()=>_textBlocks=blocks); }
 
   void _startTextPlacement(
     ValueChanged<PdfCanvasGestureHandler?> onGestureHandlerChanged,
@@ -183,6 +191,14 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
     Offset toPdfPoint(Offset point) =>
         Offset(point.dx * scaleX, point.dy * scaleY);
     final pagePoints = points.map(toPdfPoint).toList();
+
+    if(!_imageTab && _placementMode==null && _selectedObject==null) {
+      final blocks=await PdfEditingController.existingTextBlocks(widget.item.path,pageNumber);
+      final point=pagePoints.first;
+      EditablePdfObject? hit; for(final b in blocks.reversed){if(b.bounds.inflate(4).contains(point)){hit=b;break;}}
+      if(hit!=null){setState(()=>_selectedTextBlock=hit); _showTextMenu(hit,pageNumber); return;}
+      setState(()=>_selectedTextBlock=null);
+    }
 
     if (_placementMode == 'text') {
       final text = await askForText(context, title: 'Text', hint: 'Type text');
@@ -307,6 +323,15 @@ class _PdfEditScreenState extends State<PdfEditScreen> {
       _selectedObject = object;
       _selectedPageNumber = object == null ? null : pageNumber;
     });
+  }
+
+  Future<void> _showTextMenu(EditablePdfObject block,int page) async {
+    final action=await showMenu<String>(context:context,position:RelativeRect.fromLTRB(40,MediaQuery.of(context).size.height*.35,40,0),items:const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'all',child:Text('Select All')),PopupMenuItem(value:'copy',child:Text('Copy Text')),PopupMenuItem(value:'delete',child:Text('Delete'))]);
+    if(!mounted)return;
+    if(action=='copy'){await Clipboard.setData(ClipboardData(text:block.text)); if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Text copied')));}
+    if(action=='all') await Clipboard.setData(ClipboardData(text:block.text));
+    if(action=='edit') { final c=TextEditingController(text:block.text); final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Edit text'),content:TextField(controller:c,autofocus:true,maxLines:5),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),TextButton(onPressed:()=>Navigator.pop(ctx,c.text),child:const Text('Done'))])); c.dispose(); if(value!=null&&mounted){await PdfEditingController.removeTextBlock(widget.item.path,page,block); await PdfEditingController.addTextAt(widget.item.path,page,value,'existing-${DateTime.now().microsecondsSinceEpoch}',block.bounds.topLeft); _onDocumentChanged?.call(); await _loadTextBlocks(page);}}
+    if(action=='delete'){await PdfEditingController.removeTextBlock(widget.item.path,page,block); _onDocumentChanged?.call(); await _loadTextBlocks(page);}
   }
 
   Future<void> _refreshSelection(int page, String id) async {

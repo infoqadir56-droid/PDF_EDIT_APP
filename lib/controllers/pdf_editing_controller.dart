@@ -8,6 +8,28 @@ class PdfEditingController {
   PdfEditingController._();
 
   static final Map<String, List<List<int>>> _undo = {};
+  static Future<List<EditablePdfObject>> existingTextBlocks(String path, int pageNumber) async {
+    final doc = PdfDocument(inputBytes: await File(path).readAsBytes());
+    try {
+      final page = _page(doc, pageNumber);
+      final lines = PdfTextExtractor(doc).extractTextLines(startPageIndex: pageNumber - 1, endPageIndex: pageNumber - 1)..sort((a,b)=>a.bounds.top.compareTo(b.bounds.top));
+      final blocks=<EditablePdfObject>[];
+      for(final line in lines) {
+        if(line.wordCollection.isEmpty) continue;
+        final text=line.wordCollection.map((w)=>w.text).join(' ');
+        final rect=line.wordCollection.map((w)=>w.bounds).reduce((a,b)=>a.expandToInclude(b));
+        if(blocks.isNotEmpty && (rect.top-blocks.last.bounds.bottom).abs()<line.fontSize*1.8 && rect.left-blocks.last.bounds.left<line.fontSize*2) {
+          final prev=blocks.removeLast();
+          blocks.add(EditablePdfObject(id:prev.id,type:'existingText',text:'${prev.text} $text',bounds:prev.bounds.expandToInclude(rect),pageSize:Size(page.getClientSize().width,page.getClientSize().height)));
+        } else { blocks.add(EditablePdfObject(id:'pdftext-${blocks.length}',type:'existingText',text:text,bounds:rect,pageSize:Size(page.getClientSize().width,page.getClientSize().height))); }
+      }
+      return blocks;
+    } finally { doc.dispose(); }
+  }
+
+  static Future<void> removeTextBlock(String path,int pageNumber,EditablePdfObject block) => _edit(path,(doc) {
+    final page=_page(doc,pageNumber); page.graphics.drawRectangle(brush:PdfBrushes.white,bounds:block.bounds.inflate(1));
+  });
   static final Map<String, ({Size pageSize, List<PdfTextSpan> spans})>
   _textCache = {};
 
