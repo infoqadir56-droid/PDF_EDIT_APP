@@ -31,6 +31,7 @@ class _LibraryPageState extends State<LibraryPage> {
   String _query = '';
   final _search = TextEditingController();
   final _sortButtonKey = GlobalKey();
+  final _themeRowKey = GlobalKey();
   LibraryController get c => widget.controller;
   @override
   void initState() { super.initState(); c.addListener(_changed); }
@@ -76,16 +77,16 @@ class _LibraryPageState extends State<LibraryPage> {
           const Spacer(),
         ],
         if (_tab == 0) const Spacer(),
-        IconButton(tooltip: _grid ? 'List view' : 'Grid view', onPressed: () => setState(() => _grid = !_grid), icon: Icon(_grid ? Icons.grid_view_rounded : Icons.view_list_rounded, color: _ink, size: 27)),
+        IconButton(tooltip: _grid ? 'List view' : 'Grid view', onPressed: () => setState(() => _grid = !_grid), icon: Icon(_grid ? Icons.view_list_rounded : Icons.grid_view_rounded, color: _ink, size: 27)),
         IconButton(key: _sortButtonKey, tooltip: 'Sort', onPressed: _sort, icon: const Icon(Icons.check_box_outlined, color: _ink, size: 27)),
       ])),
       Expanded(child: c.loading ? const Center(child: CircularProgressIndicator(color: _blue))
         : _tab == 0 ? _fileCategories()
         : data.isEmpty ? _empty()
-        : _grid ? GridView.builder(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: .76),
+        : _grid ? GridView.builder(padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: 1.08),
             itemCount: data.length, itemBuilder: (_, i) => _card(data[i]))
-          : ListView.separated(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), itemCount: data.length,
+          : ListView.separated(padding: const EdgeInsets.fromLTRB(18, 8, 18, 110), itemCount: data.length,
             separatorBuilder: (context, index) => const SizedBox(height: 8), itemBuilder: (_, i) => _row(data[i]))),
     ]);
   }
@@ -93,8 +94,8 @@ class _LibraryPageState extends State<LibraryPage> {
   Widget _fileCategories() {
     final folders = c.items.where((item) => item.kind == 'folder').toList();
     return GridView.count(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), crossAxisCount: 2,
-      crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: .76,
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 110), crossAxisCount: 2,
+      crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: 1.08,
       children: [
         _categoryCard('Files', Icons.folder_rounded, const Color(0xFF55C3F0), c.items.where((e) => e.kind == 'pdf').length, () => _pickCategory(imagesOnly: false)),
         _categoryCard('Photos', Icons.image_rounded, const Color(0xFFFFB23F), c.items.where((e) => e.kind == 'image').length, () => _pickCategory(imagesOnly: true)),
@@ -224,8 +225,6 @@ class _LibraryPageState extends State<LibraryPage> {
         const SizedBox(height: 26),
         const Text('Create New', style: TextStyle(fontSize: 15, color: _muted)),
         const SizedBox(height: 12),
-        _createTile(Icons.document_scanner_outlined, 'Scan', () { Navigator.pop(sheetContext); _scanDocument(); }),
-        const SizedBox(height: 10),
         _createTile(Icons.note_add_outlined, 'Create empty PDF', () { Navigator.pop(sheetContext); _createEmptyPdf(); }),
         const SizedBox(height: 10),
         _createTile(Icons.create_new_folder_outlined, 'Create new folder', () { Navigator.pop(sheetContext); _createFolder(); }),
@@ -440,7 +439,7 @@ class _LibraryPageState extends State<LibraryPage> {
   Widget _settings() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Padding(padding: const EdgeInsets.fromLTRB(22, 25, 22, 12), child: Text('Settings', style: TextStyle(fontSize: 24, color: Theme.of(context).colorScheme.onSurface))),
     _settingRow('Language', widget.language, _chooseLanguage),
-    _settingRow('Theme', _themeLabel, _chooseTheme),
+    _settingRow('Theme', _themeLabel, _chooseTheme, key: _themeRowKey),
     _settingRow('Feedback', '', _openFeedback),
     _settingRow('Follow Us', '', _showFollowDialog),
     _settingRow('Rate', '', _showRateDialog),
@@ -451,7 +450,8 @@ class _LibraryPageState extends State<LibraryPage> {
     ThemeMode.system => 'Auto', ThemeMode.light => 'Light', ThemeMode.dark => 'Dark',
   };
 
-  Widget _settingRow(String title, String value, VoidCallback action) => InkWell(
+  Widget _settingRow(String title, String value, VoidCallback action, {Key? key}) => InkWell(
+    key: key,
     onTap: action,
     child: Container(
       height: 65,
@@ -473,23 +473,11 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   Future<void> _chooseTheme() async {
-    final value = await showModalBottomSheet<ThemeMode>(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 12), child: Text('Theme', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
-        for (final (mode, label) in [(ThemeMode.system, 'Auto'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')])
-          RadioListTile<ThemeMode>(
-            value: mode,
-            groupValue: widget.themeMode,
-            title: Text(label),
-            activeColor: _blue,
-            onChanged: (_) => Navigator.pop(sheetContext, mode),
-          ),
-        const SizedBox(height: 10),
-      ])),
-    );
+    final box = _themeRowKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    if(box==null)return;
+    final origin=box.localToGlobal(Offset.zero,ancestor:overlay);
+    final value=await showMenu<ThemeMode>(context:context,position:RelativeRect.fromLTRB(origin.dx+box.size.width*.38,origin.dy+box.size.height,overlay.size.width-12,overlay.size.height-origin.dy),items:const [PopupMenuItem(value:ThemeMode.system,child:Text('Auto')),PopupMenuItem(value:ThemeMode.light,child:Text('Light')),PopupMenuItem(value:ThemeMode.dark,child:Text('Dark'))]);
     if (value != null) widget.onThemeChanged(value);
   }
 

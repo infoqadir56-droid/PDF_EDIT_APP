@@ -4,7 +4,7 @@ class SettingsLanguageScreen extends StatelessWidget {
   const SettingsLanguageScreen({super.key, required this.selected});
   final String selected;
 
-  static const options = <String>['Auto', 'English'];
+  static const options = <String>['Auto', 'Nederlands', 'English', 'Français', 'Deutsch', 'Italiano', '日本語', '한국어', 'Português', 'Русский', 'Español', '中文'];
 
   @override
   Widget build(BuildContext context) => Scaffold(

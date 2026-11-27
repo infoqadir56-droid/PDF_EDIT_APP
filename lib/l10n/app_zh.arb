@@ -1,0 +1,21 @@
+{
+  "@@locale": "zh",
+  "appTitle": "Paper PDF",
+  "files": "文件",
+  "settings": "设置",
+  "search": "搜索",
+  "language": "语言",
+  "theme": "主题",
+  "feedback": "反馈",
+  "cancel": "取消",
+  "send": "发送",
+  "attachFiles": "添加附件",
+  "delete": "删除",
+  "edit": "编辑",
+  "done": "完成",
+  "selectAll": "全选",
+  "saveAs": "另存为",
+  "move": "移动",
+  "more": "更多",
+  "share": "分享"
+}

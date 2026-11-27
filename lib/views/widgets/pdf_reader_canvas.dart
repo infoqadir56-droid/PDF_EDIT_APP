@@ -11,6 +11,7 @@ typedef PdfPageGesturePreviewHandler =
       List<Offset> points,
       Size pageSize,
     );
+typedef PdfCanvasSelectionBox = ({Rect bounds, Size pageSize});
 
 class PdfReaderCanvas extends StatefulWidget {
   const PdfReaderCanvas({
@@ -31,6 +32,8 @@ class PdfReaderCanvas extends StatefulWidget {
     this.selectedObjectBounds,
     this.selectedObjectPage,
     this.selectedObjectPageSize,
+    this.textBlockSelections = const [],
+    this.textBlockSelectionPage,
   });
   final String filePath;
   final ValueChanged<int>? onPageChanged;
@@ -48,6 +51,8 @@ class PdfReaderCanvas extends StatefulWidget {
   final Rect? selectedObjectBounds;
   final int? selectedObjectPage;
   final Size? selectedObjectPageSize;
+  final List<PdfCanvasSelectionBox> textBlockSelections;
+  final int? textBlockSelectionPage;
   @override
   State<PdfReaderCanvas> createState() => _PdfReaderCanvasState();
 }
@@ -115,6 +120,9 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
                           },
                           pageOverlaysBuilder: (context, pageRect, page) {
                             final overlays = <Widget>[];
+                            if (widget.textBlockSelectionPage == page.pageNumber && widget.textBlockSelections.isNotEmpty) {
+                              overlays.add(IgnorePointer(child: CustomPaint(painter: _TextBlockPainter(widget.textBlockSelections,pageRect.size),child: const SizedBox.expand())));
+                            }
                             final bounds = widget.selectedObjectBounds;
                             final sourceSize = widget.selectedObjectPageSize;
                             if (bounds != null &&
@@ -319,6 +327,13 @@ class _PdfReaderCanvasState extends State<PdfReaderCanvas> {
     };
     return ColorFilter.matrix(matrix);
   }
+}
+
+class _TextBlockPainter extends CustomPainter {
+  const _TextBlockPainter(this.blocks,this.size);
+  final List<PdfCanvasSelectionBox> blocks; final Size size;
+  @override void paint(Canvas canvas,Size ignored){final p=Paint()..color=const Color(0xFF55A6D8)..strokeWidth=1.2..style=PaintingStyle.stroke; for(final b in blocks){canvas.drawRect(Rect.fromLTRB(b.bounds.left*size.width/b.pageSize.width,b.bounds.top*size.height/b.pageSize.height,b.bounds.right*size.width/b.pageSize.width,b.bounds.bottom*size.height/b.pageSize.height),p);}}
+  @override bool shouldRepaint(covariant _TextBlockPainter old)=>true;
 }
 
 class _PdfPageGestureLayer extends StatefulWidget {

@@ -1,0 +1,21 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Paper PDF",
+  "files": "Файлы",
+  "settings": "Настройки",
+  "search": "Поиск",
+  "language": "Язык",
+  "theme": "Тема",
+  "feedback": "Отзыв",
+  "cancel": "Отмена",
+  "send": "Отправить",
+  "attachFiles": "Прикрепить файлы",
+  "delete": "Удалить",
+  "edit": "Изменить",
+  "done": "Готово",
+  "selectAll": "Выбрать всё",
+  "saveAs": "Сохранить как",
+  "move": "Переместить",
+  "more": "Ещё",
+  "share": "Поделиться"
+}

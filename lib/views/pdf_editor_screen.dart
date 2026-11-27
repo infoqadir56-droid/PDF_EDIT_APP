@@ -25,6 +25,8 @@ class PdfEditorScreen extends StatefulWidget {
     this.selectedObjectBounds,
     this.selectedObjectPage,
     this.selectedObjectPageSize,
+    this.textBlockSelections = const [],
+    this.textBlockSelectionPage,
   });
 
   final LibraryItem item;
@@ -44,6 +46,10 @@ class PdfEditorScreen extends StatefulWidget {
   final Rect? selectedObjectBounds;
   final int? selectedObjectPage;
   final Size? selectedObjectPageSize;
+  final List<PdfCanvasSelection> textBlockSelections;
+  final int? textBlockSelectionPage;
+  final List<PdfCanvasSelection> textBlockSelections;
+  final int? textBlockSelectionPage;
 
   @override
   State<PdfEditorScreen> createState() => _PdfEditorScreenState();

@@ -1,0 +1,21 @@
+{
+  "@@locale": "ko",
+  "appTitle": "Paper PDF",
+  "files": "파일",
+  "settings": "설정",
+  "search": "검색",
+  "language": "언어",
+  "theme": "테마",
+  "feedback": "피드백",
+  "cancel": "취소",
+  "send": "보내기",
+  "attachFiles": "파일 첨부",
+  "delete": "삭제",
+  "edit": "편집",
+  "done": "완료",
+  "selectAll": "모두 선택",
+  "saveAs": "다른 이름으로 저장",
+  "move": "이동",
+  "more": "더보기",
+  "share": "공유"
+}

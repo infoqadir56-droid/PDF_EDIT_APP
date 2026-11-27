@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'controllers/library_controller.dart';
 import 'views/library_page.dart';
@@ -56,6 +58,14 @@ class _PdfStudioAppState extends State<PdfStudioApp> {
     controller.dispose();
     super.dispose();
   }
+  Locale? get _locale => switch (_language) {
+    'Nederlands' => const Locale('nl'), 'English' => const Locale('en'),
+    'Français' => const Locale('fr'), 'Deutsch' => const Locale('de'),
+    'Italiano' => const Locale('it'), '日本語' => const Locale('ja'),
+    '한국어' => const Locale('ko'), 'Português' => const Locale('pt'),
+    'Русский' => const Locale('ru'), 'Español' => const Locale('es'),
+    '中文' => const Locale('zh'), _ => null,
+  };
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Paper — File manager',
@@ -83,6 +93,9 @@ class _PdfStudioAppState extends State<PdfStudioApp> {
           fontFamily: 'Roboto',
         ),
         themeMode: _themeMode,
+        locale: _locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
         home: LibraryPage(
           controller: controller,
           language: _language,

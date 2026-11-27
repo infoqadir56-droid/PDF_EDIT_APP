@@ -1,0 +1,21 @@
+{
+  "@@locale": "ja",
+  "appTitle": "Paper PDF",
+  "files": "ファイル",
+  "settings": "設定",
+  "search": "検索",
+  "language": "言語",
+  "theme": "テーマ",
+  "feedback": "フィードバック",
+  "cancel": "キャンセル",
+  "send": "送信",
+  "attachFiles": "ファイルを添付",
+  "delete": "削除",
+  "edit": "編集",
+  "done": "完了",
+  "selectAll": "すべて選択",
+  "saveAs": "名前を付けて保存",
+  "move": "移動",
+  "more": "その他",
+  "share": "共有"
+}

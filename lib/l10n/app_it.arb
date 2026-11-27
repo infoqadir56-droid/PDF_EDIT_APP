@@ -1,0 +1,21 @@
+{
+  "@@locale": "it",
+  "appTitle": "Paper PDF",
+  "files": "File",
+  "settings": "Impostazioni",
+  "search": "Cerca",
+  "language": "Lingua",
+  "theme": "Tema",
+  "feedback": "Feedback",
+  "cancel": "Annulla",
+  "send": "Invia",
+  "attachFiles": "Allega file",
+  "delete": "Elimina",
+  "edit": "Modifica",
+  "done": "Fine",
+  "selectAll": "Seleziona tutto",
+  "saveAs": "Salva con nome",
+  "move": "Sposta",
+  "more": "Altro",
+  "share": "Condividi"
+}

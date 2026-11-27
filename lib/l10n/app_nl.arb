@@ -1,0 +1,21 @@
+{
+  "@@locale": "nl",
+  "appTitle": "Paper PDF",
+  "files": "Bestanden",
+  "settings": "Instellingen",
+  "search": "Zoeken",
+  "language": "Taal",
+  "theme": "Thema",
+  "feedback": "Feedback",
+  "cancel": "Annuleren",
+  "send": "Verzenden",
+  "attachFiles": "Bestanden toevoegen",
+  "delete": "Verwijderen",
+  "edit": "Bewerken",
+  "done": "Gereed",
+  "selectAll": "Alles selecteren",
+  "saveAs": "Opslaan als",
+  "move": "Verplaatsen",
+  "more": "Meer",
+  "share": "Delen"
+}
