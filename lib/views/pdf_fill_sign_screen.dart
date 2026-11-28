@@ -239,7 +239,7 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
       ListTile(contentPadding: EdgeInsets.zero, title: const Text('Create stamp'), trailing: const Icon(Icons.add), onTap: () async { final s = await _createStamp(context); if (s != null && sheetContext.mounted) Navigator.pop(sheetContext, s); }),
       Divider(color: Theme.of(context).colorScheme.outlineVariant),
       Flexible(child: GridView.count(shrinkWrap: true, crossAxisCount: 2, mainAxisSpacing: 20, crossAxisSpacing: 16, childAspectRatio: 2.35, children: [for (final stamp in _stampColors.keys) _stampTile(context, stamp, () => Navigator.pop(sheetContext, stamp))])),
-    ]))));
+    ])))));
 
   Widget _stampTile(BuildContext context, String stamp, VoidCallback choose) {
     final color = _stampColors[stamp]!;
