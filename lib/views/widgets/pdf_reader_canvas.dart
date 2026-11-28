@@ -474,11 +474,21 @@ class _SelectionOutlinePainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     canvas.drawRect(rect, border);
-    final handle = Paint()..color = const Color(0xFF2F80ED);
-    canvas.drawRect(
-      Rect.fromCenter(center: rect.bottomRight, width: 12, height: 12),
-      handle,
-    );
+    final fill = Paint()..color = Colors.white;
+    final stroke = Paint()
+      ..color = const Color(0xFF2F80ED)
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    final points = <Offset>[
+      rect.topLeft, Offset(rect.center.dx, rect.top), rect.topRight,
+      Offset(rect.right, rect.center.dy), rect.bottomRight,
+      Offset(rect.center.dx, rect.bottom), rect.bottomLeft,
+      Offset(rect.left, rect.center.dy),
+    ];
+    for (final point in points) {
+      canvas.drawCircle(point, 6, fill);
+      canvas.drawCircle(point, 6, stroke);
+    }
   }
 
   @override

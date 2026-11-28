@@ -371,7 +371,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 : _favorites
                 ? 'No favorites yet'
                 : 'No recent files',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               color: _ink,
@@ -453,7 +453,7 @@ class _LibraryPageState extends State<LibraryPage> {
                   child: InkWell(
                     onTap: () => _actions(item),
                     borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: 13,
                         vertical: 1,
@@ -628,7 +628,7 @@ class _LibraryPageState extends State<LibraryPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Import From',
               style: TextStyle(fontSize: 15, color: _muted),
             ),
@@ -651,7 +651,7 @@ class _LibraryPageState extends State<LibraryPage> {
               ],
             ),
             const SizedBox(height: 26),
-            const Text(
+            Text(
               'Create New',
               style: TextStyle(fontSize: 15, color: _muted),
             ),
@@ -993,7 +993,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Layout',
                     style: TextStyle(
                       fontSize: 15,
@@ -1022,7 +1022,7 @@ class _LibraryPageState extends State<LibraryPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Sort By',
                     style: TextStyle(
                       fontSize: 15,

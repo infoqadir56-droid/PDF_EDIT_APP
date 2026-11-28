@@ -83,7 +83,7 @@ class _PdfWorkspacePageState extends State<PdfWorkspacePage> {
     final page = await PdfGoToPageScreen.show(context, currentPage: _page, pageCount: _pageCount);
     if (page != null) await _pdfController?.animateToPage(pageNumber: page, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   }
-  Future<void> _convert() async => _push(PdfConvertScreen(onConvert: (format) => PdfActionsController.convert(widget.item.path, format)));
+  Future<void> _convert() async => PdfConvertScreen.show(context, onConvert: (format) => PdfActionsController.convert(widget.item.path, format));
   Future<void> _share() => _runAction(() => PdfActionsController.share(widget.item.path, widget.item.name));
   Future<void> _print() => _runAction(() => PdfActionsController.print(widget.item.path));
   Future<void> _saveAs() => _runAction(() => PdfActionsController.saveAs(widget.item.path, widget.item.name));

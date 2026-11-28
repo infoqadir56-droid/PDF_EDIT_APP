@@ -22,6 +22,7 @@ class PdfEditorScreen extends StatefulWidget {
     required this.toolbarBuilder,
     required this.onModeSelected,
     required this.onMore,
+    this.onDone,
     this.selectedObjectBounds,
     this.selectedObjectPage,
     this.selectedObjectPageSize,
@@ -43,6 +44,7 @@ class PdfEditorScreen extends StatefulWidget {
   toolbarBuilder;
   final ValueChanged<PdfEditorMode> onModeSelected;
   final VoidCallback onMore;
+  final Future<void> Function()? onDone;
   final Rect? selectedObjectBounds;
   final int? selectedObjectPage;
   final Size? selectedObjectPageSize;
@@ -58,7 +60,7 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
   PdfCanvasGestureHandler? _gestureHandler;
   PdfCanvasPreviewHandler? _textSelectionPreview;
   PdfCanvasSelection? _selection;
-  String _gesturePreviewMode = 'stroke';
+  String _gesturePreviewMode = 'none';
 
   void _documentChanged() => setState(() => _revision++);
 
@@ -131,7 +133,10 @@ class _PdfEditorScreenState extends State<PdfEditorScreen> {
     child: Row(
       children: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+        onPressed: () async {
+          await widget.onDone?.call();
+          if (mounted) Navigator.pop(context);
+        },
           child: const Text(
             'Done',
             style: TextStyle(

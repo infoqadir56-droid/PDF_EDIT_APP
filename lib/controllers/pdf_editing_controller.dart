@@ -174,6 +174,7 @@ class PdfEditingController {
     if (subject == 'pdfedit:image') return 'image';
     if (subject == 'pdfedit:comment') return 'comment';
     if (subject == 'pdfedit:shape') return 'shape';
+    if (subject == 'pdfedit:fillsign') return 'fillsign';
     return null;
   }
 
@@ -216,6 +217,48 @@ class PdfEditingController {
     );
     page.annotations.add(annotation);
     _drawEditableText(annotation, text, fontSize: fontSize);
+  });
+
+  static Future<void> addFillSignObject(String path, int pageNumber, String id,
+      String value, Offset center) => _edit(path, (document) {
+    final page = _page(document, pageNumber);
+    final pageSize = page.getClientSize();
+    final isStamp = value.startsWith('stamp:');
+    final label = isStamp ? value.substring(6) : value;
+    final size = isStamp ? const Size(132, 32) : const Size(38, 38);
+    final left = (center.dx - size.width / 2).clamp(0.0, pageSize.width - size.width).toDouble();
+    final top = (center.dy - size.height / 2).clamp(0.0, pageSize.height - size.height).toDouble();
+    final bounds = Rect.fromLTWH(left, top, size.width, size.height);
+    final annotation = PdfRectangleAnnotation(bounds, label,
+      subject: 'pdfedit:fillsign', author: id,
+      color: PdfColor(255,255,255,0), innerColor: PdfColor(255,255,255,0),
+      border: PdfAnnotationBorder(0), setAppearance: true);
+    page.annotations.add(annotation);
+    final appearance = PdfTemplate(bounds.width, bounds.height);
+    final g = appearance.graphics!;
+    if (label == '✓' || label == '✕') {
+      final col = label == '✓' ? PdfColor(40,150,75) : PdfColor(220,45,45);
+      final pen = PdfPen(col, width: 4);
+      if (label == '✓') {
+        g.drawLine(pen, const Offset(4,20), const Offset(14,30));
+        g.drawLine(pen, const Offset(14,30), const Offset(34,6));
+      } else {
+        g.drawLine(pen, const Offset(6,6), const Offset(32,32));
+        g.drawLine(pen, const Offset(6,32), const Offset(32,6));
+      }
+    } else {
+      final normalized = label.toUpperCase();
+      final colors = (normalized == 'APPROVED' || normalized == 'COMPLETED')
+          ? (PdfColor(82,205,104), PdfColor(255,255,255))
+          : normalized == 'CONFIDENTIAL' ? (PdfColor(255,165,0), PdfColor(255,255,255))
+          : normalized == 'CONFIRMED' ? (PdfColor(157,76,236), PdfColor(255,255,255))
+          : (PdfColor(228,67,75), PdfColor(255,255,255));
+      g.drawRectangle(brush: PdfSolidBrush(colors.$1), bounds: Rect.fromLTWH(0,0,bounds.width,bounds.height));
+      g.drawString(label.toUpperCase(), PdfStandardFont(PdfFontFamily.helvetica, 10, style: PdfFontStyle.bold),
+        brush: PdfSolidBrush(colors.$2), bounds: Rect.fromLTWH(2,0,bounds.width-4,bounds.height),
+        format: PdfStringFormat(alignment: PdfTextAlignment.center, lineAlignment: PdfVerticalAlignment.middle));
+    }
+    annotation.appearance.normal = appearance;
   });
 
   static void _drawEditableText(
