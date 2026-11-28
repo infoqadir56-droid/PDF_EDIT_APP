@@ -48,8 +48,6 @@ class PdfEditorScreen extends StatefulWidget {
   final Size? selectedObjectPageSize;
   final List<PdfCanvasSelection> textBlockSelections;
   final int? textBlockSelectionPage;
-  final List<PdfCanvasSelection> textBlockSelections;
-  final int? textBlockSelectionPage;
 
   @override
   State<PdfEditorScreen> createState() => _PdfEditorScreenState();
