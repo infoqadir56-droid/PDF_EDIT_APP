@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../controllers/library_controller.dart';
 import '../controllers/pdf_actions_controller.dart';
@@ -110,14 +109,17 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Widget _library() {
     var data = c.items.toList();
-    if (_tab == 1)
+    if (_tab == 1) {
       data = data.where((e) => _favorites ? e.isFavorite : e.isRecent).toList();
-    if (_kindFilter != null)
+    }
+    if (_kindFilter != null) {
       data = data.where((e) => e.kind == _kindFilter).toList();
-    if (_query.isNotEmpty)
+    }
+    if (_query.isNotEmpty) {
       data = data
           .where((e) => e.name.toLowerCase().contains(_query.toLowerCase()))
           .toList();
+    }
     data.sort(_compareItems);
     return Column(
       children: [
@@ -475,13 +477,14 @@ class _LibraryPageState extends State<LibraryPage> {
   );
 
   Widget _preview(LibraryItem item) {
-    if (item.kind == 'image')
+    if (item.kind == 'image') {
       return Image.file(
         File(item.path),
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) =>
             const Icon(Icons.image_rounded, size: 58, color: Color(0xFFFFB74D)),
       );
+    }
     return Container(
       color: const Color(0xFFFAFAFA),
       child: Center(
@@ -735,24 +738,6 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       );
 
-  Future<void> _scanDocument() async {
-    try {
-      final photo = await ImagePicker().pickImage(
-        source: ImageSource.camera,
-        imageQuality: 90,
-      );
-      if (photo == null || !mounted) return;
-      final pdfPath = await PdfActionsController.imageToPdf(photo.path);
-      await c.addGeneratedFile(
-        pdfPath,
-        'Scan-${DateTime.now().millisecondsSinceEpoch}.pdf',
-      );
-      if (mounted) _toast('Scan saved as a PDF.');
-    } catch (error) {
-      if (mounted) _toast('Could not scan: $error');
-    }
-  }
-
   Future<void> _createEmptyPdf() async {
     try {
       final path = await PdfActionsController.createEmptyPdf();
@@ -943,7 +928,6 @@ class _LibraryPageState extends State<LibraryPage> {
     final overlayBox =
         Overlay.of(context).context.findRenderObject() as RenderBox;
     final buttonBox = buttonContext.findRenderObject() as RenderBox;
-    final topLeft = buttonBox.localToGlobal(Offset.zero, ancestor: overlayBox);
     final bottomRight = buttonBox.localToGlobal(
       buttonBox.size.bottomRight(Offset.zero),
       ancestor: overlayBox,

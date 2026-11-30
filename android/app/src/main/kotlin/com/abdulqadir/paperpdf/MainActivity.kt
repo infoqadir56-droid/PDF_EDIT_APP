@@ -1,4 +1,4 @@
-package com.example.pdf_app_project
+package com.abdulqadir.paperpdf
 
 import io.flutter.embedding.android.FlutterActivity
 

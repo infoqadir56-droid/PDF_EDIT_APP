@@ -1,9 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,7 +91,6 @@ class _FillSignToolbar extends StatefulWidget {
 class _FillSignToolbarState extends State<_FillSignToolbar> {
   String? _pendingSignature;
   String? _placement;
-  String? _selectedId;
   EditablePdfObject? _selected;
   final Map<String, Color> _stampColors = {
     'APPROVED': const Color(0xFF52CD68), 'NOT APPROVED': const Color(0xFFE4434B),
@@ -153,14 +150,18 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
   Future<void> _activate(BuildContext context, String label, String tool) async {
     if (tool == 'stamp') {
       final stamp = await _chooseStamp(context);
-      if (stamp == null || !mounted) return;
+      if (stamp == null || !context.mounted) return;
       _setPlacement('stamp:$stamp');
       return;
     }
-    if (tool == 'text' || tool == '✓' || tool == '✕') { _setPlacement(tool); return; }
+    if (tool == 'text' || tool == '✓' || tool == '✕') {
+      _setPlacement(tool);
+      return;
+    }
     switch (label) {
       case 'Signature':
         final prefs = await SharedPreferences.getInstance();
+        if (!context.mounted) return;
         var saved = prefs.getStringList('saved.signatures') ?? <String>[];
         final choice = await showModalBottomSheet<String>(
           context: context,
@@ -225,7 +226,7 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
   }
 
   void _setPlacement(String type) {
-    setState(() { _placement = type; _selected = null; _selectedId = null; });
+    setState(() { _placement = type; _selected = null; });
     widget.onSelection(null);
     widget.onGesture(_handlePageGesture);
   }
@@ -256,7 +257,9 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
 
   Future<void> _handlePageGesture(List<Offset> points, Size rendered, int pageNumber) async {
     if (points.isEmpty) return;
+    final pageContext = context;
     final size = await PdfEditingController.pageSize(item.path, pageNumber);
+    if (!pageContext.mounted) return;
     final sx = size.width / rendered.width, sy = size.height / rendered.height;
     final mapped = points.map((p) => Offset(p.dx*sx,p.dy*sy)).toList();
     if (_placement != null) {
@@ -264,8 +267,12 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
       final mode = _placement!;
       final id = 'fill-${DateTime.now().microsecondsSinceEpoch}';
       if (mode == 'text') {
-        final text = await askForText(context, title: 'Add text', hint: 'Enter text');
-        if (text == null || text.trim().isEmpty || !mounted) { _clearPlacement(); return; }
+        if (!pageContext.mounted) return;
+        final text = await askForText(pageContext, title: 'Add text', hint: 'Enter text');
+        if (text == null || text.trim().isEmpty || !pageContext.mounted) {
+          _clearPlacement();
+          return;
+        }
         await PdfEditingController.addTextAt(item.path, pageNumber, text.trim(), id, Offset(point.dx - 40, point.dy - 12));
       } else {
         await PdfEditingController.addFillSignObject(item.path, pageNumber, id, mode, point);
@@ -278,7 +285,12 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
     final objects = await PdfEditingController.editableObjects(item.path, pageNumber);
     if (points.length == 1) {
       final hit = objects.reversed.where((o) => o.type == 'fillsign' || o.type == 'text' || o.type == 'image').cast<EditablePdfObject?>().firstWhere((o) => o!.bounds.inflate(5).contains(mapped.last), orElse: () => null);
-      if (hit != null) await _selectObject(pageNumber, hit.id); else { setState(() => _selected = null); widget.onSelection(null); }
+      if (hit != null) {
+        await _selectObject(pageNumber, hit.id);
+      } else {
+        setState(() => _selected = null);
+        widget.onSelection(null);
+      }
       return;
     }
     final selected = _selected;
@@ -299,8 +311,20 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
       if (nearest==2 || nearest==3 || nearest==4) right += delta.dx;
       if (nearest==0 || nearest==1 || nearest==2) top += delta.dy;
       if (nearest==4 || nearest==5 || nearest==6) bottom += delta.dy;
-      if (right-left < 18) { if (nearest==0||nearest==6||nearest==7) left=right-18; else right=left+18; }
-      if (bottom-top < 18) { if (nearest==0||nearest==1||nearest==2) top=bottom-18; else bottom=top+18; }
+      if (right-left < 18) {
+        if (nearest==0||nearest==6||nearest==7) {
+          left=right-18;
+        } else {
+          right=left+18;
+        }
+      }
+      if (bottom-top < 18) {
+        if (nearest==0||nearest==1||nearest==2) {
+          top=bottom-18;
+        } else {
+          bottom=top+18;
+        }
+      }
       next = Rect.fromLTRB(left,top,right,bottom);
     } else {
       next = selected.bounds.shift(delta);
@@ -321,7 +345,7 @@ class _FillSignToolbarState extends State<_FillSignToolbar> {
     EditablePdfObject? hit;
     for (final object in objects) { if (object.id == id) { hit = object; break; } }
     if (!mounted) return;
-    setState(() { _selected = hit; _selectedId = hit?.id; _selectedPage = hit == null ? null : pageNumber; });
+    setState(() { _selected = hit; _selectedPage = hit == null ? null : pageNumber; });
     widget.onSelection(hit == null ? null : (bounds: hit.bounds, page: pageNumber, pageSize: hit.pageSize));
   }
   void _clearPlacement() { if (mounted) setState(() => _placement = null); widget.onGesture(_handlePageGesture); }
@@ -465,10 +489,14 @@ class _SignatureCreatorState extends State<_SignatureCreator> {
                     ),
                   ],
                 );
-                if (source != null) _pick(source);
+                if (!context.mounted) return;
+                if (source != null) {
+                  _pick(source);
+                }
               }
-              if (s.first == 2)
+              if (s.first == 2) {
                 FocusScope.of(context).requestFocus(FocusNode());
+              }
             },
           ),
           SwitchListTile(

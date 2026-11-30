@@ -361,12 +361,14 @@ class _PdfPageGestureLayerState extends State<_PdfPageGestureLayer> {
     final callback = widget.onPreview;
     if (widget.previewMode != 'text-selection' ||
         callback == null ||
-        _points.isEmpty)
+        _points.isEmpty) {
       return;
+    }
     final revision = ++_previewRevision;
     final rects = await callback(List<Offset>.of(_points), size);
-    if (mounted && revision == _previewRevision)
+    if (mounted && revision == _previewRevision) {
       setState(() => _selectionRects = rects);
+    }
   }
 
   Future<void> _finish(Size size) async {

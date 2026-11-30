@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../controllers/pdf_editing_controller.dart';
 import '../models/library_item.dart';
+import '../l10n/generated/app_localizations.dart';
+import 'pdf_ai_explain_sheet.dart';
 import 'pdf_edit_actions.dart';
 import 'pdf_editor_screen.dart';
 
@@ -82,6 +84,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     (Icons.cleaning_services_outlined, 'Eraser'),
     (Icons.chat_bubble_outline_rounded, 'Comment'),
     (Icons.crop_square_rounded, 'Shape'),
+    (Icons.auto_awesome_outlined, 'Explain'),
   ];
 
   @override
@@ -100,7 +103,10 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
         children: [
           for (final (icon, label) in _tools) ...[
             _tool(icon, label, dark),
-            if (_selected == label && label != 'Eraser' && label != 'Copy')
+            if (_selected == label &&
+                label != 'Eraser' &&
+                label != 'Copy' &&
+                label != 'Explain')
               _colorButton(dark),
           ],
           if (_selectedObject != null)
@@ -150,8 +156,11 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
 
   Widget _tool(IconData icon, String label, bool dark) {
     final selected = _selected == label;
+    final displayLabel = label == 'Explain'
+        ? AppLocalizations.of(context).aiExplain
+        : label;
     return Tooltip(
-      message: label,
+      message: displayLabel,
       child: InkWell(
         onTap: () => _selectTool(label),
         child: Container(
@@ -228,6 +237,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
               'Underline',
               'Strikethrough',
               'Copy',
+              'Explain',
             }.contains(tool)
           ? 'text-selection'
           : 'stroke',
@@ -237,7 +247,13 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
           _applyGesture(tool, points, size, pageNumber),
     );
     widget.onTextSelectionPreviewChanged(
-      const {'Highlight', 'Underline', 'Strikethrough', 'Copy'}.contains(tool)
+      const {
+            'Highlight',
+            'Underline',
+            'Strikethrough',
+            'Copy',
+            'Explain',
+          }.contains(tool)
           ? _previewTextSelection
           : null,
     );
@@ -276,7 +292,21 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     Size size,
     int pageNumber,
   ) async {
+    final pageContext = context;
     if (!mounted) return;
+    if (tool == 'Explain') {
+      final selection = await PdfEditingController.selectText(
+        widget.item.path,
+        pageNumber,
+        points,
+        size,
+      );
+      if (!pageContext.mounted) return;
+      if (selection.text.trim().isNotEmpty) {
+        await PdfAiExplainSheet.show(pageContext, selection.text, pageNumber);
+      }
+      return;
+    }
     if (tool == 'Copy') {
       final selection = await PdfEditingController.selectText(
         widget.item.path,
@@ -286,10 +316,10 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
       );
       if (selection.text.isNotEmpty) {
         await Clipboard.setData(ClipboardData(text: selection.text));
-        if (mounted)
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Selected text copied')));
+        if (!pageContext.mounted) return;
+        ScaffoldMessenger.of(
+          pageContext,
+        ).showSnackBar(const SnackBar(content: Text('Selected text copied')));
       }
       return;
     }
@@ -302,7 +332,7 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
       widget.item.path,
       pageNumber,
     );
-    final toPdf = (Offset point) => Offset(
+    Offset toPdf(Offset point) => Offset(
       point.dx * pdfPageSize.width / size.width,
       point.dy * pdfPageSize.height / size.height,
     );
@@ -374,18 +404,20 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
     }
     String? text;
     if (tool == 'Comment') {
+      if (!pageContext.mounted) return;
       text = await askForText(
-        context,
+        pageContext,
         title: tool == 'Comment' ? 'Add a note' : 'Add text',
         hint: tool == 'Comment' ? 'Write your note' : 'Write your note',
       );
-      if (text == null || !mounted) return;
+      if (text == null || !pageContext.mounted) return;
     }
     final objectId = (tool == 'Comment' || tool == 'Shape')
         ? DateTime.now().microsecondsSinceEpoch.toString()
         : null;
+    if (!pageContext.mounted) return;
     await runPdfEdit(
-      context,
+      pageContext,
       () => PdfEditingController.applyAnnotationGesture(
         widget.item.path,
         pageNumber,
@@ -428,17 +460,19 @@ class _AnnotateToolbarState extends State<_AnnotateToolbar> {
   }
 
   Future<void> _editSelectedObject() async {
+    final pageContext = context;
     final selected = _selectedObject;
     final page = _selectedObjectPage;
     if (selected == null || page == null) return;
+    if (!pageContext.mounted) return;
     final text = await askForText(
-      context,
+      pageContext,
       title: selected.type == 'comment' ? 'Edit comment' : 'Edit text',
       hint: selected.text,
     );
-    if (text == null || !mounted) return;
+    if (text == null || !pageContext.mounted) return;
     await runPdfEdit(
-      context,
+      pageContext,
       () => PdfEditingController.updateEditableObject(
         widget.item.path,
         page,

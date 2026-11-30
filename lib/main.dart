@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'controllers/library_controller.dart';
 import 'views/library_page.dart';
 
-void main() => runApp(const PdfStudioApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+    );
+    if (kDebugMode) {
+      debugPrint('Firebase App Check debug provider enabled. The native SDK logs its debug registration token to device logs.');
+    }
+  } catch (error) {
+    // Keep the PDF features available when Firebase has not yet been configured.
+    if (kDebugMode) debugPrint('Firebase initialization failed (${error.runtimeType}).');
+  }
+  runApp(const PdfStudioApp());
+}
 
 class PdfStudioApp extends StatefulWidget {
   const PdfStudioApp({super.key});

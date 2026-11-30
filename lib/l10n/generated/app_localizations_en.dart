@@ -173,4 +173,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get aiChatTitle => 'Chat with PDF';
+
+  @override
+  String get aiNewChat => 'New chat';
+
+  @override
+  String get aiAskHint => 'Ask about this PDF';
+
+  @override
+  String get aiSuggestionSummary => 'Summarize this document';
+
+  @override
+  String get aiSuggestionPoints => 'What are the key points?';
+
+  @override
+  String get aiSuggestionEntities => 'List the dates, names and amounts';
+
+  @override
+  String get aiConsentTitle => 'Document privacy';
+
+  @override
+  String get aiConsentBody =>
+      'To answer, parts of your document\'s text are sent to Google\'s Gemini service.';
+
+  @override
+  String get aiAgree => 'Agree';
+
+  @override
+  String get aiThinking => 'Thinking…';
+
+  @override
+  String get aiReading => 'Reading document…';
+
+  @override
+  String get aiNoText =>
+      'No selectable text was found. This may be a scanned PDF.';
+
+  @override
+  String get aiPassword =>
+      'This PDF is password protected. Unlock it, then try again.';
+
+  @override
+  String get aiNetwork =>
+      'You appear to be offline. Check your connection and retry.';
+
+  @override
+  String get aiLimit => 'You have reached today\'s limit of 30 AI requests.';
+
+  @override
+  String get aiQuota =>
+      'The AI service is busy or its usage limit was reached. Please try again later.';
+
+  @override
+  String get aiError => 'The answer could not be generated. Please retry.';
+
+  @override
+  String get aiRetry => 'Retry';
+
+  @override
+  String get aiRunOcr => 'Run OCR first';
+
+  @override
+  String get aiCopy => 'Copy';
+
+  @override
+  String get aiCopied => 'Copied';
+
+  @override
+  String get aiShare => 'Share';
+
+  @override
+  String get aiRegenerate => 'Regenerate';
+
+  @override
+  String get aiStop => 'Stop';
+
+  @override
+  String get aiEmptyTitle => 'Ask this document';
+
+  @override
+  String aiEmptySubtitle(Object fileName) {
+    return 'Choose a suggestion or ask your own question about $fileName.';
+  }
+
+  @override
+  String get aiSummarizeTitle => 'Summarize PDF';
+
+  @override
+  String get aiSummaryScope => 'Summary scope';
+
+  @override
+  String get aiWholeDocument => 'Whole document';
+
+  @override
+  String get aiCurrentPage => 'Current page';
+
+  @override
+  String get aiSummaryStyle => 'Style';
+
+  @override
+  String get aiShort => 'Short';
+
+  @override
+  String get aiDetailed => 'Detailed';
+
+  @override
+  String get aiBullets => 'Bullet points';
+
+  @override
+  String get aiGenerate => 'Generate summary';
+
+  @override
+  String get aiSaveText => 'Save as text file';
+
+  @override
+  String aiSavedText(Object path) {
+    return 'Summary saved to $path';
+  }
+
+  @override
+  String get aiExplain => 'Explain';
+
+  @override
+  String get aiExplainTitle => 'Explain selected text';
+
+  @override
+  String get aiTranslate => 'Translate';
+
+  @override
+  String get aiTranslateTo => 'Translate to';
+
+  @override
+  String get aiLanguageEnglish => 'English';
+
+  @override
+  String get aiLanguageUrdu => 'Urdu';
+
+  @override
+  String get aiLanguageArabic => 'Arabic';
+
+  @override
+  String get aiLanguageSpanish => 'Spanish';
+
+  @override
+  String get aiLanguageFrench => 'French';
+
+  @override
+  String get aiLanguageGerman => 'German';
+
+  @override
+  String get aiLanguageHindi => 'Hindi';
+
+  @override
+  String get aiChatEntrySubtitle =>
+      'Ask questions or create a summary from this PDF.';
+
+  @override
+  String get aiSummarizeEntry => 'Summarize';
 }

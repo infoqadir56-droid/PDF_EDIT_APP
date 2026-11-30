@@ -439,6 +439,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid email address.'**
   String get invalidEmail;
+
+  /// No description provided for @aiChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with PDF'**
+  String get aiChatTitle;
+
+  /// No description provided for @aiNewChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get aiNewChat;
+
+  /// No description provided for @aiAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this PDF'**
+  String get aiAskHint;
+
+  /// No description provided for @aiSuggestionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize this document'**
+  String get aiSuggestionSummary;
+
+  /// No description provided for @aiSuggestionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'What are the key points?'**
+  String get aiSuggestionPoints;
+
+  /// No description provided for @aiSuggestionEntities.
+  ///
+  /// In en, this message translates to:
+  /// **'List the dates, names and amounts'**
+  String get aiSuggestionEntities;
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document privacy'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To answer, parts of your document\'s text are sent to Google\'s Gemini service.'**
+  String get aiConsentBody;
+
+  /// No description provided for @aiAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get aiAgree;
+
+  /// No description provided for @aiThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get aiThinking;
+
+  /// No description provided for @aiReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading document…'**
+  String get aiReading;
+
+  /// No description provided for @aiNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No selectable text was found. This may be a scanned PDF.'**
+  String get aiNoText;
+
+  /// No description provided for @aiPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is password protected. Unlock it, then try again.'**
+  String get aiPassword;
+
+  /// No description provided for @aiNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'You appear to be offline. Check your connection and retry.'**
+  String get aiNetwork;
+
+  /// No description provided for @aiLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached today\'s limit of 30 AI requests.'**
+  String get aiLimit;
+
+  /// No description provided for @aiQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service is busy or its usage limit was reached. Please try again later.'**
+  String get aiQuota;
+
+  /// No description provided for @aiError.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer could not be generated. Please retry.'**
+  String get aiError;
+
+  /// No description provided for @aiRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get aiRetry;
+
+  /// No description provided for @aiRunOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Run OCR first'**
+  String get aiRunOcr;
+
+  /// No description provided for @aiCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get aiCopy;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get aiCopied;
+
+  /// No description provided for @aiShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get aiShare;
+
+  /// No description provided for @aiRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get aiRegenerate;
+
+  /// No description provided for @aiStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get aiStop;
+
+  /// No description provided for @aiEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask this document'**
+  String get aiEmptyTitle;
+
+  /// No description provided for @aiEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a suggestion or ask your own question about {fileName}.'**
+  String aiEmptySubtitle(Object fileName);
+
+  /// No description provided for @aiSummarizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize PDF'**
+  String get aiSummarizeTitle;
+
+  /// No description provided for @aiSummaryScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary scope'**
+  String get aiSummaryScope;
+
+  /// No description provided for @aiWholeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole document'**
+  String get aiWholeDocument;
+
+  /// No description provided for @aiCurrentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Current page'**
+  String get aiCurrentPage;
+
+  /// No description provided for @aiSummaryStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get aiSummaryStyle;
+
+  /// No description provided for @aiShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get aiShort;
+
+  /// No description provided for @aiDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get aiDetailed;
+
+  /// No description provided for @aiBullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullet points'**
+  String get aiBullets;
+
+  /// No description provided for @aiGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate summary'**
+  String get aiGenerate;
+
+  /// No description provided for @aiSaveText.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as text file'**
+  String get aiSaveText;
+
+  /// No description provided for @aiSavedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary saved to {path}'**
+  String aiSavedText(Object path);
+
+  /// No description provided for @aiExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get aiExplain;
+
+  /// No description provided for @aiExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain selected text'**
+  String get aiExplainTitle;
+
+  /// No description provided for @aiTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get aiTranslate;
+
+  /// No description provided for @aiTranslateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to'**
+  String get aiTranslateTo;
+
+  /// No description provided for @aiLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get aiLanguageEnglish;
+
+  /// No description provided for @aiLanguageUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get aiLanguageUrdu;
+
+  /// No description provided for @aiLanguageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get aiLanguageArabic;
+
+  /// No description provided for @aiLanguageSpanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get aiLanguageSpanish;
+
+  /// No description provided for @aiLanguageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get aiLanguageFrench;
+
+  /// No description provided for @aiLanguageGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get aiLanguageGerman;
+
+  /// No description provided for @aiLanguageHindi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get aiLanguageHindi;
+
+  /// No description provided for @aiChatEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask questions or create a summary from this PDF.'**
+  String get aiChatEntrySubtitle;
+
+  /// No description provided for @aiSummarizeEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get aiSummarizeEntry;
 }
 
 class _AppLocalizationsDelegate
