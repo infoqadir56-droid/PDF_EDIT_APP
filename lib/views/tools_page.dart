@@ -1,0 +1,401 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/generated/app_localizations.dart';
+
+enum ToolIconKind {
+  pdfWord,
+  pdfExcel,
+  pdfPowerPoint,
+  pdfText,
+  pdfRtf,
+  pdfJpg,
+  pdfPng,
+  wordPdf,
+  excelPdf,
+  powerPointPdf,
+  textPdf,
+  rtfPdf,
+  markdownPdf,
+  imagesPdf,
+  merge,
+  split,
+  reduce,
+  zip,
+  extract,
+  crop,
+}
+
+class ToolItem {
+  const ToolItem(this.id, this.label, this.icon);
+
+  final String id;
+  final String Function(AppLocalizations) label;
+  final ToolIconKind icon;
+}
+
+const _convertFromPdf = <ToolItem>[
+  ToolItem('pdfWord', (l) => l.toolPdfToWord, ToolIconKind.pdfWord),
+  ToolItem('pdfExcel', (l) => l.toolPdfToExcel, ToolIconKind.pdfExcel),
+  ToolItem('pdfPowerPoint', (l) => l.toolPdfToPowerPoint, ToolIconKind.pdfPowerPoint),
+  ToolItem('pdfText', (l) => l.toolPdfToTxt, ToolIconKind.pdfText),
+  ToolItem('pdfRtf', (l) => l.toolPdfToRtf, ToolIconKind.pdfRtf),
+  ToolItem('pdfJpg', (l) => l.toolPdfToJpg, ToolIconKind.pdfJpg),
+  ToolItem('pdfPng', (l) => l.toolPdfToPng, ToolIconKind.pdfPng),
+];
+
+const _convertToPdf = <ToolItem>[
+  ToolItem('wordPdf', (l) => l.toolWordToPdf, ToolIconKind.wordPdf),
+  ToolItem('excelPdf', (l) => l.toolExcelToPdf, ToolIconKind.excelPdf),
+  ToolItem('powerPointPdf', (l) => l.toolPowerPointToPdf, ToolIconKind.powerPointPdf),
+  ToolItem('textPdf', (l) => l.toolTxtToPdf, ToolIconKind.textPdf),
+  ToolItem('rtfPdf', (l) => l.toolRtfToPdf, ToolIconKind.rtfPdf),
+  ToolItem('markdownPdf', (l) => l.toolMarkdownToPdf, ToolIconKind.markdownPdf),
+  ToolItem('imagesPdf', (l) => l.toolImagesToPdf, ToolIconKind.imagesPdf),
+];
+
+const _otherTools = <ToolItem>[
+  ToolItem('merge', (l) => l.toolMerge, ToolIconKind.merge),
+  ToolItem('split', (l) => l.toolSplit, ToolIconKind.split),
+  ToolItem('reduce', (l) => l.toolReduceFileSize, ToolIconKind.reduce),
+  ToolItem('zip', (l) => l.toolCompressToZip, ToolIconKind.zip),
+  ToolItem('extract', (l) => l.toolExtractPages, ToolIconKind.extract),
+  ToolItem('crop', (l) => l.toolCropPages, ToolIconKind.crop),
+];
+
+class ToolsPage extends StatelessWidget {
+  const ToolsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        SizedBox(
+          height: 56,
+          child: Center(
+            child: Text(
+              l10n.toolsTitle,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 22,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final columns = width < 500
+                  ? 4
+                  : ((width - 32 + 8) / 84).floor().clamp(6, 10);
+              return CustomScrollView(
+                key: const PageStorageKey<String>('tools-page-scroll'),
+                padding: const EdgeInsets.only(bottom: 24),
+                slivers: [
+                  _section(
+                    context,
+                    l10n.toolsConvertFromPdf,
+                    _convertFromPdf,
+                    columns,
+                    first: true,
+                  ),
+                  _section(
+                    context,
+                    l10n.toolsConvertToPdf,
+                    _convertToPdf,
+                    columns,
+                  ),
+                  _section(context, l10n.toolsOthers, _otherTools, columns),
+                  const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _section(
+    BuildContext context,
+    String title,
+    List<ToolItem> items,
+    int columns, {
+    bool first = false,
+  }) {
+    final theme = Theme.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, first ? 12 : 34, 16, 12),
+            child: Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => ToolCard(item: items[index]),
+              childCount: items.length,
+            ),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 15,
+              mainAxisExtent: 108,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ToolCard extends StatelessWidget {
+  const ToolCard({super.key, required this.item});
+
+  final ToolItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = item.label(AppLocalizations.of(context));
+    final smallTypeLabel = item.id == 'pdfPowerPoint' ||
+        item.id == 'powerPointPdf';
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          // TODO: Connect this tool when its action is implemented.
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+            boxShadow: theme.brightness == Brightness.light
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .025),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          padding: const EdgeInsets.fromLTRB(4, 9, 4, 7),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              ToolIcon(kind: item.icon),
+              const SizedBox(height: 5),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: smallTypeLabel ? 12 : 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.w500,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ToolIcon extends StatelessWidget {
+  const ToolIcon({super.key, required this.kind});
+
+  final ToolIconKind kind;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 54,
+    height: 48,
+    child: CustomPaint(painter: _ToolIconPainter(kind)),
+  );
+}
+
+class _ToolIconPainter extends CustomPainter {
+  const _ToolIconPainter(this.kind);
+  final ToolIconKind kind;
+
+  static const _pdfGrey = Color(0xFFE5E7E9);
+  static const _coral = Color(0xFFE95555);
+  static const _colors = <ToolIconKind, Color>{
+    ToolIconKind.pdfWord: Color(0xFF42A5E8),
+    ToolIconKind.wordPdf: Color(0xFF42A5E8),
+    ToolIconKind.pdfExcel: Color(0xFF4BB99C),
+    ToolIconKind.excelPdf: Color(0xFF4BB99C),
+    ToolIconKind.pdfPowerPoint: Color(0xFFED7052),
+    ToolIconKind.powerPointPdf: Color(0xFFED7052),
+    ToolIconKind.pdfText: Color(0xFFF2A82F),
+    ToolIconKind.textPdf: Color(0xFFF2A82F),
+    ToolIconKind.pdfRtf: Color(0xFF9872D0),
+    ToolIconKind.rtfPdf: Color(0xFF9872D0),
+    ToolIconKind.pdfJpg: Color(0xFFF3944D),
+    ToolIconKind.pdfPng: Color(0xFFF3944D),
+    ToolIconKind.markdownPdf: Color(0xFFE65B5B),
+    ToolIconKind.imagesPdf: Color(0xFFF3944D),
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (kind.index >= ToolIconKind.merge.index) {
+      _paintOther(canvas, size);
+      return;
+    }
+    final fromPdf = kind.index <= ToolIconKind.pdfPng.index;
+    final badgeColor = _colors[kind]!;
+    final backX = fromPdf ? 8.0 : 27.0;
+    final frontX = fromPdf ? 27.0 : 7.0;
+    _document(canvas, backX, 5, _pdfGrey, badge: true);
+    final letter = switch (kind) {
+      ToolIconKind.pdfWord || ToolIconKind.wordPdf => 'W',
+      ToolIconKind.pdfExcel || ToolIconKind.excelPdf => 'X',
+      ToolIconKind.pdfPowerPoint || ToolIconKind.powerPointPdf => 'O',
+      ToolIconKind.pdfText || ToolIconKind.textPdf => 'T',
+      ToolIconKind.pdfRtf || ToolIconKind.rtfPdf => 'R',
+      ToolIconKind.markdownPdf => 'MD',
+      _ => '',
+    };
+    _document(canvas, frontX, 17, badgeColor, letter: letter, picture: kind == ToolIconKind.pdfJpg || kind == ToolIconKind.pdfPng || kind == ToolIconKind.imagesPdf);
+  }
+
+  void _document(
+    Canvas canvas,
+    double x,
+    double y,
+    Color color, {
+    String? letter,
+    bool picture = false,
+    bool badge = false,
+  }) {
+    final page = Path()
+      ..moveTo(x, y)
+      ..lineTo(x + 19, y)
+      ..lineTo(x + 29, y + 10)
+      ..lineTo(x + 29, y + 34)
+      ..lineTo(x, y + 34)
+      ..close();
+    canvas.drawPath(page, Paint()..color = color);
+    if (badge) {
+      final mark = Paint()
+        ..color = _coral.withValues(alpha: .35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(Rect.fromLTWH(x + 5, y + 9, 9, 13), .4, 4.5, false, mark);
+      return;
+    }
+    final badgeRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(x + 1, y + 1, 27, 29),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(badgeRect, Paint()..color = color);
+    if (picture) {
+      final white = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawCircle(Offset(x + 9, y + 10), 2.2, Paint()..color = Colors.white);
+      final mountain = Path()
+        ..moveTo(x + 5, y + 24)
+        ..lineTo(x + 12, y + 16)
+        ..lineTo(x + 17, y + 21)
+        ..lineTo(x + 21, y + 16)
+        ..lineTo(x + 26, y + 24);
+      canvas.drawPath(mountain, white);
+      return;
+    }
+    _text(canvas, letter ?? '', Offset(x + (letter == 'MD' ? 3 : 7), y + 7), letter == 'MD' ? 10 : 17, Colors.white, FontWeight.w700);
+  }
+
+  void _paintOther(Canvas canvas, Size size) {
+    final page = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(12, 5, 30, 38),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(page, Paint()..color = const Color(0xFFF7F7F7));
+    final line = Paint()
+      ..color = _coral
+      ..strokeWidth = 2.3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    switch (kind) {
+      case ToolIconKind.merge:
+        canvas.drawRect(const Rect.fromLTWH(5, 12, 29, 27), Paint()..color = _pdfGrey);
+        canvas.drawRect(const Rect.fromLTWH(20, 12, 29, 27), Paint()..color = _pdfGrey);
+        canvas.drawCircle(const Offset(27, 25), 7, Paint()..color = _coral);
+        _text(canvas, '+', const Offset(24, 17), 14, Colors.white, FontWeight.w700);
+        _text(canvas, 'PDF', const Offset(17, 27), 9, _coral, FontWeight.w700);
+      case ToolIconKind.split:
+        _text(canvas, '✂', const Offset(17, 14), 24, _coral, FontWeight.w500);
+      case ToolIconKind.reduce:
+        _text(canvas, 'PDF', const Offset(17, 16), 10, _coral, FontWeight.w700);
+        canvas.drawLine(const Offset(5, 24), const Offset(14, 24), line);
+        canvas.drawLine(const Offset(5, 24), const Offset(9, 20), line);
+        canvas.drawLine(const Offset(5, 24), const Offset(9, 28), line);
+        canvas.drawLine(const Offset(48, 24), const Offset(39, 24), line);
+        canvas.drawLine(const Offset(48, 24), const Offset(44, 20), line);
+        canvas.drawLine(const Offset(48, 24), const Offset(44, 28), line);
+      case ToolIconKind.zip:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(11, 9, 32, 32), const Radius.circular(5)),
+          Paint()..color = _coral,
+        );
+        for (var y = 12.0; y < 27; y += 5) {
+          canvas.drawRect(Rect.fromLTWH(26, y, 3, 3), Paint()..color = Colors.white);
+        }
+        _text(canvas, 'ZIP', const Offset(18, 28), 11, Colors.white, FontWeight.w700);
+      case ToolIconKind.extract:
+        canvas.drawLine(const Offset(27, 34), const Offset(27, 12), line);
+        canvas.drawLine(const Offset(27, 12), const Offset(19, 20), line);
+        canvas.drawLine(const Offset(27, 12), const Offset(35, 20), line);
+      case ToolIconKind.crop:
+        canvas.drawLine(const Offset(18, 8), const Offset(18, 31), line);
+        canvas.drawLine(const Offset(18, 31), const Offset(41, 31), line);
+        canvas.drawLine(const Offset(25, 7), const Offset(25, 24), line);
+        canvas.drawLine(const Offset(25, 24), const Offset(43, 24), line);
+      default:
+        break;
+    }
+  }
+
+  void _text(Canvas canvas, String value, Offset offset, double fontSize, Color color, FontWeight weight) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: TextStyle(fontSize: fontSize, color: color, fontWeight: weight, height: 1)),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout();
+    painter.paint(canvas, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ToolIconPainter oldDelegate) => oldDelegate.kind != kind;
+}

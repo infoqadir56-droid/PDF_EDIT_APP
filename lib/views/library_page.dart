@@ -8,6 +8,7 @@ import 'folder_contents_screen.dart';
 import 'pdf_workspace_page.dart';
 import 'settings_feedback_screen.dart';
 import 'settings_language_screen.dart';
+import 'tools_page.dart';
 
 const _blue = Color(0xFF2F80ED);
 
@@ -34,8 +35,9 @@ class _LibraryPageState extends State<LibraryPage> {
   bool _favorites = false, _grid = true, _ascending = false;
   String _sortField = 'date';
   String? _kindFilter;
-  String _query = '';
-  final _search = TextEditingController();
+  String _filesQuery = '', _recentsQuery = '';
+  final _filesSearch = TextEditingController();
+  final _recentsSearch = TextEditingController();
   final _sortButtonKey = GlobalKey();
   final _themeRowKey = GlobalKey();
   LibraryController get c => widget.controller;
@@ -50,7 +52,8 @@ class _LibraryPageState extends State<LibraryPage> {
   @override
   void dispose() {
     c.removeListener(_changed);
-    _search.dispose();
+    _filesSearch.dispose();
+    _recentsSearch.dispose();
     super.dispose();
   }
 
@@ -64,7 +67,18 @@ class _LibraryPageState extends State<LibraryPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(bottom: false, child: _tab == 2 ? _settings() : _library()),
+    body: SafeArea(
+      bottom: false,
+      child: IndexedStack(
+        index: _tab,
+        children: [
+          _library(isRecent: false),
+          _library(isRecent: true),
+          const ToolsPage(),
+          _settings(),
+        ],
+      ),
+    ),
     floatingActionButton: _tab == 0
         ? FloatingActionButton(
             onPressed: _addMenu,
@@ -99,6 +113,11 @@ class _LibraryPageState extends State<LibraryPage> {
           label: 'Recents',
         ),
         NavigationDestination(
+          icon: Icon(Icons.grid_view_rounded),
+          selectedIcon: Icon(Icons.grid_view_rounded),
+          label: 'Tools',
+        ),
+        NavigationDestination(
           icon: Icon(Icons.settings_rounded),
           selectedIcon: Icon(Icons.settings_rounded),
           label: 'Settings',
@@ -107,17 +126,19 @@ class _LibraryPageState extends State<LibraryPage> {
     ),
   );
 
-  Widget _library() {
+  Widget _library({required bool isRecent}) {
+    final searchController = isRecent ? _recentsSearch : _filesSearch;
+    final query = isRecent ? _recentsQuery : _filesQuery;
     var data = c.items.toList();
-    if (_tab == 1) {
+    if (isRecent) {
       data = data.where((e) => _favorites ? e.isFavorite : e.isRecent).toList();
     }
     if (_kindFilter != null) {
       data = data.where((e) => e.kind == _kindFilter).toList();
     }
-    if (_query.isNotEmpty) {
+    if (query.isNotEmpty) {
       data = data
-          .where((e) => e.name.toLowerCase().contains(_query.toLowerCase()))
+          .where((e) => e.name.toLowerCase().contains(query.toLowerCase()))
           .toList();
     }
     data.sort(_compareItems);
@@ -126,8 +147,14 @@ class _LibraryPageState extends State<LibraryPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 16, 22, 8),
           child: TextField(
-            controller: _search,
-            onChanged: (v) => setState(() => _query = v),
+            controller: searchController,
+            onChanged: (v) => setState(() {
+              if (isRecent) {
+                _recentsQuery = v;
+              } else {
+                _filesQuery = v;
+              }
+            }),
             decoration: InputDecoration(
               hintText: 'Search',
               hintStyle: const TextStyle(
@@ -157,7 +184,7 @@ class _LibraryPageState extends State<LibraryPage> {
           padding: const EdgeInsets.fromLTRB(22, 15, 16, 12),
           child: Row(
             children: [
-              if (_tab == 0)
+              if (!isRecent)
                 Expanded(
                   child: Text(
                     'Files',
@@ -188,7 +215,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
                 const Spacer(),
               ],
-              if (_tab == 0) const Spacer(),
+              if (!isRecent) const Spacer(),
               IconButton(
                 tooltip: _grid ? 'List view' : 'Grid view',
                 onPressed: () => setState(() => _grid = !_grid),
@@ -214,10 +241,10 @@ class _LibraryPageState extends State<LibraryPage> {
         Expanded(
           child: c.loading
               ? const Center(child: CircularProgressIndicator(color: _blue))
-              : _tab == 0
+              : !isRecent
               ? _fileCategories()
               : data.isEmpty
-              ? _empty()
+              ? _empty(isFiles: !isRecent)
               : _grid
               ? GridView.builder(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
@@ -351,14 +378,14 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       );
 
-  Widget _empty() => Center(
+  Widget _empty({required bool isFiles}) => Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            _tab == 0
+            isFiles
                 ? Icons.folder_open_rounded
                 : _favorites
                 ? Icons.favorite_border_rounded
@@ -368,7 +395,7 @@ class _LibraryPageState extends State<LibraryPage> {
           ),
           const SizedBox(height: 14),
           Text(
-            _tab == 0
+            isFiles
                 ? 'Your library is empty'
                 : _favorites
                 ? 'No favorites yet'
@@ -381,7 +408,7 @@ class _LibraryPageState extends State<LibraryPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            _tab == 0
+            isFiles
                 ? 'Tap + to add a PDF or photo.'
                 : 'Files you add will appear here.',
             style: TextStyle(color: _muted),

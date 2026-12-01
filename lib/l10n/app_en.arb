@@ -38,7 +38,13 @@
   "done": "Done",
   "selectAll": "Select All",
   "selectedCount": "Selected: {count}",
-  "@@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "saveAs": "Save as",
   "move": "Move",
   "more": "More",
@@ -81,7 +87,11 @@
   "aiStop": "Stop",
   "aiEmptyTitle": "Ask this document",
   "aiEmptySubtitle": "Choose a suggestion or ask your own question about {fileName}.",
-  "@aiEmptySubtitle": {"placeholders":{"fileName":{}}},
+  "@aiEmptySubtitle": {
+    "placeholders": {
+      "fileName": {}
+    }
+  },
   "aiSummarizeTitle": "Summarize PDF",
   "aiSummaryScope": "Summary scope",
   "aiWholeDocument": "Whole document",
@@ -93,7 +103,11 @@
   "aiGenerate": "Generate summary",
   "aiSaveText": "Save as text file",
   "aiSavedText": "Summary saved to {path}",
-  "@aiSavedText": {"placeholders":{"path":{}}},
+  "@aiSavedText": {
+    "placeholders": {
+      "path": {}
+    }
+  },
   "aiExplain": "Explain",
   "aiExplainTitle": "Explain selected text",
   "aiTranslate": "Translate",
@@ -106,5 +120,29 @@
   "aiLanguageGerman": "German",
   "aiLanguageHindi": "Hindi",
   "aiChatEntrySubtitle": "Ask questions or create a summary from this PDF.",
-  "aiSummarizeEntry": "Summarize"
+  "aiSummarizeEntry": "Summarize",
+  "toolPdfToPng": "PDF to PNG",
+  "toolExtractPages": "Extract Pages",
+  "toolPowerPointToPdf": "PowerPoint to PDF",
+  "toolsConvertToPdf": "Convert to PDF",
+  "toolReduceFileSize": "Reduce File Size",
+  "toolRtfToPdf": "RTF to PDF",
+  "toolCropPages": "Crop Pages",
+  "toolWordToPdf": "Word to PDF",
+  "toolsConvertFromPdf": "Convert from PDF",
+  "toolPdfToPowerPoint": "PDF to PowerPoint",
+  "toolTxtToPdf": "TXT to PDF",
+  "toolImagesToPdf": "Images to PDF",
+  "toolsOthers": "Others",
+  "toolPdfToWord": "PDF to Word",
+  "toolSplit": "Split",
+  "toolMerge": "Merge",
+  "toolMarkdownToPdf": "Markdown to PDF",
+  "toolCompressToZip": "Compress to ZIP",
+  "toolPdfToJpg": "PDF to JPG",
+  "toolPdfToTxt": "PDF to TXT",
+  "toolPdfToExcel": "PDF to Excel",
+  "toolPdfToRtf": "PDF to RTF",
+  "toolsTitle": "Tools",
+  "toolExcelToPdf": "Excel to PDF"
 }
