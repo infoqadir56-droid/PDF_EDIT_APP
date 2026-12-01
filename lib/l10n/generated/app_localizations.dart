@@ -120,6 +120,30 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Paper PDF'**
+  String get toolsTitle;
+  String get toolsConvertFromPdf;
+  String get toolPdfToWord;
+  String get toolPdfToExcel;
+  String get toolPdfToPowerPoint;
+  String get toolPdfToTxt;
+  String get toolPdfToRtf;
+  String get toolPdfToJpg;
+  String get toolPdfToPng;
+  String get toolsConvertToPdf;
+  String get toolWordToPdf;
+  String get toolExcelToPdf;
+  String get toolPowerPointToPdf;
+  String get toolTxtToPdf;
+  String get toolRtfToPdf;
+  String get toolMarkdownToPdf;
+  String get toolImagesToPdf;
+  String get toolsOthers;
+  String get toolMerge;
+  String get toolSplit;
+  String get toolReduceFileSize;
+  String get toolCompressToZip;
+  String get toolExtractPages;
+  String get toolCropPages;
   String get appTitle;
 
   /// No description provided for @files.
@@ -803,3 +827,4 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     'that was used.',
   );
 }
+

@@ -33,7 +33,7 @@ class ToolItem {
   final ToolIconKind icon;
 }
 
-const _convertFromPdf = <ToolItem>[
+final _convertFromPdf = <ToolItem>[
   ToolItem('pdfWord', (l) => l.toolPdfToWord, ToolIconKind.pdfWord),
   ToolItem('pdfExcel', (l) => l.toolPdfToExcel, ToolIconKind.pdfExcel),
   ToolItem('pdfPowerPoint', (l) => l.toolPdfToPowerPoint, ToolIconKind.pdfPowerPoint),
@@ -43,7 +43,7 @@ const _convertFromPdf = <ToolItem>[
   ToolItem('pdfPng', (l) => l.toolPdfToPng, ToolIconKind.pdfPng),
 ];
 
-const _convertToPdf = <ToolItem>[
+final _convertToPdf = <ToolItem>[
   ToolItem('wordPdf', (l) => l.toolWordToPdf, ToolIconKind.wordPdf),
   ToolItem('excelPdf', (l) => l.toolExcelToPdf, ToolIconKind.excelPdf),
   ToolItem('powerPointPdf', (l) => l.toolPowerPointToPdf, ToolIconKind.powerPointPdf),
@@ -53,7 +53,7 @@ const _convertToPdf = <ToolItem>[
   ToolItem('imagesPdf', (l) => l.toolImagesToPdf, ToolIconKind.imagesPdf),
 ];
 
-const _otherTools = <ToolItem>[
+final _otherTools = <ToolItem>[
   ToolItem('merge', (l) => l.toolMerge, ToolIconKind.merge),
   ToolItem('split', (l) => l.toolSplit, ToolIconKind.split),
   ToolItem('reduce', (l) => l.toolReduceFileSize, ToolIconKind.reduce),
@@ -399,3 +399,4 @@ class _ToolIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ToolIconPainter oldDelegate) => oldDelegate.kind != kind;
 }
+
