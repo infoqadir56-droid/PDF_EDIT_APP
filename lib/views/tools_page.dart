@@ -92,8 +92,8 @@ class ToolsPage extends StatelessWidget {
                   : ((width - 32 + 8) / 84).floor().clamp(6, 10);
               return CustomScrollView(
                 key: const PageStorageKey<String>('tools-page-scroll'),
-                padding: const EdgeInsets.only(bottom: 24),
                 slivers: [
+                  const SliverToBoxAdapter(child: SizedBox(height: 1)),
                   _section(
                     context,
                     l10n.toolsConvertFromPdf,
@@ -108,7 +108,7 @@ class ToolsPage extends StatelessWidget {
                     columns,
                   ),
                   _section(context, l10n.toolsOthers, _otherTools, columns),
-                  const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
                 ],
               );
             },
