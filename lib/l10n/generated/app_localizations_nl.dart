@@ -333,4 +333,100 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aiSummarizeEntry => 'Summarize';
+
+  @override
+  // TODO: implement toolCompressToZip
+  String get toolCompressToZip => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolCropPages
+  String get toolCropPages => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolExcelToPdf
+  String get toolExcelToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolExtractPages
+  String get toolExtractPages => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolImagesToPdf
+  String get toolImagesToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolMarkdownToPdf
+  String get toolMarkdownToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolMerge
+  String get toolMerge => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToExcel
+  String get toolPdfToExcel => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToJpg
+  String get toolPdfToJpg => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToPng
+  String get toolPdfToPng => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToPowerPoint
+  String get toolPdfToPowerPoint => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToRtf
+  String get toolPdfToRtf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToTxt
+  String get toolPdfToTxt => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPdfToWord
+  String get toolPdfToWord => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolPowerPointToPdf
+  String get toolPowerPointToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolReduceFileSize
+  String get toolReduceFileSize => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolRtfToPdf
+  String get toolRtfToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolSplit
+  String get toolSplit => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolTxtToPdf
+  String get toolTxtToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolWordToPdf
+  String get toolWordToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolsConvertFromPdf
+  String get toolsConvertFromPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolsConvertToPdf
+  String get toolsConvertToPdf => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolsOthers
+  String get toolsOthers => throw UnimplementedError();
+
+  @override
+  // TODO: implement toolsTitle
+  String get toolsTitle => throw UnimplementedError();
 }
