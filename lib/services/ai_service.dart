@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_document_context.dart';
 
-const String aiGeminiModelName = 'gemini-4-hydrogen';
+const String aiGeminiModelName = 'gemini-1.5-flash';
 const int aiDailyRequestLimit = 30;
 
 class AiConversationTurn {
