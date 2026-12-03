@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -168,6 +169,30 @@ class _PdfAiSummaryScreenState extends State<PdfAiSummaryScreen> {
                             ? l10n.aiQuota
                             : l10n.aiError,
                       ),
+                      if (kDebugMode && _error != null) ...[
+                        const SizedBox(height: 4),
+                        Builder(
+                          builder: (context) {
+                            final failure = _error is AiServiceException
+                                ? (_error as AiServiceException).failure
+                                : AiFailure.service;
+                            final rawObj = _error is AiServiceException
+                                ? ((_error as AiServiceException).cause ?? _error)
+                                : _error;
+                            final rawStr = rawObj?.toString() ?? '';
+                            final truncatedRaw = rawStr.length > 200
+                                ? rawStr.substring(0, 200)
+                                : rawStr;
+                            return Text(
+                              '[DEBUG] Category: ${failure.name}\n$truncatedRaw',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                       TextButton(
                         onPressed: _busy ? null : _generate,
                         child: Text(l10n.aiRetry),

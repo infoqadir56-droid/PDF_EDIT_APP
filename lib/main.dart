@@ -18,6 +18,14 @@ Future<void> main() async {
     );
     if (kDebugMode) {
       debugPrint('Firebase App Check debug provider enabled. The native SDK logs its debug registration token to device logs.');
+      try {
+        final token = await FirebaseAppCheck.instance.getToken();
+        if (token != null && token.isNotEmpty) {
+          debugPrint('[APP_CHECK_TOKEN] $token');
+        }
+      } catch (e) {
+        debugPrint('[APP_CHECK_TOKEN] Could not retrieve token: $e');
+      }
     }
   } catch (error) {
     // Keep the PDF features available when Firebase has not yet been configured.

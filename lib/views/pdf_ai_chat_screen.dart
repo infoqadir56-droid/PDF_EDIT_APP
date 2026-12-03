@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -29,6 +30,7 @@ class _ChatMessage {
   final bool question;
   String text;
   AiFailure? failure;
+  Object? rawError;
   bool pending;
 }
 
@@ -310,10 +312,24 @@ class _PdfAiChatScreenState extends State<PdfAiChatScreen> {
       AiFailure.modelNotFound => l10n.aiError,
       AiFailure.service => l10n.aiError,
     };
+    final rawString = message.rawError?.toString() ?? '';
+    final truncatedRaw = rawString.length > 200
+        ? rawString.substring(0, 200)
+        : rawString;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(detail),
+        if (kDebugMode && message.failure != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            '[DEBUG] Category: ${message.failure!.name}\n$truncatedRaw',
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
         Wrap(
           spacing: 4,
           children: [
@@ -442,6 +458,9 @@ class _PdfAiChatScreenState extends State<PdfAiChatScreen> {
                 response.failure = error is AiServiceException
                     ? error.failure
                     : AiFailure.service;
+                response.rawError = error is AiServiceException
+                    ? (error.cause ?? error)
+                    : error;
                 _busy = false;
               });
             },
@@ -467,6 +486,9 @@ class _PdfAiChatScreenState extends State<PdfAiChatScreen> {
         _messages[_assistantIndex].failure = error is AiServiceException
             ? error.failure
             : AiFailure.service;
+        _messages[_assistantIndex].rawError = error is AiServiceException
+            ? (error.cause ?? error)
+            : error;
       });
     }
   }

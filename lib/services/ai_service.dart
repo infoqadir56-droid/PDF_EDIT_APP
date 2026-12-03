@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_document_context.dart';
@@ -28,9 +29,10 @@ enum AiFailure {
 }
 
 class AiServiceException implements Exception {
-  const AiServiceException(this.failure, [this.cause]);
+  const AiServiceException(this.failure, [this.cause, this.stackTrace]);
   final AiFailure failure;
   final Object? cause;
+  final StackTrace? stackTrace;
 }
 
 /// All Gemini access is isolated here, using Firebase AI Logic only.
@@ -152,13 +154,30 @@ class AiService {
         final text = response.text;
         if (text != null && text.isNotEmpty) yield text;
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (error is AiServiceException) rethrow;
+      debugPrint('[AI_ERROR] Exception type: ${error.runtimeType}');
+      debugPrint('[AI_ERROR] Exception message: $error');
+      debugPrint('[AI_ERROR] Stack trace:\n$stackTrace');
+      _logAppCheckToken();
       final failure = _classifyError(error);
-      if (kDebugMode) {
-        debugPrint('Firebase AI error type: ${failure.name} (${error.runtimeType})');
+      throw AiServiceException(failure, error, stackTrace);
+    }
+  }
+
+  void _logAppCheckToken() {
+    if (kDebugMode) {
+      try {
+        FirebaseAppCheck.instance.getToken().then((token) {
+          if (token != null && token.isNotEmpty) {
+            debugPrint('[APP_CHECK_TOKEN] $token');
+          }
+        }).catchError((Object e) {
+          debugPrint('[APP_CHECK_TOKEN] Error retrieving token: $e');
+        });
+      } catch (e) {
+        debugPrint('[APP_CHECK_TOKEN] Exception: $e');
       }
-      throw AiServiceException(failure, error);
     }
   }
 
