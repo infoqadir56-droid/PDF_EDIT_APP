@@ -335,98 +335,74 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiSummarizeEntry => 'Summarize';
 
   @override
-  // TODO: implement toolCompressToZip
-  String get toolCompressToZip => throw UnimplementedError();
+  String get toolPdfToPng => 'PDF를 PNG로';
 
   @override
-  // TODO: implement toolCropPages
-  String get toolCropPages => throw UnimplementedError();
+  String get toolExtractPages => '페이지 추출';
 
   @override
-  // TODO: implement toolExcelToPdf
-  String get toolExcelToPdf => throw UnimplementedError();
+  String get toolPowerPointToPdf => 'PowerPoint를 PDF로';
 
   @override
-  // TODO: implement toolExtractPages
-  String get toolExtractPages => throw UnimplementedError();
+  String get toolsConvertToPdf => 'PDF로 변환';
 
   @override
-  // TODO: implement toolImagesToPdf
-  String get toolImagesToPdf => throw UnimplementedError();
+  String get toolReduceFileSize => '파일 크기 줄이기';
 
   @override
-  // TODO: implement toolMarkdownToPdf
-  String get toolMarkdownToPdf => throw UnimplementedError();
+  String get toolRtfToPdf => 'RTF를 PDF로';
 
   @override
-  // TODO: implement toolMerge
-  String get toolMerge => throw UnimplementedError();
+  String get toolCropPages => '페이지 자르기';
 
   @override
-  // TODO: implement toolPdfToExcel
-  String get toolPdfToExcel => throw UnimplementedError();
+  String get toolWordToPdf => 'Word를 PDF로';
 
   @override
-  // TODO: implement toolPdfToJpg
-  String get toolPdfToJpg => throw UnimplementedError();
+  String get toolsConvertFromPdf => 'PDF에서 변환';
 
   @override
-  // TODO: implement toolPdfToPng
-  String get toolPdfToPng => throw UnimplementedError();
+  String get toolPdfToPowerPoint => 'PDF를 PowerPoint로';
 
   @override
-  // TODO: implement toolPdfToPowerPoint
-  String get toolPdfToPowerPoint => throw UnimplementedError();
+  String get toolTxtToPdf => 'TXT를 PDF로';
 
   @override
-  // TODO: implement toolPdfToRtf
-  String get toolPdfToRtf => throw UnimplementedError();
+  String get toolImagesToPdf => '이미지를 PDF로';
 
   @override
-  // TODO: implement toolPdfToTxt
-  String get toolPdfToTxt => throw UnimplementedError();
+  String get toolsOthers => '기타';
 
   @override
-  // TODO: implement toolPdfToWord
-  String get toolPdfToWord => throw UnimplementedError();
+  String get toolPdfToWord => 'PDF를 Word로';
 
   @override
-  // TODO: implement toolPowerPointToPdf
-  String get toolPowerPointToPdf => throw UnimplementedError();
+  String get toolSplit => '분할';
 
   @override
-  // TODO: implement toolReduceFileSize
-  String get toolReduceFileSize => throw UnimplementedError();
+  String get toolMerge => '병합';
 
   @override
-  // TODO: implement toolRtfToPdf
-  String get toolRtfToPdf => throw UnimplementedError();
+  String get toolMarkdownToPdf => 'Markdown을 PDF로';
 
   @override
-  // TODO: implement toolSplit
-  String get toolSplit => throw UnimplementedError();
+  String get toolCompressToZip => 'ZIP으로 압축';
 
   @override
-  // TODO: implement toolTxtToPdf
-  String get toolTxtToPdf => throw UnimplementedError();
+  String get toolPdfToJpg => 'PDF를 JPG로';
 
   @override
-  // TODO: implement toolWordToPdf
-  String get toolWordToPdf => throw UnimplementedError();
+  String get toolPdfToTxt => 'PDF를 TXT로';
 
   @override
-  // TODO: implement toolsConvertFromPdf
-  String get toolsConvertFromPdf => throw UnimplementedError();
+  String get toolPdfToExcel => 'PDF를 Excel로';
 
   @override
-  // TODO: implement toolsConvertToPdf
-  String get toolsConvertToPdf => throw UnimplementedError();
+  String get toolPdfToRtf => 'PDF를 RTF로';
 
   @override
-  // TODO: implement toolsOthers
-  String get toolsOthers => throw UnimplementedError();
+  String get toolsTitle => '도구';
 
   @override
-  // TODO: implement toolsTitle
-  String get toolsTitle => throw UnimplementedError();
+  String get toolExcelToPdf => 'Excel을 PDF로';
 }

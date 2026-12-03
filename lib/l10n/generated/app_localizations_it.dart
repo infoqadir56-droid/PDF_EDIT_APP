@@ -335,98 +335,74 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiSummarizeEntry => 'Summarize';
 
   @override
-  // TODO: implement toolCompressToZip
-  String get toolCompressToZip => throw UnimplementedError();
+  String get toolPdfToPng => 'PDF in PNG';
 
   @override
-  // TODO: implement toolCropPages
-  String get toolCropPages => throw UnimplementedError();
+  String get toolExtractPages => 'Estrai pagine';
 
   @override
-  // TODO: implement toolExcelToPdf
-  String get toolExcelToPdf => throw UnimplementedError();
+  String get toolPowerPointToPdf => 'PowerPoint in PDF';
 
   @override
-  // TODO: implement toolExtractPages
-  String get toolExtractPages => throw UnimplementedError();
+  String get toolsConvertToPdf => 'Converti in PDF';
 
   @override
-  // TODO: implement toolImagesToPdf
-  String get toolImagesToPdf => throw UnimplementedError();
+  String get toolReduceFileSize => 'Riduci dimensione';
 
   @override
-  // TODO: implement toolMarkdownToPdf
-  String get toolMarkdownToPdf => throw UnimplementedError();
+  String get toolRtfToPdf => 'RTF in PDF';
 
   @override
-  // TODO: implement toolMerge
-  String get toolMerge => throw UnimplementedError();
+  String get toolCropPages => 'Ritaglia pagine';
 
   @override
-  // TODO: implement toolPdfToExcel
-  String get toolPdfToExcel => throw UnimplementedError();
+  String get toolWordToPdf => 'Word in PDF';
 
   @override
-  // TODO: implement toolPdfToJpg
-  String get toolPdfToJpg => throw UnimplementedError();
+  String get toolsConvertFromPdf => 'Converti da PDF';
 
   @override
-  // TODO: implement toolPdfToPng
-  String get toolPdfToPng => throw UnimplementedError();
+  String get toolPdfToPowerPoint => 'PDF in PowerPoint';
 
   @override
-  // TODO: implement toolPdfToPowerPoint
-  String get toolPdfToPowerPoint => throw UnimplementedError();
+  String get toolTxtToPdf => 'TXT in PDF';
 
   @override
-  // TODO: implement toolPdfToRtf
-  String get toolPdfToRtf => throw UnimplementedError();
+  String get toolImagesToPdf => 'Immagini in PDF';
 
   @override
-  // TODO: implement toolPdfToTxt
-  String get toolPdfToTxt => throw UnimplementedError();
+  String get toolsOthers => 'Altro';
 
   @override
-  // TODO: implement toolPdfToWord
-  String get toolPdfToWord => throw UnimplementedError();
+  String get toolPdfToWord => 'PDF in Word';
 
   @override
-  // TODO: implement toolPowerPointToPdf
-  String get toolPowerPointToPdf => throw UnimplementedError();
+  String get toolSplit => 'Dividi';
 
   @override
-  // TODO: implement toolReduceFileSize
-  String get toolReduceFileSize => throw UnimplementedError();
+  String get toolMerge => 'Unisci';
 
   @override
-  // TODO: implement toolRtfToPdf
-  String get toolRtfToPdf => throw UnimplementedError();
+  String get toolMarkdownToPdf => 'Markdown in PDF';
 
   @override
-  // TODO: implement toolSplit
-  String get toolSplit => throw UnimplementedError();
+  String get toolCompressToZip => 'Comprimi in ZIP';
 
   @override
-  // TODO: implement toolTxtToPdf
-  String get toolTxtToPdf => throw UnimplementedError();
+  String get toolPdfToJpg => 'PDF in JPG';
 
   @override
-  // TODO: implement toolWordToPdf
-  String get toolWordToPdf => throw UnimplementedError();
+  String get toolPdfToTxt => 'PDF in TXT';
 
   @override
-  // TODO: implement toolsConvertFromPdf
-  String get toolsConvertFromPdf => throw UnimplementedError();
+  String get toolPdfToExcel => 'PDF in Excel';
 
   @override
-  // TODO: implement toolsConvertToPdf
-  String get toolsConvertToPdf => throw UnimplementedError();
+  String get toolPdfToRtf => 'PDF in RTF';
 
   @override
-  // TODO: implement toolsOthers
-  String get toolsOthers => throw UnimplementedError();
+  String get toolsTitle => 'Strumenti';
 
   @override
-  // TODO: implement toolsTitle
-  String get toolsTitle => throw UnimplementedError();
+  String get toolExcelToPdf => 'Excel in PDF';
 }

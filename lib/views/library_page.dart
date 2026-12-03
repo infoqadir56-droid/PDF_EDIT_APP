@@ -38,8 +38,9 @@ class _LibraryPageState extends State<LibraryPage> {
   String _filesQuery = '', _recentsQuery = '';
   final _filesSearch = TextEditingController();
   final _recentsSearch = TextEditingController();
-  final _sortButtonKey = GlobalKey();
   final _themeRowKey = GlobalKey();
+  final _filesSortButtonKey = GlobalKey();
+  final _recentsSortButtonKey = GlobalKey();
   LibraryController get c => widget.controller;
   Color get _ink => Theme.of(context).colorScheme.onSurface;
   Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
@@ -226,7 +227,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
               ),
               IconButton(
-                key: _sortButtonKey,
+                key: isRecent ? _recentsSortButtonKey : _filesSortButtonKey,
                 tooltip: 'Sort',
                 onPressed: _sort,
                 icon: Icon(
@@ -949,9 +950,9 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   Future<void> _sort() async {
-    final buttonContext = _sortButtonKey.currentContext;
+    final sortKey = _tab == 1 ? _recentsSortButtonKey : _filesSortButtonKey;
+    final buttonContext = sortKey.currentContext;
     if (buttonContext == null) return;
-
     final overlayBox =
         Overlay.of(context).context.findRenderObject() as RenderBox;
     final buttonBox = buttonContext.findRenderObject() as RenderBox;
@@ -1320,3 +1321,5 @@ class _LibraryPageState extends State<LibraryPage> {
     ),
   );
 }
+
+

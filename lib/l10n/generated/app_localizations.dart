@@ -120,30 +120,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Paper PDF'**
-  String get toolsTitle;
-  String get toolsConvertFromPdf;
-  String get toolPdfToWord;
-  String get toolPdfToExcel;
-  String get toolPdfToPowerPoint;
-  String get toolPdfToTxt;
-  String get toolPdfToRtf;
-  String get toolPdfToJpg;
-  String get toolPdfToPng;
-  String get toolsConvertToPdf;
-  String get toolWordToPdf;
-  String get toolExcelToPdf;
-  String get toolPowerPointToPdf;
-  String get toolTxtToPdf;
-  String get toolRtfToPdf;
-  String get toolMarkdownToPdf;
-  String get toolImagesToPdf;
-  String get toolsOthers;
-  String get toolMerge;
-  String get toolSplit;
-  String get toolReduceFileSize;
-  String get toolCompressToZip;
-  String get toolExtractPages;
-  String get toolCropPages;
   String get appTitle;
 
   /// No description provided for @files.
@@ -763,6 +739,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Summarize'**
   String get aiSummarizeEntry;
+
+  /// No description provided for @toolPdfToPng.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to PNG'**
+  String get toolPdfToPng;
+
+  /// No description provided for @toolExtractPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract Pages'**
+  String get toolExtractPages;
+
+  /// No description provided for @toolPowerPointToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PowerPoint to PDF'**
+  String get toolPowerPointToPdf;
+
+  /// No description provided for @toolsConvertToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to PDF'**
+  String get toolsConvertToPdf;
+
+  /// No description provided for @toolReduceFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce File Size'**
+  String get toolReduceFileSize;
+
+  /// No description provided for @toolRtfToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'RTF to PDF'**
+  String get toolRtfToPdf;
+
+  /// No description provided for @toolCropPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Pages'**
+  String get toolCropPages;
+
+  /// No description provided for @toolWordToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Word to PDF'**
+  String get toolWordToPdf;
+
+  /// No description provided for @toolsConvertFromPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert from PDF'**
+  String get toolsConvertFromPdf;
+
+  /// No description provided for @toolPdfToPowerPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to PowerPoint'**
+  String get toolPdfToPowerPoint;
+
+  /// No description provided for @toolTxtToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'TXT to PDF'**
+  String get toolTxtToPdf;
+
+  /// No description provided for @toolImagesToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Images to PDF'**
+  String get toolImagesToPdf;
+
+  /// No description provided for @toolsOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get toolsOthers;
+
+  /// No description provided for @toolPdfToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to Word'**
+  String get toolPdfToWord;
+
+  /// No description provided for @toolSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get toolSplit;
+
+  /// No description provided for @toolMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get toolMerge;
+
+  /// No description provided for @toolMarkdownToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown to PDF'**
+  String get toolMarkdownToPdf;
+
+  /// No description provided for @toolCompressToZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Compress to ZIP'**
+  String get toolCompressToZip;
+
+  /// No description provided for @toolPdfToJpg.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to JPG'**
+  String get toolPdfToJpg;
+
+  /// No description provided for @toolPdfToTxt.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to TXT'**
+  String get toolPdfToTxt;
+
+  /// No description provided for @toolPdfToExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to Excel'**
+  String get toolPdfToExcel;
+
+  /// No description provided for @toolPdfToRtf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to RTF'**
+  String get toolPdfToRtf;
+
+  /// No description provided for @toolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolsTitle;
+
+  /// No description provided for @toolExcelToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel to PDF'**
+  String get toolExcelToPdf;
 }
 
 class _AppLocalizationsDelegate
@@ -827,4 +947,3 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     'that was used.',
   );
 }
-
