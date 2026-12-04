@@ -197,7 +197,9 @@ class AiService {
     }
     if (message.contains('app check') ||
         message.contains('appcheck') ||
-        message.contains('attestation')) {
+        message.contains('app_check') ||
+        message.contains('attestation') ||
+        message.contains('firebase_app_check')) {
       return AiFailure.appCheck;
     }
     if (message.contains('permission') ||
