@@ -320,7 +320,7 @@ class _PdfAiChatScreenState extends State<PdfAiChatScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(detail),
-        if (message.failure != null) ...[
+        if (kDebugMode && message.failure != null) ...[
           const SizedBox(height: 4),
           Text(
             '[DEBUG] Category: ${message.failure!.name}${truncatedRaw.isNotEmpty ? '\n$truncatedRaw' : ''}',

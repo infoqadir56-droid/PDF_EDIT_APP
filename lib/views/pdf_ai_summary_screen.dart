@@ -169,7 +169,7 @@ class _PdfAiSummaryScreenState extends State<PdfAiSummaryScreen> {
                             ? l10n.aiQuota
                             : l10n.aiError,
                       ),
-                      if (_error != null) ...[
+                      if (kDebugMode && _error != null) ...[
                         const SizedBox(height: 4),
                         Builder(
                           builder: (context) {
