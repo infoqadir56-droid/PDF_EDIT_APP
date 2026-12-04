@@ -12,12 +12,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
-    if (!kDebugMode) {
-      await FirebaseAppCheck.instance.activate(
-        providerAndroid: const AndroidPlayIntegrityProvider(),
-        providerApple: const AppleAppAttestWithDeviceCheckFallbackProvider(),
-      );
-    }
   } catch (error) {
     if (kDebugMode) debugPrint('Firebase initialization failed (${error.runtimeType}).');
   }
