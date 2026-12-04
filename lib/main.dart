@@ -12,23 +12,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: const AndroidDebugProvider(),
-      providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
-    );
-    if (kDebugMode) {
-      debugPrint('Firebase App Check debug provider enabled. The native SDK logs its debug registration token to device logs.');
-      try {
-        final token = await FirebaseAppCheck.instance.getToken();
-        if (token != null && token.isNotEmpty) {
-          debugPrint('[APP_CHECK_TOKEN] $token');
-        }
-      } catch (e) {
-        debugPrint('[APP_CHECK_TOKEN] Could not retrieve token: $e');
-      }
+    if (!kDebugMode) {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: const AndroidPlayIntegrityProvider(),
+        providerApple: const AppleAppAttestWithDeviceCheckFallbackProvider(),
+      );
     }
   } catch (error) {
-    // Keep the PDF features available when Firebase has not yet been configured.
     if (kDebugMode) debugPrint('Firebase initialization failed (${error.runtimeType}).');
   }
   runApp(const PdfStudioApp());
