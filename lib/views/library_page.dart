@@ -75,7 +75,7 @@ class _LibraryPageState extends State<LibraryPage> {
         children: [
           _library(isRecent: false),
           _library(isRecent: true),
-          const ToolsPage(),
+          ToolsPage(controller: c),
           _settings(),
         ],
       ),

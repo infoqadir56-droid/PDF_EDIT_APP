@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF 转 Excel",
   "toolPdfToRtf": "PDF 转 RTF",
   "toolsTitle": "工具",
-  "toolExcelToPdf": "Excel 转 PDF"
+  "toolExcelToPdf": "Excel 转 PDF",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }

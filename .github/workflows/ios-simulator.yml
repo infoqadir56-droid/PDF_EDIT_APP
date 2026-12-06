@@ -1,0 +1,44 @@
+name: Build iOS Simulator App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    name: Build iOS Simulator App
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.0'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS Simulator app
+        run: flutter build ios --simulator --debug
+
+      - name: Zip Simulator App
+        run: cd build/ios/iphonesimulator && zip -r ../../../Runner-simulator.zip Runner.app
+
+      - name: Upload Simulator App Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Runner-simulator.zip
+          path: Runner-simulator.zip
+          if-no-files-found: error

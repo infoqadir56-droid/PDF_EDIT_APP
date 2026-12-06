@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF zu Excel",
   "toolPdfToRtf": "PDF zu RTF",
   "toolsTitle": "Werkzeuge",
-  "toolExcelToPdf": "Excel zu PDF"
+  "toolExcelToPdf": "Excel zu PDF",
+  "confirm": "Bestätigen",
+  "selectAtLeastTwo": "Wählen Sie mindestens 2 Dateien aus",
+  "systemFiles": "Systemdateien",
+  "noMatchingFiles": "Keine passenden Dateien in der App. Wählen Sie eine über Systemdateien aus.",
+  "selected": "Ausgewählt"
 }

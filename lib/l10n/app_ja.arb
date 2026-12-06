@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDFからExcel",
   "toolPdfToRtf": "PDFからRTF",
   "toolsTitle": "ツール",
-  "toolExcelToPdf": "ExcelからPDF"
+  "toolExcelToPdf": "ExcelからPDF",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }

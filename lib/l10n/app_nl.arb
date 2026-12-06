@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF naar Excel",
   "toolPdfToRtf": "PDF naar RTF",
   "toolsTitle": "Hulpmiddelen",
-  "toolExcelToPdf": "Excel naar PDF"
+  "toolExcelToPdf": "Excel naar PDF",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }

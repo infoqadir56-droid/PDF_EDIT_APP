@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF в Excel",
   "toolPdfToRtf": "PDF в RTF",
   "toolsTitle": "Инструменты",
-  "toolExcelToPdf": "Excel в PDF"
+  "toolExcelToPdf": "Excel в PDF",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }

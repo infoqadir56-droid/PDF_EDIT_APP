@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF를 Excel로",
   "toolPdfToRtf": "PDF를 RTF로",
   "toolsTitle": "도구",
-  "toolExcelToPdf": "Excel을 PDF로"
+  "toolExcelToPdf": "Excel을 PDF로",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }

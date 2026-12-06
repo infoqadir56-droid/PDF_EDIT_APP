@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../controllers/library_controller.dart';
+import 'tool_file_picker_page.dart';
 
 enum ToolIconKind {
   pdfWord,
@@ -33,6 +35,19 @@ class ToolItem {
   final ToolIconKind icon;
 }
 
+ToolPickerConfig configForTool(ToolItem item) {
+  final id = item.id;
+  if (id == 'imagesPdf') return const ToolPickerConfig(extensions: ['jpg','jpeg','png','webp','heic','bmp'], multiple: true, photos: true);
+  if (id == 'merge') return const ToolPickerConfig(extensions: ['pdf'], multiple: true, minimum: 2);
+  if (id == 'zip') return const ToolPickerConfig(extensions: [], multiple: true);
+  final extensions = switch (id) {
+    'wordPdf' => ['doc','docx'], 'excelPdf' => ['xls','xlsx'],
+    'powerPointPdf' => ['ppt','pptx'], 'textPdf' => ['txt'], 'rtfPdf' => ['rtf'],
+    'markdownPdf' => ['md','markdown'], _ => ['pdf'],
+  };
+  return ToolPickerConfig(extensions: extensions);
+}
+
 final _convertFromPdf = <ToolItem>[
   ToolItem('pdfWord', (l) => l.toolPdfToWord, ToolIconKind.pdfWord),
   ToolItem('pdfExcel', (l) => l.toolPdfToExcel, ToolIconKind.pdfExcel),
@@ -63,7 +78,8 @@ final _otherTools = <ToolItem>[
 ];
 
 class ToolsPage extends StatelessWidget {
-  const ToolsPage({super.key});
+  const ToolsPage({super.key, required this.controller});
+  final LibraryController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +161,7 @@ class ToolsPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate(
-              (context, index) => ToolCard(item: items[index]),
+              (context, index) => ToolCard(item: items[index], controller: controller),
               childCount: items.length,
             ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -162,9 +178,10 @@ class ToolsPage extends StatelessWidget {
 }
 
 class ToolCard extends StatelessWidget {
-  const ToolCard({super.key, required this.item});
+  const ToolCard({super.key, required this.item, required this.controller});
 
   final ToolItem item;
+  final LibraryController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +194,11 @@ class ToolCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          // TODO: Connect this tool when its action is implemented.
+        onTap: () async {
+          final paths = await Navigator.push<List<String>>(context, MaterialPageRoute(builder: (_) => ToolFilePickerPage(item: item, config: configForTool(item), controller: controller)));
+          if (paths != null) {
+            // TODO: Connect the selected paths to this tool's action.
+          }
         },
         child: Container(
           decoration: BoxDecoration(

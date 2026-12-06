@@ -41,5 +41,10 @@
   "toolPdfToExcel": "PDF para Excel",
   "toolPdfToRtf": "PDF para RTF",
   "toolsTitle": "Ferramentas",
-  "toolExcelToPdf": "Excel para PDF"
+  "toolExcelToPdf": "Excel para PDF",
+  "confirm": "Confirm",
+  "selectAtLeastTwo": "Select at least 2 files",
+  "systemFiles": "System files",
+  "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
+  "selected": "Selected"
 }
