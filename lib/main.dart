@@ -4,8 +4,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
+import 'dart:async';
 import 'controllers/library_controller.dart';
 import 'views/library_page.dart';
+import 'views/folder_contents_screen.dart';
+import 'models/library_item.dart';
+import 'services/conversion_notifications.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,13 +30,34 @@ class PdfStudioApp extends StatefulWidget {
 
 class _PdfStudioAppState extends State<PdfStudioApp> {
   late final LibraryController controller;
+  final _navigatorKey = GlobalKey<NavigatorState>();
   ThemeMode _themeMode = ThemeMode.system;
   String _language = 'Auto';
   @override
   void initState() {
     super.initState();
-    controller = LibraryController()..load();
-    _loadSettings();
+    controller = LibraryController();
+    ConversionNotifications.onOpenPath = _openConvertedFolder;
+    unawaited(_loadInitialState());
+  }
+
+  Future<void> _loadInitialState() async {
+    await controller.load();
+    await _loadSettings();
+    await ConversionNotifications.initializeAndHandleLaunch();
+  }
+
+  Future<void> _openConvertedFolder(String path) async {
+    await WidgetsBinding.instance.endOfFrame;
+    final directory = File(path).parent.path;
+    LibraryItem? folder;
+    for (final item in controller.items) {
+      if (item.kind == 'folder' && item.path == directory) { folder = item; break; }
+    }
+    folder ??= LibraryItem(id: 'library-root-notification', name: 'Files', path: directory, kind: 'folder', addedAt: DateTime.now());
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    await navigator.push(MaterialPageRoute<void>(builder: (_) => FolderContentsScreen(folder: folder!, controller: controller)));
   }
 
   Future<void> _loadSettings() async {
@@ -86,6 +112,7 @@ class _PdfStudioAppState extends State<PdfStudioApp> {
   };
   @override
   Widget build(BuildContext context) => MaterialApp(
+    navigatorKey: _navigatorKey,
     title: 'Paper — File manager',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../controllers/library_controller.dart';
 import 'tool_file_picker_page.dart';
+import 'conversion_progress_dialog.dart';
+import '../services/conversion_notifications.dart';
+import '../services/conversion_strings.dart';
 
 enum ToolIconKind {
   pdfWord,
@@ -197,7 +200,22 @@ class ToolCard extends StatelessWidget {
         onTap: () async {
           final paths = await Navigator.push<List<String>>(context, MaterialPageRoute(builder: (_) => ToolFilePickerPage(item: item, config: configForTool(item), controller: controller)));
           if (paths != null) {
-            // TODO: Connect the selected paths to this tool's action.
+            if (!_convertibleTool(item.id)) return;
+            final strings = ConversionStrings(Localizations.localeOf(context));
+            try {
+              await ConversionNotifications.explainAndRequest(context);
+              if (!context.mounted) return;
+              final job = await controller.conversions.start(item.id, paths);
+              if (!context.mounted) return;
+              final result = await showConversionProgressDialog(context, controller, job);
+              if (!context.mounted) return;
+              if (result == ConversionDialogAction.stopped) {
+                await controller.conversions.cancel(job.id);
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.text('stopped'))));
+              }
+            } catch (error) {
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.text('startFailed').replaceAll('{error}', '$error'))));
+            }
           }
         },
         child: Container(
@@ -244,6 +262,11 @@ class ToolCard extends StatelessWidget {
     );
   }
 }
+
+bool _convertibleTool(String id) => <String>{
+  'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfText', 'pdfRtf', 'pdfJpg', 'pdfPng',
+  'wordPdf', 'excelPdf', 'powerPointPdf', 'textPdf', 'rtfPdf', 'markdownPdf', 'imagesPdf',
+}.contains(id);
 
 class ToolIcon extends StatelessWidget {
   const ToolIcon({super.key, required this.kind});

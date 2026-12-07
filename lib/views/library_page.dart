@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../controllers/library_controller.dart';
 import '../controllers/pdf_actions_controller.dart';
@@ -9,6 +10,10 @@ import 'pdf_workspace_page.dart';
 import 'settings_feedback_screen.dart';
 import 'settings_language_screen.dart';
 import 'tools_page.dart';
+import 'conversion_progress_dialog.dart';
+import '../models/conversion_job.dart';
+import '../services/conversion_notifications.dart';
+import '../services/conversion_strings.dart';
 
 const _blue = Color(0xFF2F80ED);
 
@@ -134,7 +139,9 @@ class _LibraryPageState extends State<LibraryPage> {
     if (isRecent) {
       data = data.where((e) => _favorites ? e.isFavorite : e.isRecent).toList();
     }
-    if (_kindFilter != null) {
+    if (_kindFilter == 'documents') {
+      data = data.where((e) => e.kind != 'image' && e.kind != 'folder').toList();
+    } else if (_kindFilter != null) {
       data = data.where((e) => e.kind == _kindFilter).toList();
     }
     if (query.isNotEmpty) {
@@ -283,7 +290,7 @@ class _LibraryPageState extends State<LibraryPage> {
           'Files',
           Icons.folder_rounded,
           const Color(0xFF55C3F0),
-          c.items.where((e) => e.kind == 'pdf').length,
+          c.items.where((e) => e.kind != 'image' && e.kind != 'folder').length,
           () => _pickCategory(imagesOnly: false),
         ),
         _categoryCard(
@@ -313,10 +320,11 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   int _folderItemCount(LibraryItem folder) {
+    final taskCount = c.items.where((item) => item.kind == 'conversion' && File(item.path).parent.path == folder.path).length;
     try {
-      return Directory(folder.path).listSync(followLinks: false).length;
+      return Directory(folder.path).listSync(followLinks: false).length + taskCount;
     } on FileSystemException {
-      return 0;
+      return taskCount;
     }
   }
 
@@ -475,9 +483,11 @@ class _LibraryPageState extends State<LibraryPage> {
               style: TextStyle(fontSize: 11, color: _muted),
             ),
             SizedBox(
-              height: 27,
+              height: 34,
               child: Center(
-                child: Material(
+                child: item.kind == 'conversion'
+                    ? _conversionStatusAction(item)
+                    : Material(
                   color: const Color(0xFFF5F5F5),
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
@@ -517,13 +527,9 @@ class _LibraryPageState extends State<LibraryPage> {
       color: const Color(0xFFFAFAFA),
       child: Center(
         child: Icon(
-          item.kind == 'folder'
-              ? Icons.folder_rounded
-              : Icons.picture_as_pdf_rounded,
+          _fileIcon(item),
           size: item.kind == 'folder' ? 78 : 68,
-          color: item.kind == 'folder'
-              ? const Color(0xFF56C5F0)
-              : const Color(0xFFE95A54),
+          color: _fileColor(item),
         ),
       ),
     );
@@ -542,12 +548,76 @@ class _LibraryPageState extends State<LibraryPage> {
         style: TextStyle(fontWeight: FontWeight.w600, color: _ink),
       ),
       subtitle: Text(_date(item.addedAt), style: TextStyle(color: _muted)),
-      trailing: IconButton(
-        onPressed: () => _actions(item),
-        icon: const Icon(Icons.more_vert_rounded),
-      ),
+      trailing: item.kind == 'conversion'
+          ? _conversionStatusAction(item)
+          : IconButton(onPressed: () => _actions(item), icon: const Icon(Icons.more_vert_rounded)),
     ),
   );
+
+  IconData _fileIcon(LibraryItem item) => switch (item.kind) {
+    'folder' => Icons.folder_rounded,
+    'word' => Icons.article_rounded,
+    'excel' => Icons.table_chart_rounded,
+    'powerpoint' => Icons.slideshow_rounded,
+    'text' || 'rtf' => Icons.description_outlined,
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.xlsx') => Icons.table_chart_rounded,
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.docx') => Icons.article_rounded,
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.pptx') => Icons.slideshow_rounded,
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.txt') => Icons.description_outlined,
+    _ when item.kind == 'conversion' && (item.name.toLowerCase().endsWith('.jpg') || item.name.toLowerCase().endsWith('.png')) => Icons.image_rounded,
+    _ => Icons.picture_as_pdf_rounded,
+  };
+
+  Color _fileColor(LibraryItem item) => switch (item.kind) {
+    'folder' => const Color(0xFF56C5F0),
+    'word' => const Color(0xFF398ED8),
+    'excel' => const Color(0xFF45A878),
+    'powerpoint' => const Color(0xFFE8754D),
+    'text' => const Color(0xFFEF9C30),
+    'rtf' => const Color(0xFF9270C9),
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.xlsx') => const Color(0xFF45A878),
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.docx') => const Color(0xFF398ED8),
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.pptx') => const Color(0xFFE8754D),
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.rtf') => const Color(0xFF9270C9),
+    _ when item.kind == 'conversion' && item.name.toLowerCase().endsWith('.jpg') => const Color(0xFFF3944D),
+    _ => const Color(0xFFE95A54),
+  };
+
+  Widget _conversionStatusAction(LibraryItem item) {
+    if (item.jobStatus == ConversionStatus.failed.name) {
+      return IconButton(tooltip: 'Conversion failed', onPressed: () => _failedTaskActions(item), icon: const Icon(Icons.warning_amber_rounded, color: Colors.redAccent));
+    }
+    return SizedBox(width: 30, height: 30, child: Stack(alignment: Alignment.center, children: [
+      CircularProgressIndicator(value: item.progress <= 0 ? null : item.progress, strokeWidth: 3, color: _blue, backgroundColor: const Color(0xFFE8DFF7)),
+      IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 28), tooltip: 'Delete task', onPressed: () => _confirmDeleteTask(item), icon: const Icon(Icons.close_rounded, size: 17, color: _blue)),
+    ]));
+  }
+
+  Future<void> _confirmDeleteTask(LibraryItem item) async {
+    final strings = ConversionStrings(Localizations.localeOf(context));
+    final delete = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text(strings.text('delete')),
+      content: Text(strings.text('deleteQuestion')),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      actions: [
+        OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), style: OutlinedButton.styleFrom(shape: const StadiumBorder()), child: Text(strings.text('cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF45D5D), shape: const StadiumBorder()), child: Text(strings.text('okay')),
+      ],
+    ));
+    if (delete == true && item.jobId != null) await c.conversions.cancel(item.jobId!);
+  }
+
+  Future<void> _failedTaskActions(LibraryItem item) async {
+    final strings = ConversionStrings(Localizations.localeOf(context));
+    final action = await showModalBottomSheet<String>(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      ListTile(title: Text(item.name), subtitle: Text(strings.text('failed'))),
+      ListTile(leading: const Icon(Icons.refresh), title: Text(strings.text('retry')), onTap: () => Navigator.pop(ctx, 'retry')),
+      ListTile(leading: const Icon(Icons.delete_outline), title: Text(strings.text('delete')), onTap: () => Navigator.pop(ctx, 'delete')),
+    ])));
+    if (item.jobId == null) return;
+    if (action == 'retry') await c.conversions.retry(item.jobId!);
+    if (action == 'delete') await c.conversions.cancel(item.jobId!);
+  }
 
   String _date(DateTime d) {
     final local = d.toLocal();
@@ -600,7 +670,7 @@ class _LibraryPageState extends State<LibraryPage> {
     setState(() {
       _tab = 1;
       _favorites = false;
-      _kindFilter = imagesOnly ? 'image' : 'pdf';
+      _kindFilter = imagesOnly ? 'image' : 'documents';
     });
   }
 
@@ -622,6 +692,7 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   Future<void> _open(LibraryItem item) async {
+    if (item.kind == 'conversion') return;
     if (item.path.startsWith('demo:')) {
       _toast('This is a sample item. Add your own files with +.');
       return;
@@ -642,7 +713,8 @@ class _LibraryPageState extends State<LibraryPage> {
       );
       return;
     }
-    await c.open(item);
+    final message = await c.open(item);
+    if (message != null && mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text(message).replaceAll('{fileName}', item.name));
   }
 
   void _addMenu() => showModalBottomSheet<void>(
@@ -845,6 +917,21 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
             const SizedBox(height: 8),
             if (item.kind != 'folder') ...[
+              if (_isOffice(item)) _actionGroup([
+                _actionTile('Convert to PDF', Icons.picture_as_pdf_outlined, () {
+                  Navigator.pop(ctx);
+                  _convertOfficeToPdf(item);
+                }),
+                _actionTile('Share', Icons.ios_share_rounded, () {
+                  Navigator.pop(ctx);
+                  _runAction(() => PdfActionsController.shareLibraryFile(item.path, item.name));
+                }),
+                _actionTile('Save as', Icons.save_alt_rounded, () {
+                  Navigator.pop(ctx);
+                  _saveOfficeAs(item);
+                }),
+              ]),
+              if (!_isOffice(item)) ...[
               _actionGroup([
                 _actionTile('Share', Icons.ios_share_rounded, () {
                   Navigator.pop(ctx);
@@ -867,9 +954,10 @@ class _LibraryPageState extends State<LibraryPage> {
                 }),
               ]),
               const SizedBox(height: 12),
+              ],
             ],
             _actionGroup([
-              if (item.kind != 'folder')
+              if (item.kind == 'image')
                 _actionTile(
                   'Convert to PDF',
                   Icons.picture_as_pdf_outlined,
@@ -911,7 +999,7 @@ class _LibraryPageState extends State<LibraryPage> {
       children: [
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-          children[i],
+            children[i],
         ],
       ],
     ),
@@ -925,6 +1013,10 @@ class _LibraryPageState extends State<LibraryPage> {
       );
 
   Future<void> _convertToPdf(LibraryItem item) async {
+    if (_isOffice(item)) {
+      await _convertOfficeToPdf(item);
+      return;
+    }
     if (item.kind != 'image') {
       _toast('This file is already a PDF.');
       return;
@@ -937,6 +1029,45 @@ class _LibraryPageState extends State<LibraryPage> {
       if (mounted) _toast('PDF added to your library.');
     } catch (error) {
       if (mounted) _toast('Could not convert image: $error');
+    }
+  }
+
+  bool _isOffice(LibraryItem item) => <String>{'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'}.contains(item.name.split('.').last.toLowerCase());
+
+  Future<void> _convertOfficeToPdf(LibraryItem item) async {
+    final extension = item.name.split('.').last.toLowerCase();
+    final tool = switch (extension) {
+      'doc' || 'docx' => 'wordPdf', 'xls' || 'xlsx' => 'excelPdf', _ => 'powerPointPdf',
+    };
+    await _startConversion(tool, [item.path]);
+  }
+
+  Future<void> _startConversion(String toolId, List<String> sources) async {
+    final strings = ConversionStrings(Localizations.localeOf(context));
+    try {
+      await ConversionNotifications.explainAndRequest(context);
+      if (!mounted) return;
+      final job = await c.conversions.start(toolId, sources);
+      if (!mounted) return;
+      final result = await showConversionProgressDialog(context, c, job);
+      if (!mounted) return;
+      if (result == ConversionDialogAction.stopped) {
+        await c.conversions.cancel(job.id);
+        if (mounted) _toast(strings.text('stopped'));
+      }
+    } catch (error) {
+      if (mounted) _toast(strings.text('startFailed').replaceAll('{error}', '$error'));
+    }
+  }
+
+  Future<void> _saveOfficeAs(LibraryItem item) async {
+    try {
+      final path = await FilePicker.platform.saveFile(fileName: item.name);
+      if (path == null) return;
+      await File(item.path).copy(path);
+      if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('saved'));
+    } catch (error) {
+      if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('saveFailed').replaceAll('{error}', '$error'));
     }
   }
 
