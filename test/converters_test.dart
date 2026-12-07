@@ -17,8 +17,8 @@ void main() {
   test('images to PDF writes one A4 page per input and reports progress', () async {
     final directory = await Directory.systemTemp.createTemp('images-to-pdf-test-');
     addTearDown(() => directory.delete(recursive: true));
-    final image = File('${directory.path}${Platform.pathSeparator}sample.png');
-    await image.writeAsBytes(base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WuoAAAAASUVORK5CYII='));
+    final image = File('${directory.path}${Platform.pathSeparator}sample.bmp');
+    await image.writeAsBytes(_tinyBmp());
     final output = '${directory.path}${Platform.pathSeparator}sample.pdf';
     final job = ConversionJob(id: '1', toolId: 'imagesPdf', sourceFiles: [image.path], outputPath: output,
       status: ConversionStatus.running, progress: 0, createdAt: DateTime.now());
@@ -116,8 +116,25 @@ class _FakePageImageDocument implements PdfPageImageDocument {
   Future<Uint8List?> renderPage(int pageNumber, double scale, PdfImageOutput output) async {
     scales.add(scale);
     formats.add(output);
-    return base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WuoAAAAASUVORK5CYII=');
+    return _tinyBmp();
   }
   @override
   Future<void> close() async {}
+}
+
+Uint8List _tinyBmp() {
+  final bytes = Uint8List(58);
+  final data = ByteData.sublistView(bytes);
+  bytes[0] = 0x42;
+  bytes[1] = 0x4D;
+  data.setUint32(2, 58, Endian.little);
+  data.setUint32(10, 54, Endian.little);
+  data.setUint32(14, 40, Endian.little);
+  data.setInt32(18, 1, Endian.little);
+  data.setInt32(22, 1, Endian.little);
+  data.setUint16(26, 1, Endian.little);
+  data.setUint16(28, 24, Endian.little);
+  data.setUint32(34, 4, Endian.little);
+  bytes.setRange(54, 58, [0, 0, 255, 0]);
+  return bytes;
 }

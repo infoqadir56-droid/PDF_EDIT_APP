@@ -72,7 +72,7 @@ class MarkdownToPdfConverter implements Converter {
       final numbered = RegExp(r'^\s*(\d+)[.)]\s+(.*)$').firstMatch(line);
       if (bullet != null || numbered != null) {
         final text = bullet?.group(1) ?? numbered!.group(2)!;
-        final marker = numbered == null ? '• ' : '${numbered.group(1)}. ';
+        final marker = numbered == null ? '- ' : '${numbered.group(1)}. ';
         widgets.add(pw.Padding(padding: const pw.EdgeInsets.only(left: 12, bottom: 3), child: pw.RichText(text: pw.TextSpan(children: [pw.TextSpan(text: marker), ..._inline(text)]))));
         index++;
         continue;
