@@ -87,8 +87,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -96,9 +95,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -883,6 +880,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Excel to PDF'**
   String get toolExcelToPdf;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @conversionContinueBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in background'**
+  String get conversionContinueBackground;
+
+  /// No description provided for @conversionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get conversionStop;
+
+  /// No description provided for @conversionStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion stopped'**
+  String get conversionStopped;
+
+  /// No description provided for @deleteTaskQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this task?'**
+  String get deleteTaskQuestion;
+
+  /// No description provided for @okay.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okay;
+
+  /// No description provided for @conversionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion failed'**
+  String get conversionFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @keepTrackConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of conversion'**
+  String get keepTrackConversion;
+
+  /// No description provided for @conversionNotificationExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications to see conversion progress while you use other apps. Your conversion will continue if you choose not to allow them.'**
+  String get conversionNotificationExplanation;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @convertingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Converting files'**
+  String get convertingFiles;
+
+  /// No description provided for @convertingFileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Converting 1 file} other{Converting # files}}'**
+  String convertingFileCount(num count);
+
+  /// No description provided for @conversionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion complete'**
+  String get conversionComplete;
+
+  /// No description provided for @officeOpenUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No installed app could open {fileName}. Install a compatible office or file viewer and try again.'**
+  String officeOpenUnavailable(Object fileName);
+
+  /// No description provided for @conversionStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start conversion: {error}'**
+  String conversionStartFailed(Object error);
+
+  /// No description provided for @conversionFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved.'**
+  String get conversionFileSaved;
+
+  /// No description provided for @conversionSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save file: {error}'**
+  String conversionSaveFailed(Object error);
+
+  /// No description provided for @selectAtLeastTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least 2 files'**
+  String get selectAtLeastTwo;
+
+  /// No description provided for @systemFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'System files'**
+  String get systemFiles;
+
+  /// No description provided for @noMatchingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching files in the app. Use System files to choose one.'**
+  String get noMatchingFiles;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
 }
 
 class _AppLocalizationsDelegate

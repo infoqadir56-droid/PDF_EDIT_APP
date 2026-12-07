@@ -405,4 +405,89 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get toolExcelToPdf => 'Excel naar PDF';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get conversionContinueBackground => 'Continue in background';
+
+  @override
+  String get conversionStop => 'Stop';
+
+  @override
+  String get conversionStopped => 'Conversion stopped';
+
+  @override
+  String get deleteTaskQuestion => 'Are you sure you want to delete this task?';
+
+  @override
+  String get okay => 'OK';
+
+  @override
+  String get conversionFailed => 'Conversion failed';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get keepTrackConversion => 'Keep track of conversion';
+
+  @override
+  String get conversionNotificationExplanation =>
+      'Allow notifications to see conversion progress while you use other apps. Your conversion will continue if you choose not to allow them.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get convertingFiles => 'Converting files';
+
+  @override
+  String convertingFileCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Converting # files',
+      one: 'Converting 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conversionComplete => 'Conversion complete';
+
+  @override
+  String officeOpenUnavailable(Object fileName) {
+    return 'No installed app could open $fileName. Install a compatible office or file viewer and try again.';
+  }
+
+  @override
+  String conversionStartFailed(Object error) {
+    return 'Could not start conversion: $error';
+  }
+
+  @override
+  String get conversionFileSaved => 'File saved.';
+
+  @override
+  String conversionSaveFailed(Object error) {
+    return 'Could not save file: $error';
+  }
+
+  @override
+  String get selectAtLeastTwo => 'Select at least 2 files';
+
+  @override
+  String get systemFiles => 'System files';
+
+  @override
+  String get noMatchingFiles =>
+      'No matching files in the app. Use System files to choose one.';
+
+  @override
+  String get selected => 'Selected';
 }
