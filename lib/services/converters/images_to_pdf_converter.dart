@@ -23,7 +23,7 @@ class ImagesToPdfConverter implements Converter {
       final image = pw.MemoryImage(bytes);
       document.addPage(pw.Page(
         pageFormat: PdfPageFormat.a4,
-        margin: PdfPageFormat.zero,
+        margin: pw.EdgeInsets.zero,
         build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
       ));
       onProgress((index + 1) / job.sourceFiles.length);

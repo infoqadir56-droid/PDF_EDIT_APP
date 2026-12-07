@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_app_project/models/conversion_job.dart';
@@ -24,7 +25,7 @@ void main() {
     final progress = <double>[];
     final result = await const ImagesToPdfConverter().convert(job, progress.add, CancelToken());
     expect(result.path, output);
-    expect(await result.readAsBytes(), startsWith([37, 80, 68, 70]));
+    expect(String.fromCharCodes((await result.readAsBytes()).take(4)), '%PDF');
     expect(progress, [1]);
   });
 
@@ -36,7 +37,7 @@ void main() {
     final output = '${directory.path}${Platform.pathSeparator}sample.pdf';
     final progress = <double>[];
     final result = await const TextToPdfConverter().convert(_job('textPdf', [source.path], output), progress.add, CancelToken());
-    expect(await result.readAsBytes(), startsWith([37, 80, 68, 70]));
+    expect(String.fromCharCodes((await result.readAsBytes()).take(4)), '%PDF');
     expect(progress.last, 1);
   });
 
@@ -47,7 +48,7 @@ void main() {
     await source.writeAsString('# Heading\nA **bold** and *italic* paragraph with [a link](https://example.com).\n\n- Item\n\n```\ncode sample\n```');
     final output = '${directory.path}${Platform.pathSeparator}sample.pdf';
     final result = await const MarkdownToPdfConverter().convert(_job('markdownPdf', [source.path], output), (_) {}, CancelToken());
-    expect(await result.readAsBytes(), startsWith([37, 80, 68, 70]));
+    expect(String.fromCharCodes((await result.readAsBytes()).take(4)), '%PDF');
     final check = sf.PdfDocument(inputBytes: await result.readAsBytes());
     try { expect(sf.PdfTextExtractor(check).extractText(), contains('Heading')); }
     finally { check.dispose(); }

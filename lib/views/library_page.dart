@@ -601,7 +601,7 @@ class _LibraryPageState extends State<LibraryPage> {
       actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       actions: [
         OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), style: OutlinedButton.styleFrom(shape: const StadiumBorder()), child: Text(strings.text('cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF45D5D), shape: const StadiumBorder()), child: Text(strings.text('okay')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF45D5D), shape: const StadiumBorder()), child: Text(strings.text('okay'))),
       ],
     ));
     if (delete == true && item.jobId != null) await c.conversions.cancel(item.jobId!);
@@ -924,7 +924,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 }),
                 _actionTile('Share', Icons.ios_share_rounded, () {
                   Navigator.pop(ctx);
-                  _runAction(() => PdfActionsController.shareLibraryFile(item.path, item.name));
+                  _runAction(() => PdfActionsController.shareLibraryFile(item.path, item.name, isImage: item.kind == 'image'));
                 }),
                 _actionTile('Save as', Icons.save_alt_rounded, () {
                   Navigator.pop(ctx);
