@@ -117,19 +117,19 @@ class PdfActionsController {
       }
       if (format == PdfExportFormat.xlsx) {
         final recognized = await recognizeText(path, OcrLanguage.auto, (_) {});
-        return _convertXlsx(path, recognized.text);
+        return await _convertXlsx(path, recognized.text);
       }
       if (format == PdfExportFormat.rtf) {
         final recognized = await recognizeText(path, OcrLanguage.auto, (_) {});
-        return _convertRtf(path, recognized.text);
+        return await _convertRtf(path, recognized.text);
       }
       if (format == PdfExportFormat.docx) {
         final recognized = await recognizeText(path, OcrLanguage.auto, (_) {});
-        return _convertDocx(path, recognized.text);
+        return await _convertDocx(path, recognized.text);
       }
       if (format == PdfExportFormat.pptx) {
         final recognized = await recognizeText(path, OcrLanguage.auto, (_) {});
-        return _convertPptx(path, recognized.text);
+        return await _convertPptx(path, recognized.text);
       }
       final description = switch (format) {
         PdfExportFormat.doc => 'Legacy .doc export is unavailable; choose .docx or .rtf.',

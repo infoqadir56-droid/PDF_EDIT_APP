@@ -1,11 +1,9 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_app_project/models/conversion_job.dart';
-import 'package:pdf_app_project/services/converter.dart';
 import 'package:pdf_app_project/services/converters/images_to_pdf_converter.dart';
 import 'package:pdf_app_project/services/converters/text_to_pdf_converter.dart';
 import 'package:pdf_app_project/services/converters/markdown_to_pdf_converter.dart';

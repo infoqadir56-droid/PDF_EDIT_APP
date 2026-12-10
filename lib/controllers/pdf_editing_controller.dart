@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 /// Applies edits directly to the selected PDF and keeps an in-memory undo stack.
@@ -595,8 +595,9 @@ class PdfEditingController {
     List<Offset> pdfPoints,
   ) {
     final spans = _textSpans(document, pageNumber);
-    if (spans.isEmpty || pdfPoints.isEmpty)
+    if (spans.isEmpty || pdfPoints.isEmpty) {
       return const PdfTextSelection.empty();
+    }
     final start = _nearestSpan(spans, pdfPoints.first);
     final end = _nearestSpan(spans, pdfPoints.last);
     final first = start < end ? start : end;
@@ -613,21 +614,6 @@ class PdfEditingController {
       }
     }
     return PdfTextSelection(_selectionText(selected), rects);
-  }
-
-  static bool _gestureTouchesBounds(List<Offset> points, Rect bounds) {
-    if (points.length == 1) return bounds.contains(points.single);
-    for (var segment = 0; segment < points.length - 1; segment++) {
-      final start = points[segment];
-      final end = points[segment + 1];
-      final distance = (end - start).distance;
-      final steps = (distance / 4).ceil().clamp(1, 500);
-      for (var step = 0; step <= steps; step++) {
-        final point = Offset.lerp(start, end, step / steps)!;
-        if (bounds.contains(point)) return true;
-      }
-    }
-    return false;
   }
 
   static Future<void> addText(String path, int pageNumber, String text) =>

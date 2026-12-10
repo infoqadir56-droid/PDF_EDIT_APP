@@ -201,8 +201,11 @@ class LibraryController extends ChangeNotifier {
     items.removeWhere((e) => e.id == item.id);
     try {
       if (!item.path.startsWith('demo:')) {
-        if (item.kind == 'folder') await Directory(item.path).delete(recursive: true);
-        else await File(item.path).delete();
+        if (item.kind == 'folder') {
+          await Directory(item.path).delete(recursive: true);
+        } else {
+          await File(item.path).delete();
+        }
       }
     } catch (_) {}
     await _save();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../controllers/library_controller.dart';
@@ -6,6 +6,8 @@ import 'tool_file_picker_page.dart';
 import 'conversion_progress_dialog.dart';
 import '../services/conversion_notifications.dart';
 import '../services/conversion_strings.dart';
+import '../services/cloud_conversion_consent.dart';
+import '../services/converters/cloudconvert_converter.dart';
 
 enum ToolIconKind {
   pdfWord,
@@ -40,13 +42,28 @@ class ToolItem {
 
 ToolPickerConfig configForTool(ToolItem item) {
   final id = item.id;
-  if (id == 'imagesPdf') return const ToolPickerConfig(extensions: ['jpg','jpeg','png','webp','heic','bmp'], multiple: true, photos: true);
-  if (id == 'merge') return const ToolPickerConfig(extensions: ['pdf'], multiple: true, minimum: 2);
-  if (id == 'zip') return const ToolPickerConfig(extensions: [], multiple: true);
+  if (id == 'imagesPdf')
+    return const ToolPickerConfig(
+      extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'bmp'],
+      multiple: true,
+      photos: true,
+    );
+  if (id == 'merge')
+    return const ToolPickerConfig(
+      extensions: ['pdf'],
+      multiple: true,
+      minimum: 2,
+    );
+  if (id == 'zip')
+    return const ToolPickerConfig(extensions: [], multiple: true);
   final extensions = switch (id) {
-    'wordPdf' => ['doc','docx'], 'excelPdf' => ['xls','xlsx'],
-    'powerPointPdf' => ['ppt','pptx'], 'textPdf' => ['txt'], 'rtfPdf' => ['rtf'],
-    'markdownPdf' => ['md','markdown'], _ => ['pdf'],
+    'wordPdf' => ['doc', 'docx'],
+    'excelPdf' => ['xls', 'xlsx'],
+    'powerPointPdf' => ['ppt', 'pptx'],
+    'textPdf' => ['txt'],
+    'rtfPdf' => ['rtf'],
+    'markdownPdf' => ['md', 'markdown'],
+    _ => ['pdf'],
   };
   return ToolPickerConfig(extensions: extensions);
 }
@@ -54,7 +71,11 @@ ToolPickerConfig configForTool(ToolItem item) {
 final _convertFromPdf = <ToolItem>[
   ToolItem('pdfWord', (l) => l.toolPdfToWord, ToolIconKind.pdfWord),
   ToolItem('pdfExcel', (l) => l.toolPdfToExcel, ToolIconKind.pdfExcel),
-  ToolItem('pdfPowerPoint', (l) => l.toolPdfToPowerPoint, ToolIconKind.pdfPowerPoint),
+  ToolItem(
+    'pdfPowerPoint',
+    (l) => l.toolPdfToPowerPoint,
+    ToolIconKind.pdfPowerPoint,
+  ),
   ToolItem('pdfText', (l) => l.toolPdfToTxt, ToolIconKind.pdfText),
   ToolItem('pdfRtf', (l) => l.toolPdfToRtf, ToolIconKind.pdfRtf),
   ToolItem('pdfJpg', (l) => l.toolPdfToJpg, ToolIconKind.pdfJpg),
@@ -64,7 +85,11 @@ final _convertFromPdf = <ToolItem>[
 final _convertToPdf = <ToolItem>[
   ToolItem('wordPdf', (l) => l.toolWordToPdf, ToolIconKind.wordPdf),
   ToolItem('excelPdf', (l) => l.toolExcelToPdf, ToolIconKind.excelPdf),
-  ToolItem('powerPointPdf', (l) => l.toolPowerPointToPdf, ToolIconKind.powerPointPdf),
+  ToolItem(
+    'powerPointPdf',
+    (l) => l.toolPowerPointToPdf,
+    ToolIconKind.powerPointPdf,
+  ),
   ToolItem('textPdf', (l) => l.toolTxtToPdf, ToolIconKind.textPdf),
   ToolItem('rtfPdf', (l) => l.toolRtfToPdf, ToolIconKind.rtfPdf),
   ToolItem('markdownPdf', (l) => l.toolMarkdownToPdf, ToolIconKind.markdownPdf),
@@ -164,7 +189,8 @@ class ToolsPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate(
-              (context, index) => ToolCard(item: items[index], controller: controller),
+              (context, index) =>
+                  ToolCard(item: items[index], controller: controller),
               childCount: items.length,
             ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -190,32 +216,66 @@ class ToolCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final label = item.label(AppLocalizations.of(context));
-    final smallTypeLabel = item.id == 'pdfPowerPoint' ||
-        item.id == 'powerPointPdf';
+    final smallTypeLabel =
+        item.id == 'pdfPowerPoint' || item.id == 'powerPointPdf';
     return Material(
       color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
-          final paths = await Navigator.push<List<String>>(context, MaterialPageRoute(builder: (_) => ToolFilePickerPage(item: item, config: configForTool(item), controller: controller)));
-          if (paths != null) {
-            if (!_convertibleTool(item.id)) return;
-            final strings = ConversionStrings(Localizations.localeOf(context));
-            try {
-              await ConversionNotifications.explainAndRequest(context);
-              if (!context.mounted) return;
-              final job = await controller.conversions.start(item.id, paths);
-              if (!context.mounted) return;
-              final result = await showConversionProgressDialog(context, controller, job);
-              if (!context.mounted) return;
-              if (result == ConversionDialogAction.stopped) {
-                await controller.conversions.cancel(job.id);
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.text('stopped'))));
-              }
-            } catch (error) {
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.text('startFailed').replaceAll('{error}', '$error'))));
+          final paths = await Navigator.push<List<String>>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ToolFilePickerPage(
+                item: item,
+                config: configForTool(item),
+                controller: controller,
+              ),
+            ),
+          );
+          if (!context.mounted) return;
+          if (paths == null || !_convertibleTool(item.id)) return;
+          final strings = ConversionStrings(Localizations.localeOf(context));
+          try {
+            if (CloudConvertNaming.formatsFor(item.id) != null &&
+                !await CloudConversionConsent.request(context))
+              return;
+            if (!context.mounted) return;
+            await ConversionNotifications.explainAndRequest(context);
+            if (!context.mounted) return;
+            final job = await controller.conversions.start(item.id, paths);
+            if (!context.mounted) return;
+            final result = await showConversionProgressDialog(
+              context,
+              controller,
+              job,
+            );
+            if (!context.mounted) return;
+            if (result == ConversionDialogAction.completed &&
+                const {
+                  'pdfWord',
+                  'pdfExcel',
+                  'pdfPowerPoint',
+                }.contains(item.id)) {
+              await CloudConversionConsent.showQualityNote(context);
             }
+            if (result == ConversionDialogAction.stopped) {
+              await controller.conversions.cancel(job.id);
+              if (context.mounted)
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(strings.text('stopped'))),
+                );
+            }
+          } catch (error) {
+            if (context.mounted)
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    strings.text('startFailed').replaceAll('{error}', '$error'),
+                  ),
+                ),
+              );
           }
         },
         child: Container(
@@ -264,8 +324,20 @@ class ToolCard extends StatelessWidget {
 }
 
 bool _convertibleTool(String id) => <String>{
-  'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfText', 'pdfRtf', 'pdfJpg', 'pdfPng',
-  'wordPdf', 'excelPdf', 'powerPointPdf', 'textPdf', 'rtfPdf', 'markdownPdf', 'imagesPdf',
+  'pdfWord',
+  'pdfExcel',
+  'pdfPowerPoint',
+  'pdfText',
+  'pdfRtf',
+  'pdfJpg',
+  'pdfPng',
+  'wordPdf',
+  'excelPdf',
+  'powerPointPdf',
+  'textPdf',
+  'rtfPdf',
+  'markdownPdf',
+  'imagesPdf',
 }.contains(id);
 
 class ToolIcon extends StatelessWidget {
@@ -324,7 +396,17 @@ class _ToolIconPainter extends CustomPainter {
       ToolIconKind.markdownPdf => 'MD',
       _ => '',
     };
-    _document(canvas, frontX, 17, badgeColor, letter: letter, picture: kind == ToolIconKind.pdfJpg || kind == ToolIconKind.pdfPng || kind == ToolIconKind.imagesPdf);
+    _document(
+      canvas,
+      frontX,
+      17,
+      badgeColor,
+      letter: letter,
+      picture:
+          kind == ToolIconKind.pdfJpg ||
+          kind == ToolIconKind.pdfPng ||
+          kind == ToolIconKind.imagesPdf,
+    );
   }
 
   void _document(
@@ -365,7 +447,11 @@ class _ToolIconPainter extends CustomPainter {
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
-      canvas.drawCircle(Offset(x + 9, y + 10), 2.2, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        Offset(x + 9, y + 10),
+        2.2,
+        Paint()..color = Colors.white,
+      );
       final mountain = Path()
         ..moveTo(x + 5, y + 24)
         ..lineTo(x + 12, y + 16)
@@ -375,7 +461,14 @@ class _ToolIconPainter extends CustomPainter {
       canvas.drawPath(mountain, white);
       return;
     }
-    _text(canvas, letter ?? '', Offset(x + (letter == 'MD' ? 3 : 7), y + 7), letter == 'MD' ? 10 : 17, Colors.white, FontWeight.w700);
+    _text(
+      canvas,
+      letter ?? '',
+      Offset(x + (letter == 'MD' ? 3 : 7), y + 7),
+      letter == 'MD' ? 10 : 17,
+      Colors.white,
+      FontWeight.w700,
+    );
   }
 
   void _paintOther(Canvas canvas, Size size) {
@@ -392,10 +485,23 @@ class _ToolIconPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     switch (kind) {
       case ToolIconKind.merge:
-        canvas.drawRect(const Rect.fromLTWH(5, 12, 29, 27), Paint()..color = _pdfGrey);
-        canvas.drawRect(const Rect.fromLTWH(20, 12, 29, 27), Paint()..color = _pdfGrey);
+        canvas.drawRect(
+          const Rect.fromLTWH(5, 12, 29, 27),
+          Paint()..color = _pdfGrey,
+        );
+        canvas.drawRect(
+          const Rect.fromLTWH(20, 12, 29, 27),
+          Paint()..color = _pdfGrey,
+        );
         canvas.drawCircle(const Offset(27, 25), 7, Paint()..color = _coral);
-        _text(canvas, '+', const Offset(24, 17), 14, Colors.white, FontWeight.w700);
+        _text(
+          canvas,
+          '+',
+          const Offset(24, 17),
+          14,
+          Colors.white,
+          FontWeight.w700,
+        );
         _text(canvas, 'PDF', const Offset(17, 27), 9, _coral, FontWeight.w700);
       case ToolIconKind.split:
         _text(canvas, '✂', const Offset(17, 14), 24, _coral, FontWeight.w500);
@@ -409,13 +515,26 @@ class _ToolIconPainter extends CustomPainter {
         canvas.drawLine(const Offset(48, 24), const Offset(44, 28), line);
       case ToolIconKind.zip:
         canvas.drawRRect(
-          RRect.fromRectAndRadius(const Rect.fromLTWH(11, 9, 32, 32), const Radius.circular(5)),
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(11, 9, 32, 32),
+            const Radius.circular(5),
+          ),
           Paint()..color = _coral,
         );
         for (var y = 12.0; y < 27; y += 5) {
-          canvas.drawRect(Rect.fromLTWH(26, y, 3, 3), Paint()..color = Colors.white);
+          canvas.drawRect(
+            Rect.fromLTWH(26, y, 3, 3),
+            Paint()..color = Colors.white,
+          );
         }
-        _text(canvas, 'ZIP', const Offset(18, 28), 11, Colors.white, FontWeight.w700);
+        _text(
+          canvas,
+          'ZIP',
+          const Offset(18, 28),
+          11,
+          Colors.white,
+          FontWeight.w700,
+        );
       case ToolIconKind.extract:
         canvas.drawLine(const Offset(27, 34), const Offset(27, 12), line);
         canvas.drawLine(const Offset(27, 12), const Offset(19, 20), line);
@@ -430,9 +549,24 @@ class _ToolIconPainter extends CustomPainter {
     }
   }
 
-  void _text(Canvas canvas, String value, Offset offset, double fontSize, Color color, FontWeight weight) {
+  void _text(
+    Canvas canvas,
+    String value,
+    Offset offset,
+    double fontSize,
+    Color color,
+    FontWeight weight,
+  ) {
     final painter = TextPainter(
-      text: TextSpan(text: value, style: TextStyle(fontSize: fontSize, color: color, fontWeight: weight, height: 1)),
+      text: TextSpan(
+        text: value,
+        style: TextStyle(
+          fontSize: fontSize,
+          color: color,
+          fontWeight: weight,
+          height: 1,
+        ),
+      ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
     )..layout();
@@ -440,6 +574,6 @@ class _ToolIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ToolIconPainter oldDelegate) => oldDelegate.kind != kind;
+  bool shouldRepaint(covariant _ToolIconPainter oldDelegate) =>
+      oldDelegate.kind != kind;
 }
-

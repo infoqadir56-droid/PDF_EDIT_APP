@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controllers/library_controller.dart';
 import '../models/conversion_job.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../services/conversion_strings.dart';
 
-enum ConversionDialogAction { background, stopped }
+enum ConversionDialogAction { background, stopped, completed }
 
 Future<ConversionDialogAction?> showConversionProgressDialog(
   BuildContext context,
@@ -14,7 +14,9 @@ Future<ConversionDialogAction?> showConversionProgressDialog(
 ) => showDialog<ConversionDialogAction>(
   context: context,
   barrierDismissible: false,
-  builder: (dialogContext) => Dialog(
+  builder: (dialogContext) {
+    var completionHandled = false;
+    return Dialog(
     insetPadding: const EdgeInsets.symmetric(horizontal: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     child: SafeArea(
@@ -25,6 +27,12 @@ Future<ConversionDialogAction?> showConversionProgressDialog(
           builder: (context, _) {
             var current = job;
             for (final entry in controller.conversions.jobs) { if (entry.id == job.id) { current = entry; break; } }
+            if (current.status == ConversionStatus.done && !completionHandled) {
+              completionHandled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (dialogContext.mounted) Navigator.pop(dialogContext, ConversionDialogAction.completed);
+              });
+            }
             final l10n = AppLocalizations.of(context);
             final strings = ConversionStrings(Localizations.localeOf(context));
             final title = _title(l10n, current.toolId);
@@ -54,7 +62,8 @@ Future<ConversionDialogAction?> showConversionProgressDialog(
         ),
       ),
     ),
-  ),
+    );
+  },
 );
 
 Widget _pillButton(BuildContext context, String label, VoidCallback onPressed) => SizedBox(

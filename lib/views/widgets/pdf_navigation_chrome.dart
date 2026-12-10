@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PdfNavigationChrome extends StatelessWidget {
   const PdfNavigationChrome({super.key, required this.title, required this.selected, required this.onTabSelected, this.actionLabel, this.onAction});

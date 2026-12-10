@@ -8,6 +8,7 @@ import 'converters/text_to_pdf_converter.dart';
 import 'converters/markdown_to_pdf_converter.dart';
 import 'converters/pdf_to_text_converter.dart';
 import 'converters/pdf_to_image_converter.dart';
+import 'converters/cloudconvert_converter.dart';
 
 export 'converter.dart';
 
@@ -41,10 +42,15 @@ class ConverterRegistry {
     'pdfText': const PdfToTextConverter(),
     'pdfJpg': const PdfToImageConverter(PdfImageOutput.jpg),
     'pdfPng': const PdfToImageConverter(PdfImageOutput.png),
+    for (final id in _cloudToolIds) id: CloudConvertConverter(toolId: id),
   };
   static const _supportedToolIds = <String>{
     'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfText', 'pdfRtf', 'pdfJpg', 'pdfPng',
     'wordPdf', 'excelPdf', 'powerPointPdf', 'textPdf', 'rtfPdf', 'markdownPdf', 'imagesPdf',
+  };
+  static const _cloudToolIds = <String>{
+    'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfRtf',
+    'wordPdf', 'excelPdf', 'powerPointPdf', 'rtfPdf', 'libraryOfficePdf',
   };
 
   static Converter? forTool(String toolId) => _converters[toolId];

@@ -167,5 +167,19 @@
   "selectAtLeastTwo": "Select at least 2 files",
   "systemFiles": "System files",
   "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
-  "selected": "Selected"
+  "selected": "Selected",
+  "cloudConversionConsent": "To convert this file, it will be uploaded to an online conversion service and deleted afterwards.",
+  "cloudConversionPrivacy": "Office conversions upload your file to an online conversion service, which deletes it afterwards.",
+  "cloudConversionAgree": "Agree",
+  "cloudConversionCancel": "Cancel",
+  "cloudConversionDailyLimit": "Daily online conversion limit reached. Try again tomorrow.",
+  "cloudConversionTooLarge": "File is larger than 20 MB.",
+  "cloudConversionUnsupported": "This file format is not supported.",
+  "cloudConversionNoInternet": "No internet connection. Connect and retry.",
+  "cloudConversionTryAgain": "Online conversion failed. Please try again later.",
+  "cloudConversionQuota": "Online conversion quota reached. Try again later.",
+  "cloudConversionTimeout": "Conversion timed out. Please retry.",
+  "cloudConversionPasswordPdf": "This PDF is password-protected. Remove the password and retry.",
+  "cloudConversionQuality": "Complex layouts may look different.",
+  "cloudConversionDontShowAgain": "Don't show again"
 }

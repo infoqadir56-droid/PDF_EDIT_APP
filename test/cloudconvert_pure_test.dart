@@ -1,0 +1,30 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf_app_project/services/converters/cloudconvert_converter.dart';
+
+void main() {
+  test('CloudConvert progress stays in its allocated phase ranges', () {
+    expect(CloudConvertProgress.upload(0, 100), 0);
+    expect(CloudConvertProgress.upload(50, 100), 0.2);
+    expect(CloudConvertProgress.upload(100, 100), 0.4);
+    expect(CloudConvertProgress.conversion(50), 0.65);
+    expect(CloudConvertProgress.conversion(150), 0.9);
+    expect(CloudConvertProgress.download(50, 100), 0.95);
+    expect(CloudConvertProgress.download(100, 100), 1);
+  });
+
+  test('CloudConvert tool mappings produce requested format pairs', () {
+    expect(CloudConvertNaming.formatsFor('pdfWord'), ('pdf', 'docx'));
+    expect(CloudConvertNaming.formatsFor('excelPdf'), ('xlsx', 'pdf'));
+    expect(CloudConvertNaming.formatForLibraryOffice('/tmp/report.xlsx'), 'xlsx');
+    expect(CloudConvertNaming.formatForLibraryOffice('/tmp/report.pdf'), 'unsupported');
+    expect(CloudConvertNaming.formatsFor('imagesPdf'), isNull);
+  });
+
+  test('Worker errors map to clear retry or validation messages', () {
+    expect(const CloudConvertApiException('QUOTA_EXCEEDED').toString(), contains('quota'));
+    expect(const CloudConvertApiException('TOO_LARGE').toString(), contains('20 MB'));
+    expect(const CloudConvertApiException('UNSUPPORTED').toString(), contains('not supported'));
+    expect(const CloudConvertApiException('NO_INTERNET').toString(), contains('internet'));
+    expect(const CloudConvertApiException('TIMEOUT').toString(), contains('retry'));
+  });
+}

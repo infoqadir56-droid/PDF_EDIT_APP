@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'widgets/pdf_navigation_chrome.dart';
 
 class PdfBookmarksScreen extends StatefulWidget {

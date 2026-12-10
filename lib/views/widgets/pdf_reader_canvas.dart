@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:pdfrx/pdfrx.dart' as pr;
 import '../../models/pdf_view_settings.dart';

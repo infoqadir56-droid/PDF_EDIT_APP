@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+proxy/.dev.vars
+.dev.vars
 
 # Symbolication related
 app.*.symbols

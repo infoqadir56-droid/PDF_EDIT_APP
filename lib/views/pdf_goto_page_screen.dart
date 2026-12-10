@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PdfGoToPageScreen {
   static Future<int?> show(BuildContext context, {required int currentPage, required int pageCount}) async {

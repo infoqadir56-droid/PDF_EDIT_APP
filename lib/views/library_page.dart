@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../controllers/library_controller.dart';
@@ -14,6 +14,8 @@ import 'conversion_progress_dialog.dart';
 import '../models/conversion_job.dart';
 import '../services/conversion_notifications.dart';
 import '../services/conversion_strings.dart';
+import '../services/cloud_conversion_consent.dart';
+import '../services/converters/cloudconvert_converter.dart';
 
 const _blue = Color(0xFF2F80ED);
 
@@ -1045,6 +1047,9 @@ class _LibraryPageState extends State<LibraryPage> {
   Future<void> _startConversion(String toolId, List<String> sources) async {
     final strings = ConversionStrings(Localizations.localeOf(context));
     try {
+      if (CloudConvertNaming.formatsFor(toolId) != null &&
+          !await CloudConversionConsent.request(context)) return;
+      if (!mounted) return;
       await ConversionNotifications.explainAndRequest(context);
       if (!mounted) return;
       final job = await c.conversions.start(toolId, sources);
@@ -1054,6 +1059,10 @@ class _LibraryPageState extends State<LibraryPage> {
       if (result == ConversionDialogAction.stopped) {
         await c.conversions.cancel(job.id);
         if (mounted) _toast(strings.text('stopped'));
+      }
+      if (result == ConversionDialogAction.completed &&
+          const {'pdfWord', 'pdfExcel', 'pdfPowerPoint'}.contains(toolId)) {
+        await CloudConversionConsent.showQualityNote(context);
       }
     } catch (error) {
       if (mounted) _toast(strings.text('startFailed').replaceAll('{error}', '$error'));
@@ -1244,6 +1253,11 @@ class _LibraryPageState extends State<LibraryPage> {
       ),
       _settingRow('Language', widget.language, _chooseLanguage),
       _settingRow('Theme', _themeLabel, _chooseTheme, key: _themeRowKey),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+        child: Text(ConversionStrings(Localizations.localeOf(context)).text('cloudPrivacy'),
+            style: Theme.of(context).textTheme.bodySmall),
+      ),
       _settingRow('Feedback', '', _openFeedback),
       _settingRow('Follow Us', '', _showFollowDialog),
       _settingRow('Rate', '', _showRateDialog),
