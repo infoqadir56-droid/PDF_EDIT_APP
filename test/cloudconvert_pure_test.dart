@@ -8,7 +8,7 @@ void main() {
     expect(CloudConvertProgress.upload(100, 100), 0.4);
     expect(CloudConvertProgress.conversion(50), 0.65);
     expect(CloudConvertProgress.conversion(150), 0.9);
-    expect(CloudConvertProgress.download(50, 100), 0.95);
+    expect(CloudConvertProgress.download(50, 100), closeTo(0.95, 1e-12));
     expect(CloudConvertProgress.download(100, 100), 1);
   });
 
