@@ -16,7 +16,24 @@ class CloudConvertApiException implements Exception {
   final String code;
 
   @override
-  String toString() => code;
+  String toString() => switch (code) {
+    'QUOTA_EXCEEDED' => 'The conversion service has reached its daily quota.',
+    'DAILY_LIMIT' => 'Daily online conversion limit reached. Try again tomorrow.',
+    'TOO_LARGE' => 'File is larger than 20 MB.',
+    'UNSUPPORTED' => 'This file format is not supported.',
+    'NO_INTERNET' => 'No internet connection. Connect and retry.',
+    'PROXY_UNSET' => 'Online conversion is not set up.',
+    'APP_CHECK_UNAVAILABLE' => 'Could not get an App Check token.',
+    'UNAUTHORIZED' || 'APP_CHECK_MISSING' || 'APP_CHECK_INVALID_SIGNATURE' ||
+    'APP_CHECK_BAD_ISSUER' || 'APP_CHECK_BAD_AUDIENCE' || 'APP_CHECK_EXPIRED' ||
+    'APP_CHECK_BAD_APP_ID' => 'The conversion service did not authorize this request.',
+    'UPLOAD_FAILED' => 'The file upload failed. Please retry.',
+    'UPSTREAM_ERROR' => 'Conversion failed on the service. Please retry.',
+    'DOWNLOAD_FAILED' => 'The converted file could not be downloaded. Please retry.',
+    'TIMEOUT' => 'Conversion timed out. Please retry.',
+    'PASSWORD_PROTECTED' => 'This PDF is password-protected. Remove the password and retry.',
+    _ => 'Conversion failed. Please retry.',
+  };
 }
 
 class CloudConvertNaming {

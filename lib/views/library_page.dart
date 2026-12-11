@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -1055,7 +1056,9 @@ class _LibraryPageState extends State<LibraryPage> {
     final strings = ConversionStrings(Localizations.localeOf(context));
     try {
       if (CloudConvertNaming.formatsFor(toolId) != null &&
-          !await CloudConversionConsent.request(context)) return;
+          !await CloudConversionConsent.request(context)) {
+        return;
+      }
       if (!mounted) return;
       await ConversionNotifications.explainAndRequest(context);
       if (!mounted) return;
@@ -1069,6 +1072,7 @@ class _LibraryPageState extends State<LibraryPage> {
       }
       if (result == ConversionDialogAction.completed &&
           const {'pdfWord', 'pdfExcel', 'pdfPowerPoint'}.contains(toolId)) {
+        if (!mounted) return;
         await CloudConversionConsent.showQualityNote(context);
       }
     } catch (error) {

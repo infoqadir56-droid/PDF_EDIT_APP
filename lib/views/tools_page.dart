@@ -42,20 +42,23 @@ class ToolItem {
 
 ToolPickerConfig configForTool(ToolItem item) {
   final id = item.id;
-  if (id == 'imagesPdf')
+  if (id == 'imagesPdf') {
     return const ToolPickerConfig(
       extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'bmp'],
       multiple: true,
       photos: true,
     );
-  if (id == 'merge')
+  }
+  if (id == 'merge') {
     return const ToolPickerConfig(
       extensions: ['pdf'],
       multiple: true,
       minimum: 2,
     );
-  if (id == 'zip')
+  }
+  if (id == 'zip') {
     return const ToolPickerConfig(extensions: [], multiple: true);
+  }
   final extensions = switch (id) {
     'wordPdf' => ['doc', 'docx'],
     'excelPdf' => ['xls', 'xlsx'],
@@ -239,8 +242,9 @@ class ToolCard extends StatelessWidget {
           final strings = ConversionStrings(Localizations.localeOf(context));
           try {
             if (CloudConvertNaming.formatsFor(item.id) != null &&
-                !await CloudConversionConsent.request(context))
+                !await CloudConversionConsent.request(context)) {
               return;
+            }
             if (!context.mounted) return;
             await ConversionNotifications.explainAndRequest(context);
             if (!context.mounted) return;
@@ -262,13 +266,14 @@ class ToolCard extends StatelessWidget {
             }
             if (result == ConversionDialogAction.stopped) {
               await controller.conversions.cancel(job.id);
-              if (context.mounted)
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(strings.text('stopped'))),
                 );
+              }
             }
           } catch (error) {
-            if (context.mounted)
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
@@ -276,6 +281,7 @@ class ToolCard extends StatelessWidget {
                   ),
                 ),
               );
+            }
           }
         },
         child: Container(
