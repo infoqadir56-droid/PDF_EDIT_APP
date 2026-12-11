@@ -42,3 +42,4 @@ jobs:
           name: Runner-simulator.zip
           path: Runner-simulator.zip
           if-no-files-found: error
+          retention-days: 1

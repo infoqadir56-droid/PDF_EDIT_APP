@@ -76,6 +76,7 @@ jobs:
           name: pdf-app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          retention-days: 1
 
       - name: Upload or update Appetize app
         if: github.event_name != 'pull_request'
