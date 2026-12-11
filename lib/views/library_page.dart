@@ -611,8 +611,15 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Future<void> _failedTaskActions(LibraryItem item) async {
     final strings = ConversionStrings(Localizations.localeOf(context));
+    final failureCode = item.error ?? 'CONVERSION_FAILED';
     final action = await showModalBottomSheet<String>(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      ListTile(title: Text(item.name), subtitle: Text(strings.text('failed'))),
+      ListTile(title: Text(strings.text('failed')),
+        subtitle: Text('${item.name}\n${strings.cloudFailure(failureCode)}')),
+      if (kDebugMode) Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Align(alignment: AlignmentDirectional.centerStart,
+          child: Text(failureCode, style: const TextStyle(color: Colors.grey, fontSize: 12))),
+      ),
       ListTile(leading: const Icon(Icons.refresh), title: Text(strings.text('retry')), onTap: () => Navigator.pop(ctx, 'retry')),
       ListTile(leading: const Icon(Icons.delete_outline), title: Text(strings.text('delete')), onTap: () => Navigator.pop(ctx, 'delete')),
     ])));

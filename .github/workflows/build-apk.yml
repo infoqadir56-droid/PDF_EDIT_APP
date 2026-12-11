@@ -2,6 +2,12 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      test_build:
+        description: Build an emulator APK with the registered App Check debug token
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - main
@@ -42,7 +48,20 @@ jobs:
       - name: Run Flutter tests
         run: flutter test
 
+      - name: Build test APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_build }}
+        env:
+          APP_CHECK_DEBUG_TOKEN: ${{ secrets.APP_CHECK_DEBUG_TOKEN }}
+        run: |
+          if [ -z "$APP_CHECK_DEBUG_TOKEN" ]; then
+            echo "APP_CHECK_DEBUG_TOKEN repository secret is required for test_build."
+            exit 1
+          fi
+          flutter build apk --release --android-skip-build-dependency-validation \
+            --dart-define="APP_CHECK_DEBUG_TOKEN=$APP_CHECK_DEBUG_TOKEN"
+
       - name: Build release APK
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.test_build }}
         run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Upload APK

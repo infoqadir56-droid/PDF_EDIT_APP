@@ -7,10 +7,37 @@ class ConversionStrings {
 
   String text(String key) {
     final values = _translations[_language] ?? _translations['en']!;
-    return values[key] ?? _translations['en']![key] ?? key;
+    return values[key] ?? _translations['en']![key] ?? _cloudFailureEnglish[key] ?? key;
   }
 
   String countFiles(int count) => text(count == 1 ? 'oneFile' : 'manyFiles').replaceAll('{count}', '$count');
+
+  String cloudFailure(String code) => text(switch (code) {
+    'NO_INTERNET' => 'cloudNoInternet',
+    'PROXY_UNSET' => 'cloudNotConfigured',
+    'APP_CHECK_UNAVAILABLE' => 'cloudAppCheckUnavailable',
+    'UNAUTHORIZED' || 'APP_CHECK_MISSING' || 'APP_CHECK_INVALID_SIGNATURE' ||
+    'APP_CHECK_BAD_ISSUER' || 'APP_CHECK_BAD_AUDIENCE' || 'APP_CHECK_EXPIRED' ||
+    'APP_CHECK_BAD_APP_ID' => 'cloudUnauthorized',
+    'QUOTA_EXCEEDED' || 'DAILY_LIMIT' => 'cloudQuota',
+    'TOO_LARGE' => 'cloudTooLarge',
+    'UNSUPPORTED' => 'cloudUnsupported',
+    'UPLOAD_FAILED' => 'cloudUploadFailed',
+    'UPSTREAM_ERROR' => 'cloudServiceFailed',
+    'DOWNLOAD_FAILED' => 'cloudDownloadFailed',
+    'TIMEOUT' => 'cloudTimeout',
+    _ => 'cloudConversionFailed',
+  });
+
+  static const _cloudFailureEnglish = <String, String>{
+    'cloudNotConfigured': 'Online conversion is not set up.',
+    'cloudAppCheckUnavailable': 'Could not get an App Check token.',
+    'cloudUnauthorized': 'The conversion service did not authorize this request.',
+    'cloudUploadFailed': 'The file upload failed. Please retry.',
+    'cloudServiceFailed': 'Conversion failed on the service. Please retry.',
+    'cloudDownloadFailed': 'The converted file could not be downloaded. Please retry.',
+    'cloudConversionFailed': 'Conversion failed. Please retry.',
+  };
 
   static const _translations = <String, Map<String, String>>{
     'en': {'background':'Continue in background','stop':'Stop','stopped':'Conversion stopped','delete':'Delete','deleteQuestion':'Are you sure you want to delete this task?','cancel':'Cancel','okay':'OK','failed':'Conversion failed','retry':'Retry','keepTrack':'Keep track of conversion','permissionText':'Allow notifications to see conversion progress while you use other apps. Your conversion will continue if you choose not to allow them.','notNow':'Not now','continue':'Continue','notificationTitle':'Converting files','oneFile':'Converting 1 file','manyFiles':'Converting {count} files','complete':'Conversion complete','noOfficeApp':'No installed app could open {fileName}. Install a compatible office or file viewer and try again.','startFailed':'Could not start conversion: {error}','saved':'File saved.','saveFailed':'Could not save file: {error}','cloudConsent':'To convert this file, it will be uploaded to an online conversion service and deleted afterwards.','cloudPrivacy':'Office conversions upload your file to an online conversion service, which deletes it afterwards.','cloudAgree':'Agree','cloudCancel':'Cancel','cloudQuality':'Complex layouts may look different.','cloudDontShow':'Don\'t show again','cloudDailyLimit':'Daily online conversion limit reached. Try again tomorrow.','cloudTooLarge':'File is larger than 20 MB.','cloudUnsupported':'This file format is not supported.','cloudNoInternet':'No internet connection. Connect and retry.','cloudTryAgain':'Online conversion failed. Please try again later.','cloudQuota':'Online conversion quota reached. Try again later.','cloudTimeout':'Conversion timed out. Please retry.','cloudPassword':'This PDF is password-protected. Remove the password and retry.'},

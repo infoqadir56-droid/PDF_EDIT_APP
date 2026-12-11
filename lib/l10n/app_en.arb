@@ -180,6 +180,13 @@
   "cloudConversionQuota": "Online conversion quota reached. Try again later.",
   "cloudConversionTimeout": "Conversion timed out. Please retry.",
   "cloudConversionPasswordPdf": "This PDF is password-protected. Remove the password and retry.",
+  "cloudNotConfigured": "Online conversion is not set up.",
+  "cloudAppCheckUnavailable": "Could not get an App Check token.",
+  "cloudUnauthorized": "The conversion service did not authorize this request.",
+  "cloudUploadFailed": "The file upload failed. Please retry.",
+  "cloudServiceFailed": "Conversion failed on the service. Please retry.",
+  "cloudDownloadFailed": "The converted file could not be downloaded. Please retry.",
+  "cloudConversionFailed": "Conversion failed. Please retry.",
   "cloudConversionQuality": "Complex layouts may look different.",
   "cloudConversionDontShowAgain": "Don't show again"
 }

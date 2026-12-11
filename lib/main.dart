@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -14,10 +15,19 @@ import 'views/folder_contents_screen.dart';
 import 'models/library_item.dart';
 import 'services/conversion_notifications.dart';
 
+const _appCheckDebugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: _appCheckDebugToken.isNotEmpty
+          ? AndroidDebugProvider(debugToken: _appCheckDebugToken)
+          : kDebugMode
+              ? const AndroidDebugProvider()
+              : const AndroidPlayIntegrityProvider(),
+    );
   } catch (error) {
     if (kDebugMode) debugPrint('Firebase initialization failed (${error.runtimeType}).');
   }

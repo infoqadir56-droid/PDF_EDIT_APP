@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/conversion_job.dart';
 import 'converter_registry.dart';
 import 'conversion_notifications.dart';
+import 'converters/cloudconvert_converter.dart';
 
 typedef ConversionTaskCallback = void Function(ConversionJob job);
 
@@ -131,7 +132,14 @@ class ConversionManager extends ChangeNotifier {
     } catch (error) {
       final index = jobs.indexWhere((candidate) => candidate.id == job.id);
       if (index >= 0 && !token.isCancelled) {
-        jobs[index] = jobs[index].copyWith(status: ConversionStatus.failed, error: error.toString());
+        final errorCode = error is CloudConvertApiException
+            ? error.code
+            : error is SocketException
+                ? 'NO_INTERNET'
+                : error is TimeoutException
+                    ? 'TIMEOUT'
+                    : 'CONVERSION_FAILED';
+        jobs[index] = jobs[index].copyWith(status: ConversionStatus.failed, error: errorCode);
         updateTaskItem(jobs[index]);
       }
     } finally {

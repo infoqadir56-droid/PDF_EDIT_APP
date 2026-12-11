@@ -1,26 +1,27 @@
 class LibraryItem {
   const LibraryItem({required this.id, required this.name, required this.path,
     required this.kind, required this.addedAt, this.isFavorite = false,
-    this.isRecent = true, this.jobId, this.jobStatus, this.progress = 0});
+    this.isRecent = true, this.jobId, this.jobStatus, this.error, this.progress = 0});
   final String id, name, path, kind;
   final DateTime addedAt;
   final bool isFavorite;
   final bool isRecent;
-  final String? jobId, jobStatus;
+  final String? jobId, jobStatus, error;
   final double progress;
 
   LibraryItem copyWith({DateTime? addedAt, bool? isFavorite, bool? isRecent,
     String? kind, String? jobStatus, double? progress, String? name, String? path,
-    String? jobId}) => LibraryItem(
+    String? jobId, String? error, bool clearError = false}) => LibraryItem(
     id: id, name: name ?? this.name, path: path ?? this.path, kind: kind ?? this.kind,
     addedAt: addedAt ?? this.addedAt, isFavorite: isFavorite ?? this.isFavorite,
     isRecent: isRecent ?? this.isRecent, jobId: jobId ?? this.jobId,
-    jobStatus: jobStatus ?? this.jobStatus, progress: progress ?? this.progress);
+    jobStatus: jobStatus ?? this.jobStatus, error: clearError ? null : error ?? this.error,
+    progress: progress ?? this.progress);
 
   Map<String, Object?> toJson() => {'id': id, 'name': name, 'path': path,
     'kind': kind, 'addedAt': addedAt.toIso8601String(), 'isFavorite': isFavorite,
     'isRecent': isRecent, 'jobId': jobId, 'jobStatus': jobStatus,
-    'progress': progress};
+    'progress': progress, 'error': error};
   factory LibraryItem.fromJson(Map<String, dynamic> json) => LibraryItem(
     id: json['id'] as String, name: json['name'] as String,
     path: json['path'] as String, kind: json['kind'] as String,
@@ -28,5 +29,5 @@ class LibraryItem {
     isFavorite: json['isFavorite'] as bool? ?? false,
     isRecent: json['isRecent'] as bool? ?? true,
     jobId: json['jobId'] as String?, jobStatus: json['jobStatus'] as String?,
-    progress: (json['progress'] as num? ?? 0).toDouble());
+    progress: (json['progress'] as num? ?? 0).toDouble(), error: json['error'] as String?);
 }
