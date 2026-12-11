@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -17,6 +17,7 @@ import '../services/conversion_notifications.dart';
 import '../services/conversion_strings.dart';
 import '../services/cloud_conversion_consent.dart';
 import '../services/converters/cloudconvert_converter.dart';
+import '../config/app_config.dart';
 
 const _blue = Color(0xFF2F80ED);
 
@@ -613,13 +614,60 @@ class _LibraryPageState extends State<LibraryPage> {
   Future<void> _failedTaskActions(LibraryItem item) async {
     final strings = ConversionStrings(Localizations.localeOf(context));
     final failureCode = item.error ?? 'CONVERSION_FAILED';
+    final diagnostic = item.diagnostic ?? CloudConversionDiagnostic(
+      step: 'unknown',
+      code: failureCode,
+      exceptionType: 'Unknown',
+      elapsedMs: 0,
+      host: AppConfig.converterProxyHost,
+    );
+    final detailLine = strings.diagnosticDetails(
+      step: diagnostic.step,
+      code: diagnostic.code,
+      host: diagnostic.host,
+    );
     final action = await showModalBottomSheet<String>(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
       ListTile(title: Text(strings.text('failed')),
         subtitle: Text('${item.name}\n${strings.cloudFailure(failureCode)}')),
-      if (kDebugMode) Padding(
+      Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Align(alignment: AlignmentDirectional.centerStart,
-          child: Text(failureCode, style: const TextStyle(color: Colors.grey, fontSize: 12))),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(detailLine, style: TextStyle(
+            color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          )),
+        ),
+      ),
+      TextButton.icon(
+        onPressed: () async {
+          final details = [
+            strings.cloudFailure(failureCode),
+            detailLine,
+            strings.text('conversionHttpStatus').replaceAll(
+              '{status}', diagnostic.statusCode?.toString() ?? '—',
+            ),
+            strings.text('conversionException').replaceAll(
+              '{type}', diagnostic.exceptionType,
+            ),
+            strings.text('conversionElapsed').replaceAll(
+              '{milliseconds}', diagnostic.elapsedMs.toString(),
+            ),
+            strings.text('appVersion').replaceAll('{version}', AppConfig.appVersion),
+            strings.text('buildId').replaceAll('{id}', AppConfig.buildId),
+            strings.text('currentTime').replaceAll(
+              '{time}', DateTime.now().toLocal().toIso8601String(),
+            ),
+          ].join('\n');
+          await Clipboard.setData(ClipboardData(text: details));
+          if (ctx.mounted) {
+            ScaffoldMessenger.of(ctx).showSnackBar(
+              SnackBar(content: Text(strings.text('detailsCopied'))),
+            );
+          }
+        },
+        icon: const Icon(Icons.copy),
+        label: Text(strings.text('copyDetails')),
       ),
       ListTile(leading: const Icon(Icons.refresh), title: Text(strings.text('retry')), onTap: () => Navigator.pop(ctx, 'retry')),
       ListTile(leading: const Icon(Icons.delete_outline), title: Text(strings.text('delete')), onTap: () => Navigator.pop(ctx, 'delete')),
@@ -1284,7 +1332,17 @@ class _LibraryPageState extends State<LibraryPage> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Version: 1.0',
+                ConversionStrings(Localizations.localeOf(context))
+                    .text('appVersion')
+                    .replaceAll('{version}', AppConfig.appVersion),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                ConversionStrings(Localizations.localeOf(context))
+                    .text('buildId')
+                    .replaceAll('{id}', AppConfig.buildId),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

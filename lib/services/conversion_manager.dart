@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/conversion_job.dart';
+import '../config/app_config.dart';
 import 'converter_registry.dart';
 import 'conversion_notifications.dart';
 import 'converters/cloudconvert_converter.dart';
@@ -139,7 +140,20 @@ class ConversionManager extends ChangeNotifier {
                 : error is TimeoutException
                     ? 'TIMEOUT'
                     : 'CONVERSION_FAILED';
-        jobs[index] = jobs[index].copyWith(status: ConversionStatus.failed, error: errorCode);
+        final diagnostic = error is CloudConvertApiException
+            ? error.diagnostic
+            : null;
+        jobs[index] = jobs[index].copyWith(
+          status: ConversionStatus.failed,
+          error: errorCode,
+          diagnostic: diagnostic ?? CloudConversionDiagnostic(
+            step: 'create_job',
+            code: errorCode,
+            exceptionType: error.runtimeType.toString(),
+            elapsedMs: 0,
+            host: AppConfig.converterProxyHost,
+          ),
+        );
         updateTaskItem(jobs[index]);
       }
     } finally {

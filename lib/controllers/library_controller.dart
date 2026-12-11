@@ -130,7 +130,8 @@ class LibraryController extends ChangeNotifier {
   void _createConversionItem(ConversionJob job) {
     items.insert(0, LibraryItem(id: 'conversion:${job.id}', jobId: job.id,
       name: job.outputName, path: job.outputPath, kind: 'conversion',
-      jobStatus: job.status.name, error: job.error, progress: job.progress, addedAt: job.createdAt));
+      jobStatus: job.status.name, error: job.error, diagnostic: job.diagnostic,
+      progress: job.progress, addedAt: job.createdAt));
     notifyListeners();
     _save();
   }
@@ -138,7 +139,8 @@ class LibraryController extends ChangeNotifier {
   void _updateConversionItem(ConversionJob job) {
     items = items.map((item) => item.jobId == job.id
       ? item.copyWith(jobStatus: job.status.name, error: job.error,
-          clearError: job.error == null, progress: job.progress) : item).toList();
+          clearError: job.error == null, diagnostic: job.diagnostic,
+          progress: job.progress) : item).toList();
     notifyListeners();
     _save();
   }

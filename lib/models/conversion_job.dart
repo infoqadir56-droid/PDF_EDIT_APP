@@ -2,6 +2,43 @@ import 'dart:io';
 
 enum ConversionStatus { queued, running, done, failed, cancelled }
 
+class CloudConversionDiagnostic {
+  const CloudConversionDiagnostic({
+    required this.step,
+    required this.code,
+    required this.exceptionType,
+    required this.elapsedMs,
+    required this.host,
+    this.statusCode,
+  });
+
+  final String step;
+  final int? statusCode;
+  final String code;
+  final String exceptionType;
+  final int elapsedMs;
+  final String host;
+
+  Map<String, Object?> toJson() => {
+    'step': step,
+    'statusCode': statusCode,
+    'code': code,
+    'exceptionType': exceptionType,
+    'elapsedMs': elapsedMs,
+    'host': host,
+  };
+
+  factory CloudConversionDiagnostic.fromJson(Map<String, dynamic> json) =>
+      CloudConversionDiagnostic(
+        step: json['step'] as String? ?? 'unknown',
+        statusCode: json['statusCode'] as int?,
+        code: json['code'] as String? ?? 'CONVERSION_FAILED',
+        exceptionType: json['exceptionType'] as String? ?? 'Exception',
+        elapsedMs: json['elapsedMs'] as int? ?? 0,
+        host: json['host'] as String? ?? 'unknown',
+      );
+}
+
 class ConversionJob {
   const ConversionJob({
     required this.id,
@@ -12,6 +49,7 @@ class ConversionJob {
     required this.progress,
     required this.createdAt,
     this.error,
+    this.diagnostic,
   });
 
   final String id;
@@ -22,10 +60,11 @@ class ConversionJob {
   final double progress;
   final DateTime createdAt;
   final String? error;
+  final CloudConversionDiagnostic? diagnostic;
 
   String get outputName => outputPath.split(Platform.pathSeparator).last;
 
-  ConversionJob copyWith({ConversionStatus? status, double? progress, String? error, String? outputPath}) => ConversionJob(
+  ConversionJob copyWith({ConversionStatus? status, double? progress, String? error, String? outputPath, CloudConversionDiagnostic? diagnostic}) => ConversionJob(
     id: id,
     toolId: toolId,
     sourceFiles: sourceFiles,
@@ -34,6 +73,7 @@ class ConversionJob {
     progress: progress ?? this.progress,
     createdAt: createdAt,
     error: error,
+    diagnostic: diagnostic ?? this.diagnostic,
   );
 
   Map<String, Object?> toJson() => {
@@ -45,6 +85,7 @@ class ConversionJob {
     'progress': progress,
     'createdAt': createdAt.toIso8601String(),
     'error': error,
+    'diagnostic': diagnostic?.toJson(),
   };
 
   factory ConversionJob.fromJson(Map<String, dynamic> json) => ConversionJob(
@@ -56,6 +97,9 @@ class ConversionJob {
     progress: (json['progress'] as num? ?? 0).toDouble(),
     createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
     error: json['error'] as String?,
+    diagnostic: json['diagnostic'] is Map<String, dynamic>
+        ? CloudConversionDiagnostic.fromJson(json['diagnostic'] as Map<String, dynamic>)
+        : null,
   );
 }
 
