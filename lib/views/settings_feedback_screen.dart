@@ -31,7 +31,7 @@ class _SettingsFeedbackScreenState extends State<SettingsFeedbackScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          leadingWidth: 86,
+          leadingWidth: 85,
           leading: TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Back', style: TextStyle(fontSize: 16)),
