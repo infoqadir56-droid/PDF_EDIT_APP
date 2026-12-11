@@ -6,9 +6,11 @@ class ConversionStrings {
   String get _language => locale.languageCode;
 
   String text(String key) {
+    final lookupKey = key == 'officeOpenUnavailable' ? 'noOfficeApp' : key;
     final values = _translations[_language] ?? _translations['en']!;
-    return values[key] ?? _translations['en']![key] ??
-        _extraTranslations[_language]?[key] ?? _extraTranslations['en']![key] ?? key;
+    return values[lookupKey] ?? _translations['en']![lookupKey] ??
+        _extraTranslations[_language]?[lookupKey] ??
+        _extraTranslations['en']![lookupKey] ?? key;
   }
 
   String countFiles(int count) => text(count == 1 ? 'oneFile' : 'manyFiles').replaceAll('{count}', '$count');

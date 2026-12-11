@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_app_project/services/converters/cloudconvert_converter.dart';
+import 'package:pdf_app_project/services/conversion_strings.dart';
 
 void main() {
   test('CloudConvert progress stays in its allocated phase ranges', () {
@@ -26,5 +28,13 @@ void main() {
     expect(const CloudConvertApiException('UNSUPPORTED').toString(), contains('not supported'));
     expect(const CloudConvertApiException('NO_INTERNET').toString(), contains('internet'));
     expect(const CloudConvertApiException('TIMEOUT').toString(), contains('retry'));
+  });
+
+  test('Office open failure uses a readable localized message', () {
+    final message = ConversionStrings(const Locale('en'))
+        .text('officeOpenUnavailable');
+
+    expect(message, contains('No installed app could open'));
+    expect(message, isNot('officeOpenUnavailable'));
   });
 }

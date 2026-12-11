@@ -288,7 +288,7 @@ class _LibraryPageState extends State<LibraryPage> {
       crossAxisCount: 2,
       crossAxisSpacing: 14,
       mainAxisSpacing: 14,
-      childAspectRatio: 0.54,
+      childAspectRatio: 1.08,
       children: [
         _categoryCard(
           'Files',
