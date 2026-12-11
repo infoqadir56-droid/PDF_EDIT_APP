@@ -283,13 +283,12 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Widget _fileCategories() {
     final folders = c.items.where((item) => item.kind == 'folder').toList();
-    const showTrashCategory = false; // Set to true to restore the Trash tile.
     return GridView.count(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
       crossAxisCount: 2,
       crossAxisSpacing: 14,
       mainAxisSpacing: 14,
-      childAspectRatio: 1.08,
+      childAspectRatio: 0.54,
       children: [
         _categoryCard(
           'Files',
@@ -305,14 +304,13 @@ class _LibraryPageState extends State<LibraryPage> {
           c.items.where((e) => e.kind == 'image').length,
           () => _pickCategory(imagesOnly: true),
         ),
-        if (showTrashCategory)
-          _categoryCard(
-            'Trash',
-            Icons.delete_rounded,
-            const Color(0xFFB8BCC2),
-            0,
-            () => _toast('Trash is empty.'),
-          ),
+        _categoryCard(
+          'Trash',
+          Icons.delete_rounded,
+          const Color(0xFFB8BCC2),
+          0,
+          () => _toast('Trash is empty.'),
+        ),
         for (final folder in folders)
           _categoryCard(
             folder.name,
