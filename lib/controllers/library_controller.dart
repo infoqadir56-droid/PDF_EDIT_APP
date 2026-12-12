@@ -214,12 +214,15 @@ class LibraryController extends ChangeNotifier {
     await _save();
   }
 
-  Future<String?> open(LibraryItem item) async {
-    if (item.path.startsWith('demo:')) return null;
+  Future<bool> open(LibraryItem item) async {
+    if (item.path.startsWith('demo:')) return true;
     await markRecent(item);
-    final result = await OpenFilex.open(item.path);
-    if (result.type == ResultType.done) return null;
-    return 'officeOpenUnavailable';
+    try {
+      final result = await OpenFilex.open(item.path);
+      return result.type == ResultType.done;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> markRecent(LibraryItem item) async {

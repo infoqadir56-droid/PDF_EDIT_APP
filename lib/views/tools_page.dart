@@ -256,6 +256,11 @@ class ToolCard extends StatelessWidget {
               job,
             );
             if (!context.mounted) return;
+            if (result == ConversionDialogAction.completed) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(strings.text('conversionSavedToFiles'))),
+              );
+            }
             if (result == ConversionDialogAction.completed &&
                 const {
                   'pdfWord',

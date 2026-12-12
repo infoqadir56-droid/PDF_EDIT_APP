@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../controllers/library_controller.dart';
 import '../controllers/pdf_actions_controller.dart';
 import '../models/library_item.dart';
 import 'folder_contents_screen.dart';
+import 'saved_file_actions_sheet.dart';
 import 'pdf_workspace_page.dart';
 import 'settings_feedback_screen.dart';
 import 'settings_language_screen.dart';
@@ -771,8 +771,24 @@ class _LibraryPageState extends State<LibraryPage> {
       );
       return;
     }
-    final message = await c.open(item);
-    if (message != null && mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text(message).replaceAll('{fileName}', item.name));
+    final opened = await c.open(item);
+    if (!opened && mounted) await _showSavedFileActions(item);
+  }
+
+  Future<void> _showSavedFileActions(LibraryItem item) async {
+    final action = await showSavedFileActionsSheet(context, item);
+    if (!mounted) return;
+    if (action == 'share') {
+      try {
+        await PdfActionsController.shareAnyLibraryFile(item.path, item.name);
+      } catch (_) {
+        if (mounted) {
+          _toast(ConversionStrings(Localizations.localeOf(context)).text('fileActionFailed'));
+        }
+      }
+    } else if (action == 'save_copy') {
+      await _saveOfficeAs(item);
+    }
   }
 
   void _addMenu() => showModalBottomSheet<void>(
@@ -994,11 +1010,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 _actionTile('Share', Icons.ios_share_rounded, () {
                   Navigator.pop(ctx);
                   _runAction(
-                    () => PdfActionsController.shareLibraryFile(
-                      item.path,
-                      item.name,
-                      isImage: item.kind == 'image',
-                    ),
+                    () => PdfActionsController.shareLibraryFile(item.path, item.name, isImage: item.kind == 'image'),
                   );
                 }),
                 _actionTile('Print', Icons.print_outlined, () {
@@ -1114,6 +1126,9 @@ class _LibraryPageState extends State<LibraryPage> {
       if (!mounted) return;
       final result = await showConversionProgressDialog(context, c, job);
       if (!mounted) return;
+      if (result == ConversionDialogAction.completed) {
+        _toast(strings.text('conversionSavedToFiles'));
+      }
       if (result == ConversionDialogAction.stopped) {
         await c.conversions.cancel(job.id);
         if (mounted) _toast(strings.text('stopped'));
@@ -1130,12 +1145,11 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Future<void> _saveOfficeAs(LibraryItem item) async {
     try {
-      final path = await FilePicker.platform.saveFile(fileName: item.name);
-      if (path == null) return;
-      await File(item.path).copy(path);
+      final saved = await PdfActionsController.saveLibraryFileCopy(item.path, item.name);
+      if (!saved) return;
       if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('saved'));
-    } catch (error) {
-      if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('saveFailed').replaceAll('{error}', '$error'));
+    } catch (_) {
+      if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('fileActionFailed'));
     }
   }
 

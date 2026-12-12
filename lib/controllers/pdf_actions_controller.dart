@@ -28,13 +28,29 @@ class PdfActionsController {
     return output.path;
   }
 
-  static Future<String?> shareLibraryFile(String path, String name, {required bool isImage}) async {
+  static Future<String?> shareLibraryFile(
+    String path,
+    String name, {
+    required bool isImage,
+  }) async {
     if (isImage) {
       await SharePlus.instance.share(ShareParams(files: [XFile(path)], title: name));
     } else {
       await Printing.sharePdf(bytes: await File(path).readAsBytes(), filename: name);
     }
     return 'Share sheet opened.';
+  }
+
+  static Future<String?> shareAnyLibraryFile(String path, String name) async {
+    await SharePlus.instance.share(ShareParams(files: [XFile(path)], title: name));
+    return 'Share sheet opened.';
+  }
+
+  static Future<bool> saveLibraryFileCopy(String path, String name) async {
+    final destination = await FilePicker.platform.saveFile(fileName: name);
+    if (destination == null) return false;
+    await File(path).copy(destination);
+    return true;
   }
 
   static Future<String?> printLibraryFile(String path, {required bool isImage}) async {

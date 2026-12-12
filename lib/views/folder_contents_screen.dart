@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../controllers/library_controller.dart';
+import '../controllers/pdf_actions_controller.dart';
 import '../models/library_item.dart';
 import '../models/conversion_job.dart';
 import '../services/conversion_strings.dart';
 import 'pdf_workspace_page.dart';
+import 'saved_file_actions_sheet.dart';
 
 class FolderContentsScreen extends StatefulWidget {
   const FolderContentsScreen({super.key, required this.folder, required this.controller});
@@ -41,8 +43,29 @@ class _FolderContentsScreenState extends State<FolderContentsScreen> {
               onTap: () async {
                 if (item.kind == 'conversion') return;
                 if (item.kind != 'pdf') {
-                  final message = await widget.controller.open(item);
-                  if (message != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ConversionStrings(Localizations.localeOf(context)).text(message).replaceAll('{fileName}', item.name))));
+                  final opened = await widget.controller.open(item);
+                  if (opened || !context.mounted) return;
+                  final action = await showSavedFileActionsSheet(context, item);
+                  if (!context.mounted) return;
+                  final strings = ConversionStrings(Localizations.localeOf(context));
+                  try {
+                    if (action == 'share') {
+                      await PdfActionsController.shareAnyLibraryFile(item.path, item.name);
+                    } else if (action == 'save_copy') {
+                      final saved = await PdfActionsController.saveLibraryFileCopy(item.path, item.name);
+                      if (saved && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(strings.text('saved'))),
+                        );
+                      }
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(strings.text('fileActionFailed'))),
+                      );
+                    }
+                  }
                   return;
                 }
                 await widget.controller.markRecent(item);

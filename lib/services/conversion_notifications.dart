@@ -56,7 +56,7 @@ class ConversionNotifications {
       final active = jobs.where((job) => job.status == ConversionStatus.queued || job.status == ConversionStatus.running).toList();
       if (active.isEmpty) {
         if (completed == null) { await _plugin.cancel(id: _notificationId); return; }
-        await _plugin.show(id: _notificationId, title: _strings.text('complete'), body: completed.outputName, notificationDetails: NotificationDetails(android: AndroidNotificationDetails('conversion_jobs', _strings.text('notificationTitle'), channelDescription: _strings.text('notificationTitle'), importance: Importance.low, priority: Priority.low, playSound: false)), payload: completed.outputPath);
+        await _plugin.show(id: _notificationId, title: _strings.text('conversionSavedToFiles'), body: completed.outputName, notificationDetails: NotificationDetails(android: AndroidNotificationDetails('conversion_jobs', _strings.text('notificationTitle'), channelDescription: _strings.text('notificationTitle'), importance: Importance.low, priority: Priority.low, playSound: false)), payload: completed.outputPath);
         return;
       }
       final progress = active.where((job) => job.status == ConversionStatus.running).fold<double>(0, (sum, job) => sum + job.progress) / active.length;

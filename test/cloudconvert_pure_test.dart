@@ -37,4 +37,16 @@ void main() {
     expect(message, contains('No installed app could open'));
     expect(message, isNot('officeOpenUnavailable'));
   });
+
+  test('saved-file fallback is localized in every supported language', () {
+    for (final language in [
+      'en', 'nl', 'fr', 'de', 'it', 'ja', 'ko', 'pt', 'ru', 'es', 'zh',
+    ]) {
+      final strings = ConversionStrings(Locale(language));
+      expect(strings.text('conversionSavedToFiles'), isNot('conversionSavedToFiles'));
+      expect(strings.text('fileViewerUnavailable'), isNot('fileViewerUnavailable'));
+      expect(strings.text('shareFile'), isNot('shareFile'));
+      expect(strings.text('saveCopy'), isNot('saveCopy'));
+    }
+  });
 }
