@@ -67,5 +67,12 @@
   "detailsCopied": "Détails copiés",
   "appVersion": "Version : {version}",
   "buildId": "Build {id}",
-  "currentTime": "Heure : {time}"
+  "currentTime": "Heure : {time}",
+  "offlineCorrupt": "Ce fichier est endommagé ou illisible.",
+  "offlineLegacy": "Ce format Office ancien n’est pas pris en charge hors ligne. Utilisez DOCX, XLSX ou PPTX.",
+  "offlineEncrypted": "Ce fichier Office est chiffré ou protégé par un mot de passe.",
+  "offlineTooLarge": "Ce fichier est trop volumineux pour une conversion hors ligne (limite : 20 Mio).",
+  "offlineUnsupported": "Ce format n’est pas pris en charge pour la conversion hors ligne.",
+  "offlineMissingGlyphs": "Certains caractères peuvent manquer, car aucune police adaptée n’est disponible.",
+  "offlineImagesSkipped": "Certaines images intégrées ont été ignorées car elles dépassent les limites hors ligne."
 }

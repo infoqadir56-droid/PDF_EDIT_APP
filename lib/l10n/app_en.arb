@@ -197,5 +197,12 @@
   "buildId": "Build {id}",
   "currentTime": "Time: {time}",
   "cloudConversionQuality": "Complex layouts may look different.",
-  "cloudConversionDontShowAgain": "Don't show again"
+  "cloudConversionDontShowAgain": "Don't show again",
+  "offlineCorrupt": "This file is damaged or could not be read.",
+  "offlineLegacy": "This older Office format is not supported offline. Please use DOCX, XLSX, or PPTX.",
+  "offlineEncrypted": "This Office file is encrypted or password-protected. Remove protection and retry.",
+  "offlineTooLarge": "This file is too large to convert offline (limit: 20 MiB).",
+  "offlineUnsupported": "This file format is not supported for offline conversion.",
+  "offlineMissingGlyphs": "Some characters may not appear because no suitable font is available.",
+  "offlineImagesSkipped": "Some embedded images were skipped because they exceed the offline image limits."
 }

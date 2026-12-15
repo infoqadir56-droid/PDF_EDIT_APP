@@ -67,5 +67,12 @@
   "detailsCopied": "Details gekopieerd",
   "appVersion": "Versie: {version}",
   "buildId": "Build {id}",
-  "currentTime": "Tijd: {time}"
+  "currentTime": "Tijd: {time}",
+  "offlineCorrupt": "Dit bestand is beschadigd of kan niet worden gelezen.",
+  "offlineLegacy": "Dit oudere Office-formaat wordt offline niet ondersteund. Gebruik DOCX, XLSX of PPTX.",
+  "offlineEncrypted": "Dit Office-bestand is versleuteld of met een wachtwoord beveiligd.",
+  "offlineTooLarge": "Dit bestand is te groot voor offline conversie (limiet: 20 MiB).",
+  "offlineUnsupported": "Dit bestandsformaat wordt offline niet ondersteund.",
+  "offlineMissingGlyphs": "Sommige tekens worden mogelijk niet weergegeven omdat er geen geschikt lettertype is.",
+  "offlineImagesSkipped": "Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden."
 }

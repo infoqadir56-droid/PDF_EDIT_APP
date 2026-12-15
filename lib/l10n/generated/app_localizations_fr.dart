@@ -490,4 +490,143 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selected => 'Selected';
+
+  @override
+  String get cloudConversionConsent =>
+      'To convert this file, it will be uploaded to an online conversion service and deleted afterwards.';
+
+  @override
+  String get cloudConversionPrivacy =>
+      'Office conversions upload your file to an online conversion service, which deletes it afterwards.';
+
+  @override
+  String get cloudConversionAgree => 'Agree';
+
+  @override
+  String get cloudConversionCancel => 'Cancel';
+
+  @override
+  String get cloudConversionDailyLimit =>
+      'Daily online conversion limit reached. Try again tomorrow.';
+
+  @override
+  String get cloudConversionTooLarge => 'File is larger than 20 MB.';
+
+  @override
+  String get cloudConversionUnsupported => 'This file format is not supported.';
+
+  @override
+  String get cloudConversionNoInternet =>
+      'No internet connection. Connect and retry.';
+
+  @override
+  String get cloudConversionTryAgain =>
+      'Online conversion failed. Please try again later.';
+
+  @override
+  String get cloudConversionQuota =>
+      'Online conversion quota reached. Try again later.';
+
+  @override
+  String get cloudConversionTimeout => 'Conversion timed out. Please retry.';
+
+  @override
+  String get cloudConversionPasswordPdf =>
+      'This PDF is password-protected. Remove the password and retry.';
+
+  @override
+  String get cloudNotConfigured =>
+      'La conversion en ligne n’est pas configurée.';
+
+  @override
+  String get cloudAppCheckUnavailable =>
+      'Aucun jeton App Check n’est disponible.';
+
+  @override
+  String get cloudUnauthorized =>
+      'Le service de conversion n’a pas autorisé cette demande.';
+
+  @override
+  String get cloudUploadFailed => 'Échec de l’envoi du fichier. Réessayez.';
+
+  @override
+  String get cloudServiceFailed =>
+      'Le service n’a pas pu convertir le fichier.';
+
+  @override
+  String get cloudDownloadFailed =>
+      'Le fichier converti n’a pas pu être téléchargé.';
+
+  @override
+  String get cloudConversionFailed => 'Échec de la conversion. Réessayez.';
+
+  @override
+  String conversionDetails(Object code, Object host, Object step) {
+    return 'Détails : étape=$step, code=$code, hôte=$host';
+  }
+
+  @override
+  String conversionHttpStatus(Object status) {
+    return 'Statut HTTP : $status';
+  }
+
+  @override
+  String conversionException(Object type) {
+    return 'Exception : $type';
+  }
+
+  @override
+  String conversionElapsed(Object milliseconds) {
+    return 'Durée : $milliseconds ms';
+  }
+
+  @override
+  String get copyDetails => 'Copier les détails';
+
+  @override
+  String get detailsCopied => 'Détails copiés';
+
+  @override
+  String appVersion(Object version) {
+    return 'Version : $version';
+  }
+
+  @override
+  String buildId(Object id) {
+    return 'Build $id';
+  }
+
+  @override
+  String currentTime(Object time) {
+    return 'Heure : $time';
+  }
+
+  @override
+  String get cloudConversionQuality => 'Complex layouts may look different.';
+
+  @override
+  String get cloudConversionDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get offlineCorrupt => 'Ce fichier est endommagé ou illisible.';
+
+  @override
+  String get offlineLegacy =>
+      'Ce format Office ancien n’est pas pris en charge hors ligne. Utilisez DOCX, XLSX ou PPTX.';
+
+  @override
+  String get offlineEncrypted =>
+      'Ce fichier Office est chiffré ou protégé par un mot de passe.';
+
+  @override
+  String get offlineTooLarge =>
+      'Ce fichier est trop volumineux pour une conversion hors ligne (limite : 20 Mio).';
+
+  @override
+  String get offlineUnsupported =>
+      'Ce format n’est pas pris en charge pour la conversion hors ligne.';
+
+  @override
+  String get offlineMissingGlyphs =>
+      'Certains caractères peuvent manquer, car aucune police adaptée n’est disponible.';
 }

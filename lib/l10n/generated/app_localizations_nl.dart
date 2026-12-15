@@ -490,4 +490,144 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get selected => 'Selected';
+
+  @override
+  String get cloudConversionConsent =>
+      'To convert this file, it will be uploaded to an online conversion service and deleted afterwards.';
+
+  @override
+  String get cloudConversionPrivacy =>
+      'Office conversions upload your file to an online conversion service, which deletes it afterwards.';
+
+  @override
+  String get cloudConversionAgree => 'Agree';
+
+  @override
+  String get cloudConversionCancel => 'Cancel';
+
+  @override
+  String get cloudConversionDailyLimit =>
+      'Daily online conversion limit reached. Try again tomorrow.';
+
+  @override
+  String get cloudConversionTooLarge => 'File is larger than 20 MB.';
+
+  @override
+  String get cloudConversionUnsupported => 'This file format is not supported.';
+
+  @override
+  String get cloudConversionNoInternet =>
+      'No internet connection. Connect and retry.';
+
+  @override
+  String get cloudConversionTryAgain =>
+      'Online conversion failed. Please try again later.';
+
+  @override
+  String get cloudConversionQuota =>
+      'Online conversion quota reached. Try again later.';
+
+  @override
+  String get cloudConversionTimeout => 'Conversion timed out. Please retry.';
+
+  @override
+  String get cloudConversionPasswordPdf =>
+      'This PDF is password-protected. Remove the password and retry.';
+
+  @override
+  String get cloudNotConfigured => 'Online conversie is niet ingesteld.';
+
+  @override
+  String get cloudAppCheckUnavailable =>
+      'Er is geen App Check-token beschikbaar.';
+
+  @override
+  String get cloudUnauthorized =>
+      'De conversieservice heeft dit verzoek niet geautoriseerd.';
+
+  @override
+  String get cloudUploadFailed =>
+      'Het uploaden is mislukt. Probeer het opnieuw.';
+
+  @override
+  String get cloudServiceFailed =>
+      'De conversieservice kon het bestand niet converteren.';
+
+  @override
+  String get cloudDownloadFailed =>
+      'Het geconverteerde bestand kon niet worden gedownload.';
+
+  @override
+  String get cloudConversionFailed => 'Conversie mislukt. Probeer het opnieuw.';
+
+  @override
+  String conversionDetails(Object code, Object host, Object step) {
+    return 'Details: stap=$step, code=$code, host=$host';
+  }
+
+  @override
+  String conversionHttpStatus(Object status) {
+    return 'HTTP-status: $status';
+  }
+
+  @override
+  String conversionException(Object type) {
+    return 'Uitzondering: $type';
+  }
+
+  @override
+  String conversionElapsed(Object milliseconds) {
+    return 'Verstreken: $milliseconds ms';
+  }
+
+  @override
+  String get copyDetails => 'Details kopiëren';
+
+  @override
+  String get detailsCopied => 'Details gekopieerd';
+
+  @override
+  String appVersion(Object version) {
+    return 'Versie: $version';
+  }
+
+  @override
+  String buildId(Object id) {
+    return 'Build $id';
+  }
+
+  @override
+  String currentTime(Object time) {
+    return 'Tijd: $time';
+  }
+
+  @override
+  String get cloudConversionQuality => 'Complex layouts may look different.';
+
+  @override
+  String get cloudConversionDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get offlineCorrupt =>
+      'Dit bestand is beschadigd of kan niet worden gelezen.';
+
+  @override
+  String get offlineLegacy =>
+      'Dit oudere Office-formaat wordt offline niet ondersteund. Gebruik DOCX, XLSX of PPTX.';
+
+  @override
+  String get offlineEncrypted =>
+      'Dit Office-bestand is versleuteld of met een wachtwoord beveiligd.';
+
+  @override
+  String get offlineTooLarge =>
+      'Dit bestand is te groot voor offline conversie (limiet: 20 MiB).';
+
+  @override
+  String get offlineUnsupported =>
+      'Dit bestandsformaat wordt offline niet ondersteund.';
+
+  @override
+  String get offlineMissingGlyphs =>
+      'Sommige tekens worden mogelijk niet weergegeven omdat er geen geschikt lettertype is.';
 }

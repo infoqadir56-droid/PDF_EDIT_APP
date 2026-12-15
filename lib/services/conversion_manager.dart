@@ -10,6 +10,7 @@ import '../config/app_config.dart';
 import 'converter_registry.dart';
 import 'conversion_notifications.dart';
 import 'converters/cloudconvert_converter.dart';
+import 'converters/offline_office_pdf_converter.dart';
 
 typedef ConversionTaskCallback = void Function(ConversionJob job);
 
@@ -122,9 +123,12 @@ class ConversionManager extends ChangeNotifier {
         unawaited(_save());
       }, token);
       if (token.isCancelled) return;
+      final warning = converter is OfflineOfficePdfConverter
+          ? OfflineOfficeConversionWarnings.take(job.id)
+          : null;
       final index = jobs.indexWhere((candidate) => candidate.id == job.id);
       if (index >= 0) {
-        jobs[index] = jobs[index].copyWith(status: ConversionStatus.done, progress: 1, outputPath: outputFile.path);
+        jobs[index] = jobs[index].copyWith(status: ConversionStatus.done, progress: 1, outputPath: outputFile.path, warning: warning);
         completed = jobs[index];
         completeTaskItem(jobs[index]);
       }
@@ -135,6 +139,8 @@ class ConversionManager extends ChangeNotifier {
       if (index >= 0 && !token.isCancelled) {
         final errorCode = error is CloudConvertApiException
             ? error.code
+            : error is OfflineOfficeException
+                ? error.code
             : error is SocketException
                 ? 'NO_INTERNET'
                 : error is TimeoutException
@@ -151,7 +157,7 @@ class ConversionManager extends ChangeNotifier {
             code: errorCode,
             exceptionType: error.runtimeType.toString(),
             elapsedMs: 0,
-            host: AppConfig.converterProxyHost,
+            host: error is OfflineOfficeException ? 'offline' : AppConfig.converterProxyHost,
           ),
         );
         updateTaskItem(jobs[index]);

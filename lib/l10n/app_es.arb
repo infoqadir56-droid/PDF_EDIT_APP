@@ -46,5 +46,12 @@
   "selectAtLeastTwo": "Select at least 2 files",
   "systemFiles": "System files",
   "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
-  "selected": "Selected"
+  "selected": "Selected",
+  "offlineCorrupt": "El archivo está dañado o no se pudo leer.",
+  "offlineLegacy": "Este formato antiguo de Office no funciona sin conexión. Usa DOCX, XLSX o PPTX.",
+  "offlineEncrypted": "El archivo de Office está cifrado o protegido con contraseña.",
+  "offlineTooLarge": "El archivo es demasiado grande para convertirlo sin conexión (límite: 20 MiB).",
+  "offlineUnsupported": "Este formato no es compatible con la conversión sin conexión.",
+  "offlineMissingGlyphs": "Es posible que algunos caracteres no aparezcan porque no hay una fuente adecuada.",
+  "offlineImagesSkipped": "Se omitieron algunas imágenes incrustadas por superar los límites sin conexión."
 }

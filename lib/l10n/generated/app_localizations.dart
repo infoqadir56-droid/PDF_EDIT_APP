@@ -1018,6 +1018,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected'**
   String get selected;
+
+  /// No description provided for @cloudConversionConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'To convert this file, it will be uploaded to an online conversion service and deleted afterwards.'**
+  String get cloudConversionConsent;
+
+  /// No description provided for @cloudConversionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Office conversions upload your file to an online conversion service, which deletes it afterwards.'**
+  String get cloudConversionPrivacy;
+
+  /// No description provided for @cloudConversionAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get cloudConversionAgree;
+
+  /// No description provided for @cloudConversionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cloudConversionCancel;
+
+  /// No description provided for @cloudConversionDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily online conversion limit reached. Try again tomorrow.'**
+  String get cloudConversionDailyLimit;
+
+  /// No description provided for @cloudConversionTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'File is larger than 20 MB.'**
+  String get cloudConversionTooLarge;
+
+  /// No description provided for @cloudConversionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file format is not supported.'**
+  String get cloudConversionUnsupported;
+
+  /// No description provided for @cloudConversionNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Connect and retry.'**
+  String get cloudConversionNoInternet;
+
+  /// No description provided for @cloudConversionTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Online conversion failed. Please try again later.'**
+  String get cloudConversionTryAgain;
+
+  /// No description provided for @cloudConversionQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Online conversion quota reached. Try again later.'**
+  String get cloudConversionQuota;
+
+  /// No description provided for @cloudConversionTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion timed out. Please retry.'**
+  String get cloudConversionTimeout;
+
+  /// No description provided for @cloudConversionPasswordPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is password-protected. Remove the password and retry.'**
+  String get cloudConversionPasswordPdf;
+
+  /// No description provided for @cloudNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Online conversion is not set up.'**
+  String get cloudNotConfigured;
+
+  /// No description provided for @cloudAppCheckUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No App Check token was available.'**
+  String get cloudAppCheckUnavailable;
+
+  /// No description provided for @cloudUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversion service did not authorize this request.'**
+  String get cloudUnauthorized;
+
+  /// No description provided for @cloudUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file upload failed. Please retry.'**
+  String get cloudUploadFailed;
+
+  /// No description provided for @cloudServiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion failed on the service. Please retry.'**
+  String get cloudServiceFailed;
+
+  /// No description provided for @cloudDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The converted file could not be downloaded. Please retry.'**
+  String get cloudDownloadFailed;
+
+  /// No description provided for @cloudConversionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion failed. Please retry.'**
+  String get cloudConversionFailed;
+
+  /// No description provided for @conversionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details: step={step}, code={code}, host={host}'**
+  String conversionDetails(Object code, Object host, Object step);
+
+  /// No description provided for @conversionHttpStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP status: {status}'**
+  String conversionHttpStatus(Object status);
+
+  /// No description provided for @conversionException.
+  ///
+  /// In en, this message translates to:
+  /// **'Exception: {type}'**
+  String conversionException(Object type);
+
+  /// No description provided for @conversionElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed: {milliseconds} ms'**
+  String conversionElapsed(Object milliseconds);
+
+  /// No description provided for @copyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get copyDetails;
+
+  /// No description provided for @detailsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Details copied'**
+  String get detailsCopied;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String appVersion(Object version);
+
+  /// No description provided for @buildId.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {id}'**
+  String buildId(Object id);
+
+  /// No description provided for @currentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String currentTime(Object time);
+
+  /// No description provided for @cloudConversionQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex layouts may look different.'**
+  String get cloudConversionQuality;
+
+  /// No description provided for @cloudConversionDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get cloudConversionDontShowAgain;
+
+  /// No description provided for @offlineCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is damaged or could not be read.'**
+  String get offlineCorrupt;
+
+  /// No description provided for @offlineLegacy.
+  ///
+  /// In en, this message translates to:
+  /// **'This older Office format is not supported offline. Please use DOCX, XLSX, or PPTX.'**
+  String get offlineLegacy;
+
+  /// No description provided for @offlineEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This Office file is encrypted or password-protected. Remove protection and retry.'**
+  String get offlineEncrypted;
+
+  /// No description provided for @offlineTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to convert offline (limit: 20 MiB).'**
+  String get offlineTooLarge;
+
+  /// No description provided for @offlineUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file format is not supported for offline conversion.'**
+  String get offlineUnsupported;
+
+  /// No description provided for @offlineMissingGlyphs.
+  ///
+  /// In en, this message translates to:
+  /// **'Some characters may not appear because no suitable font is available.'**
+  String get offlineMissingGlyphs;
 }
 
 class _AppLocalizationsDelegate

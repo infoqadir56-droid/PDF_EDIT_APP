@@ -50,10 +50,7 @@ class CloudConvertNaming {
     'pdfExcel' => ('pdf', 'xlsx'),
     'pdfPowerPoint' => ('pdf', 'pptx'),
     'pdfRtf' => ('pdf', 'rtf'),
-    'wordPdf' => ('docx', 'pdf'),
-    'excelPdf' => ('xlsx', 'pdf'),
     'powerPointPdf' => ('pptx', 'pdf'),
-    'rtfPdf' => ('rtf', 'pdf'),
     'libraryOfficePdf' => ('', 'pdf'),
     _ => null,
   };

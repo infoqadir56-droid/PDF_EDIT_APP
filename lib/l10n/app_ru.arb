@@ -46,5 +46,12 @@
   "selectAtLeastTwo": "Select at least 2 files",
   "systemFiles": "System files",
   "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
-  "selected": "Selected"
+  "selected": "Selected",
+  "offlineCorrupt": "Файл повреждён или не читается.",
+  "offlineLegacy": "Этот старый формат Office не поддерживается офлайн. Используйте DOCX, XLSX или PPTX.",
+  "offlineEncrypted": "Файл Office зашифрован или защищён паролем.",
+  "offlineTooLarge": "Файл слишком велик для офлайн-конвертации (лимит: 20 МиБ).",
+  "offlineUnsupported": "Этот формат не поддерживается для офлайн-конвертации.",
+  "offlineMissingGlyphs": "Некоторые символы могут не отображаться: подходящий шрифт недоступен.",
+  "offlineImagesSkipped": "Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки."
 }

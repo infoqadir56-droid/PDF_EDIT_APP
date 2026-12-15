@@ -1102,12 +1102,12 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
-  bool _isOffice(LibraryItem item) => <String>{'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'}.contains(item.name.split('.').last.toLowerCase());
+  bool _isOffice(LibraryItem item) => <String>{'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'rtf'}.contains(item.name.split('.').last.toLowerCase());
 
   Future<void> _convertOfficeToPdf(LibraryItem item) async {
     final extension = item.name.split('.').last.toLowerCase();
     final tool = switch (extension) {
-      'doc' || 'docx' => 'wordPdf', 'xls' || 'xlsx' => 'excelPdf', _ => 'powerPointPdf',
+      'doc' || 'docx' => 'wordPdf', 'xls' || 'xlsx' => 'excelPdf', 'rtf' => 'rtfPdf', _ => 'powerPointPdf',
     };
     await _startConversion(tool, [item.path]);
   }
@@ -1127,7 +1127,8 @@ class _LibraryPageState extends State<LibraryPage> {
       final result = await showConversionProgressDialog(context, c, job);
       if (!mounted) return;
       if (result == ConversionDialogAction.completed) {
-        _toast(strings.text('conversionSavedToFiles'));
+        final completed = c.conversions.jobs.where((entry) => entry.id == job.id);
+        _toast(strings.text(completed.isEmpty ? 'conversionSavedToFiles' : completed.first.warning ?? 'conversionSavedToFiles'));
       }
       if (result == ConversionDialogAction.stopped) {
         await c.conversions.cancel(job.id);

@@ -46,5 +46,12 @@
   "selectAtLeastTwo": "Select at least 2 files",
   "systemFiles": "System files",
   "noMatchingFiles": "No matching files in the app. Use System files to choose one.",
-  "selected": "Selected"
+  "selected": "Selected",
+  "offlineCorrupt": "文件已损坏或无法读取。",
+  "offlineLegacy": "离线不支持此旧版 Office 格式，请使用 DOCX、XLSX 或 PPTX。",
+  "offlineEncrypted": "此 Office 文件已加密或受密码保护。",
+  "offlineTooLarge": "文件过大，无法离线转换（上限：20 MiB）。",
+  "offlineUnsupported": "离线转换不支持此文件格式。",
+  "offlineMissingGlyphs": "由于没有合适的字体，部分字符可能无法显示。",
+  "offlineImagesSkipped": "部分嵌入图片超出离线限制，已跳过。"
 }

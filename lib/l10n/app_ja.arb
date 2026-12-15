@@ -67,5 +67,12 @@
   "detailsCopied": "詳細をコピーしました",
   "appVersion": "バージョン: {version}",
   "buildId": "ビルド {id}",
-  "currentTime": "時刻: {time}"
+  "currentTime": "時刻: {time}",
+  "offlineCorrupt": "ファイルが破損しているか、読み取れません。",
+  "offlineLegacy": "この旧形式の Office ファイルはオフラインで変換できません。DOCX、XLSX、または PPTX をお使いください。",
+  "offlineEncrypted": "この Office ファイルは暗号化またはパスワード保護されています。",
+  "offlineTooLarge": "ファイルが大きすぎるためオフライン変換できません（上限: 20 MiB）。",
+  "offlineUnsupported": "この形式はオフライン変換に対応していません。",
+  "offlineMissingGlyphs": "適切なフォントがないため、一部の文字が表示されない場合があります。",
+  "offlineImagesSkipped": "オフラインの画像制限を超えたため、一部の埋め込み画像を省略しました。"
 }

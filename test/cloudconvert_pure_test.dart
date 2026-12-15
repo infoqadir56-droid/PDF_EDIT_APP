@@ -16,23 +16,46 @@ void main() {
 
   test('CloudConvert tool mappings produce requested format pairs', () {
     expect(CloudConvertNaming.formatsFor('pdfWord'), ('pdf', 'docx'));
-    expect(CloudConvertNaming.formatsFor('excelPdf'), ('xlsx', 'pdf'));
-    expect(CloudConvertNaming.formatForLibraryOffice('/tmp/report.xlsx'), 'xlsx');
-    expect(CloudConvertNaming.formatForLibraryOffice('/tmp/report.pdf'), 'unsupported');
+    expect(CloudConvertNaming.formatsFor('excelPdf'), isNull);
+    expect(CloudConvertNaming.formatsFor('wordPdf'), isNull);
+    expect(
+      CloudConvertNaming.formatForLibraryOffice('/tmp/report.xlsx'),
+      'xlsx',
+    );
+    expect(
+      CloudConvertNaming.formatForLibraryOffice('/tmp/report.pdf'),
+      'unsupported',
+    );
     expect(CloudConvertNaming.formatsFor('imagesPdf'), isNull);
   });
 
   test('Worker errors map to clear retry or validation messages', () {
-    expect(const CloudConvertApiException('QUOTA_EXCEEDED').toString(), contains('quota'));
-    expect(const CloudConvertApiException('TOO_LARGE').toString(), contains('20 MB'));
-    expect(const CloudConvertApiException('UNSUPPORTED').toString(), contains('not supported'));
-    expect(const CloudConvertApiException('NO_INTERNET').toString(), contains('internet'));
-    expect(const CloudConvertApiException('TIMEOUT').toString(), contains('retry'));
+    expect(
+      const CloudConvertApiException('QUOTA_EXCEEDED').toString(),
+      contains('quota'),
+    );
+    expect(
+      const CloudConvertApiException('TOO_LARGE').toString(),
+      contains('20 MB'),
+    );
+    expect(
+      const CloudConvertApiException('UNSUPPORTED').toString(),
+      contains('not supported'),
+    );
+    expect(
+      const CloudConvertApiException('NO_INTERNET').toString(),
+      contains('internet'),
+    );
+    expect(
+      const CloudConvertApiException('TIMEOUT').toString(),
+      contains('retry'),
+    );
   });
 
   test('Office open failure uses a readable localized message', () {
-    final message = ConversionStrings(const Locale('en'))
-        .text('officeOpenUnavailable');
+    final message = ConversionStrings(
+      const Locale('en'),
+    ).text('officeOpenUnavailable');
 
     expect(message, contains('No installed app could open'));
     expect(message, isNot('officeOpenUnavailable'));
@@ -40,11 +63,27 @@ void main() {
 
   test('saved-file fallback is localized in every supported language', () {
     for (final language in [
-      'en', 'nl', 'fr', 'de', 'it', 'ja', 'ko', 'pt', 'ru', 'es', 'zh',
+      'en',
+      'nl',
+      'fr',
+      'de',
+      'it',
+      'ja',
+      'ko',
+      'pt',
+      'ru',
+      'es',
+      'zh',
     ]) {
       final strings = ConversionStrings(Locale(language));
-      expect(strings.text('conversionSavedToFiles'), isNot('conversionSavedToFiles'));
-      expect(strings.text('fileViewerUnavailable'), isNot('fileViewerUnavailable'));
+      expect(
+        strings.text('conversionSavedToFiles'),
+        isNot('conversionSavedToFiles'),
+      );
+      expect(
+        strings.text('fileViewerUnavailable'),
+        isNot('fileViewerUnavailable'),
+      );
       expect(strings.text('shareFile'), isNot('shareFile'));
       expect(strings.text('saveCopy'), isNot('saveCopy'));
     }

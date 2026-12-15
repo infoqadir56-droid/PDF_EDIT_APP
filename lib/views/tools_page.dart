@@ -257,8 +257,11 @@ class ToolCard extends StatelessWidget {
             );
             if (!context.mounted) return;
             if (result == ConversionDialogAction.completed) {
+              final completed = controller.conversions.jobs
+                  .where((entry) => entry.id == job.id);
+              final warning = completed.isEmpty ? null : completed.first.warning;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(strings.text('conversionSavedToFiles'))),
+                SnackBar(content: Text(strings.text(warning ?? 'conversionSavedToFiles'))),
               );
             }
             if (result == ConversionDialogAction.completed &&

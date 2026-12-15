@@ -6,9 +6,14 @@ class ConversionStrings {
   String get _language => locale.languageCode;
 
   String text(String key) {
+    if (key.contains('|')) {
+      return key.split('|').map(text).join(' ');
+    }
     final lookupKey = key == 'officeOpenUnavailable' ? 'noOfficeApp' : key;
     final values = _translations[_language] ?? _translations['en']!;
     return values[lookupKey] ?? _translations['en']![lookupKey] ??
+        _offlineTranslations[_language]?[lookupKey] ??
+        _offlineTranslations['en']![lookupKey] ??
         _extraTranslations[_language]?[lookupKey] ??
         _extraTranslations['en']![lookupKey] ?? key;
   }
@@ -29,6 +34,11 @@ class ConversionStrings {
     'UPSTREAM_ERROR' => 'cloudServiceFailed',
     'DOWNLOAD_FAILED' => 'cloudDownloadFailed',
     'TIMEOUT' => 'cloudTimeout',
+    'OFFLINE_CORRUPT' => 'offlineCorrupt',
+    'OFFLINE_LEGACY_FORMAT' => 'offlineLegacy',
+    'OFFLINE_ENCRYPTED' => 'offlineEncrypted',
+    'OFFLINE_TOO_LARGE' => 'offlineTooLarge',
+    'OFFLINE_UNSUPPORTED' => 'offlineUnsupported',
     _ => 'cloudConversionFailed',
   });
 
@@ -40,6 +50,20 @@ class ConversionStrings {
       .replaceAll('{step}', step)
       .replaceAll('{code}', code)
       .replaceAll('{host}', host);
+
+  static const _offlineTranslations = <String, Map<String, String>>{
+    'en': {'offlineCorrupt':'This file is damaged or could not be read.','offlineLegacy':'This older Office format is not supported offline. Please use DOCX, XLSX, or PPTX.','offlineEncrypted':'This Office file is encrypted or password-protected. Remove protection and retry.','offlineTooLarge':'This file is too large to convert offline (limit: 20 MiB).','offlineUnsupported':'This file format is not supported for offline conversion.','offlineMissingGlyphs':'Some characters may not appear because no suitable font is available.','offlineImagesSkipped':'Some embedded images were skipped because they exceed the offline image limits.'},
+    'de': {'offlineCorrupt':'Diese Datei ist beschädigt oder konnte nicht gelesen werden.','offlineLegacy':'Dieses ältere Office-Format wird offline nicht unterstützt. Bitte DOCX, XLSX oder PPTX verwenden.','offlineEncrypted':'Diese Office-Datei ist verschlüsselt oder kennwortgeschützt.','offlineTooLarge':'Die Datei ist für die Offline-Konvertierung zu groß (Limit: 20 MiB).','offlineUnsupported':'Dieses Dateiformat wird offline nicht unterstützt.','offlineMissingGlyphs':'Einige Zeichen werden möglicherweise nicht angezeigt, da keine passende Schrift verfügbar ist.','offlineImagesSkipped':'Einige eingebettete Bilder wurden wegen der Offline-Bildlimits ausgelassen.'},
+    'es': {'offlineCorrupt':'El archivo está dañado o no se pudo leer.','offlineLegacy':'Este formato antiguo de Office no funciona sin conexión. Usa DOCX, XLSX o PPTX.','offlineEncrypted':'El archivo de Office está cifrado o protegido con contraseña.','offlineTooLarge':'El archivo es demasiado grande para convertirlo sin conexión (límite: 20 MiB).','offlineUnsupported':'Este formato no es compatible con la conversión sin conexión.','offlineMissingGlyphs':'Es posible que algunos caracteres no aparezcan porque no hay una fuente adecuada.','offlineImagesSkipped':'Se omitieron algunas imágenes incrustadas por superar los límites sin conexión.'},
+    'fr': {'offlineCorrupt':'Ce fichier est endommagé ou illisible.','offlineLegacy':'Ce format Office ancien n’est pas pris en charge hors ligne. Utilisez DOCX, XLSX ou PPTX.','offlineEncrypted':'Ce fichier Office est chiffré ou protégé par un mot de passe.','offlineTooLarge':'Ce fichier est trop volumineux pour une conversion hors ligne (limite : 20 Mio).','offlineUnsupported':'Ce format n’est pas pris en charge pour la conversion hors ligne.','offlineMissingGlyphs':'Certains caractères peuvent manquer, car aucune police adaptée n’est disponible.','offlineImagesSkipped':'Certaines images intégrées ont été ignorées car elles dépassent les limites hors ligne.'},
+    'it': {'offlineCorrupt':'Il file è danneggiato o non può essere letto.','offlineLegacy':'Questo vecchio formato Office non è supportato offline. Usa DOCX, XLSX o PPTX.','offlineEncrypted':'Il file Office è cifrato o protetto da password.','offlineTooLarge':'Il file è troppo grande per la conversione offline (limite: 20 MiB).','offlineUnsupported':'Questo formato non è supportato per la conversione offline.','offlineMissingGlyphs':'Alcuni caratteri potrebbero non apparire perché non è disponibile un font adatto.','offlineImagesSkipped':'Alcune immagini incorporate sono state ignorate perché superavano i limiti offline.'},
+    'ja': {'offlineCorrupt':'ファイルが破損しているか、読み取れません。','offlineLegacy':'この旧形式の Office ファイルはオフラインで変換できません。DOCX、XLSX、または PPTX をお使いください。','offlineEncrypted':'この Office ファイルは暗号化またはパスワード保護されています。','offlineTooLarge':'ファイルが大きすぎるためオフライン変換できません（上限: 20 MiB）。','offlineUnsupported':'この形式はオフライン変換に対応していません。','offlineMissingGlyphs':'適切なフォントがないため、一部の文字が表示されない場合があります。','offlineImagesSkipped':'オフラインの画像制限を超えたため、一部の埋め込み画像を省略しました。'},
+    'ko': {'offlineCorrupt':'파일이 손상되었거나 읽을 수 없습니다.','offlineLegacy':'이전 Office 형식은 오프라인에서 지원되지 않습니다. DOCX, XLSX 또는 PPTX를 사용하세요.','offlineEncrypted':'Office 파일이 암호화되었거나 비밀번호로 보호되어 있습니다.','offlineTooLarge':'오프라인 변환에 파일이 너무 큽니다(한도: 20MiB).','offlineUnsupported':'이 형식은 오프라인 변환을 지원하지 않습니다.','offlineMissingGlyphs':'적절한 글꼴이 없어 일부 문자가 표시되지 않을 수 있습니다.','offlineImagesSkipped':'오프라인 이미지 제한을 초과한 일부 포함 이미지가 생략되었습니다.'},
+    'nl': {'offlineCorrupt':'Dit bestand is beschadigd of kan niet worden gelezen.','offlineLegacy':'Dit oudere Office-formaat wordt offline niet ondersteund. Gebruik DOCX, XLSX of PPTX.','offlineEncrypted':'Dit Office-bestand is versleuteld of met een wachtwoord beveiligd.','offlineTooLarge':'Dit bestand is te groot voor offline conversie (limiet: 20 MiB).','offlineUnsupported':'Dit bestandsformaat wordt offline niet ondersteund.','offlineMissingGlyphs':'Sommige tekens worden mogelijk niet weergegeven omdat er geen geschikt lettertype is.','offlineImagesSkipped':'Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden.'},
+    'pt': {'offlineCorrupt':'O arquivo está danificado ou não pode ser lido.','offlineLegacy':'Este formato antigo do Office não funciona offline. Use DOCX, XLSX ou PPTX.','offlineEncrypted':'Este arquivo do Office está criptografado ou protegido por senha.','offlineTooLarge':'O arquivo é grande demais para conversão offline (limite: 20 MiB).','offlineUnsupported':'Este formato não é compatível com conversão offline.','offlineMissingGlyphs':'Alguns caracteres podem não aparecer porque não há uma fonte adequada.','offlineImagesSkipped':'Algumas imagens incorporadas foram ignoradas por excederem os limites offline.'},
+    'ru': {'offlineCorrupt':'Файл повреждён или не читается.','offlineLegacy':'Этот старый формат Office не поддерживается офлайн. Используйте DOCX, XLSX или PPTX.','offlineEncrypted':'Файл Office зашифрован или защищён паролем.','offlineTooLarge':'Файл слишком велик для офлайн-конвертации (лимит: 20 МиБ).','offlineUnsupported':'Этот формат не поддерживается для офлайн-конвертации.','offlineMissingGlyphs':'Некоторые символы могут не отображаться: подходящий шрифт недоступен.','offlineImagesSkipped':'Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки.'},
+    'zh': {'offlineCorrupt':'文件已损坏或无法读取。','offlineLegacy':'离线不支持此旧版 Office 格式，请使用 DOCX、XLSX 或 PPTX。','offlineEncrypted':'此 Office 文件已加密或受密码保护。','offlineTooLarge':'文件过大，无法离线转换（上限：20 MiB）。','offlineUnsupported':'离线转换不支持此文件格式。','offlineMissingGlyphs':'由于没有合适的字体，部分字符可能无法显示。','offlineImagesSkipped':'部分嵌入图片超出离线限制，已跳过。'},
+  };
 
   static const _extraTranslations = <String, Map<String, String>>{
     'en': {

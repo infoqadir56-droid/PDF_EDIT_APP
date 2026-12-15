@@ -490,4 +490,134 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get selected => 'Selected';
+
+  @override
+  String get cloudConversionConsent =>
+      'To convert this file, it will be uploaded to an online conversion service and deleted afterwards.';
+
+  @override
+  String get cloudConversionPrivacy =>
+      'Office conversions upload your file to an online conversion service, which deletes it afterwards.';
+
+  @override
+  String get cloudConversionAgree => 'Agree';
+
+  @override
+  String get cloudConversionCancel => 'Cancel';
+
+  @override
+  String get cloudConversionDailyLimit =>
+      'Daily online conversion limit reached. Try again tomorrow.';
+
+  @override
+  String get cloudConversionTooLarge => 'File is larger than 20 MB.';
+
+  @override
+  String get cloudConversionUnsupported => 'This file format is not supported.';
+
+  @override
+  String get cloudConversionNoInternet =>
+      'No internet connection. Connect and retry.';
+
+  @override
+  String get cloudConversionTryAgain =>
+      'Online conversion failed. Please try again later.';
+
+  @override
+  String get cloudConversionQuota =>
+      'Online conversion quota reached. Try again later.';
+
+  @override
+  String get cloudConversionTimeout => 'Conversion timed out. Please retry.';
+
+  @override
+  String get cloudConversionPasswordPdf =>
+      'This PDF is password-protected. Remove the password and retry.';
+
+  @override
+  String get cloudNotConfigured => '온라인 변환이 설정되지 않았습니다.';
+
+  @override
+  String get cloudAppCheckUnavailable => 'App Check 토큰을 사용할 수 없습니다.';
+
+  @override
+  String get cloudUnauthorized => '변환 서비스가 이 요청을 승인하지 않았습니다.';
+
+  @override
+  String get cloudUploadFailed => '파일 업로드에 실패했습니다. 다시 시도하세요.';
+
+  @override
+  String get cloudServiceFailed => '변환 서비스에서 변환에 실패했습니다.';
+
+  @override
+  String get cloudDownloadFailed => '변환된 파일을 다운로드할 수 없습니다.';
+
+  @override
+  String get cloudConversionFailed => '변환에 실패했습니다. 다시 시도하세요.';
+
+  @override
+  String conversionDetails(Object code, Object host, Object step) {
+    return '세부정보: 단계=$step, 코드=$code, 호스트=$host';
+  }
+
+  @override
+  String conversionHttpStatus(Object status) {
+    return 'HTTP 상태: $status';
+  }
+
+  @override
+  String conversionException(Object type) {
+    return '예외: $type';
+  }
+
+  @override
+  String conversionElapsed(Object milliseconds) {
+    return '경과 시간: ${milliseconds}ms';
+  }
+
+  @override
+  String get copyDetails => '세부정보 복사';
+
+  @override
+  String get detailsCopied => '세부정보를 복사했습니다';
+
+  @override
+  String appVersion(Object version) {
+    return '버전: $version';
+  }
+
+  @override
+  String buildId(Object id) {
+    return '빌드 $id';
+  }
+
+  @override
+  String currentTime(Object time) {
+    return '시간: $time';
+  }
+
+  @override
+  String get cloudConversionQuality => 'Complex layouts may look different.';
+
+  @override
+  String get cloudConversionDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get offlineCorrupt => '파일이 손상되었거나 읽을 수 없습니다.';
+
+  @override
+  String get offlineLegacy =>
+      '이전 Office 형식은 오프라인에서 지원되지 않습니다. DOCX, XLSX 또는 PPTX를 사용하세요.';
+
+  @override
+  String get offlineEncrypted => 'Office 파일이 암호화되었거나 비밀번호로 보호되어 있습니다.';
+
+  @override
+  String get offlineTooLarge => '오프라인 변환에 파일이 너무 큽니다(한도: 20MiB).';
+
+  @override
+  String get offlineUnsupported => '이 형식은 오프라인 변환을 지원하지 않습니다.';
+
+  @override
+  String get offlineMissingGlyphs => '적절한 글꼴이 없어 일부 문자가 표시되지 않을 수 있습니다.';
 }

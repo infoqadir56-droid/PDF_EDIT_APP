@@ -67,5 +67,12 @@
   "detailsCopied": "Dettagli copiati",
   "appVersion": "Versione: {version}",
   "buildId": "Build {id}",
-  "currentTime": "Ora: {time}"
+  "currentTime": "Ora: {time}",
+  "offlineCorrupt": "Il file è danneggiato o non può essere letto.",
+  "offlineLegacy": "Questo vecchio formato Office non è supportato offline. Usa DOCX, XLSX o PPTX.",
+  "offlineEncrypted": "Il file Office è cifrato o protetto da password.",
+  "offlineTooLarge": "Il file è troppo grande per la conversione offline (limite: 20 MiB).",
+  "offlineUnsupported": "Questo formato non è supportato per la conversione offline.",
+  "offlineMissingGlyphs": "Alcuni caratteri potrebbero non apparire perché non è disponibile un font adatto.",
+  "offlineImagesSkipped": "Alcune immagini incorporate sono state ignorate perché superavano i limiti offline."
 }

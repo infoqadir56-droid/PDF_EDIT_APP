@@ -50,6 +50,7 @@ class ConversionJob {
     required this.createdAt,
     this.error,
     this.diagnostic,
+    this.warning,
   });
 
   final String id;
@@ -61,10 +62,11 @@ class ConversionJob {
   final DateTime createdAt;
   final String? error;
   final CloudConversionDiagnostic? diagnostic;
+  final String? warning;
 
   String get outputName => outputPath.split(Platform.pathSeparator).last;
 
-  ConversionJob copyWith({ConversionStatus? status, double? progress, String? error, String? outputPath, CloudConversionDiagnostic? diagnostic}) => ConversionJob(
+  ConversionJob copyWith({ConversionStatus? status, double? progress, String? error, String? outputPath, CloudConversionDiagnostic? diagnostic, String? warning}) => ConversionJob(
     id: id,
     toolId: toolId,
     sourceFiles: sourceFiles,
@@ -74,6 +76,7 @@ class ConversionJob {
     createdAt: createdAt,
     error: error,
     diagnostic: diagnostic ?? this.diagnostic,
+    warning: warning ?? this.warning,
   );
 
   Map<String, Object?> toJson() => {
@@ -86,6 +89,7 @@ class ConversionJob {
     'createdAt': createdAt.toIso8601String(),
     'error': error,
     'diagnostic': diagnostic?.toJson(),
+    'warning': warning,
   };
 
   factory ConversionJob.fromJson(Map<String, dynamic> json) => ConversionJob(
@@ -100,6 +104,7 @@ class ConversionJob {
     diagnostic: json['diagnostic'] is Map<String, dynamic>
         ? CloudConversionDiagnostic.fromJson(json['diagnostic'] as Map<String, dynamic>)
         : null,
+    warning: json['warning'] as String?,
   );
 }
 
