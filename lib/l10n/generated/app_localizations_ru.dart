@@ -626,4 +626,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get offlineMissingGlyphs =>
       'Некоторые символы могут не отображаться: подходящий шрифт недоступен.';
+
+  @override
+  String get offlineImagesSkipped =>
+      'Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки.';
 }

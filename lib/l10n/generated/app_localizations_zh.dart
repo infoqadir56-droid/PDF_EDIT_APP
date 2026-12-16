@@ -622,4 +622,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get offlineMissingGlyphs => '由于没有合适的字体，部分字符可能无法显示。';
+
+  @override
+  String get offlineImagesSkipped => '部分嵌入图片超出离线限制，已跳过。';
 }

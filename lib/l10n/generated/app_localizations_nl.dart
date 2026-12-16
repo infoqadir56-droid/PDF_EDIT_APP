@@ -630,4 +630,8 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get offlineMissingGlyphs =>
       'Sommige tekens worden mogelijk niet weergegeven omdat er geen geschikt lettertype is.';
+
+  @override
+  String get offlineImagesSkipped =>
+      'Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden.';
 }

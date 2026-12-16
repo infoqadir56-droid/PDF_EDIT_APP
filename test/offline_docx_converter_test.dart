@@ -67,7 +67,7 @@ void main() {
       expect(document.pages.count, greaterThanOrEqualTo(1));
       final text = PdfTextExtractor(document).extractText();
       expect(text, contains('English'));
-      expect(text, contains('ا'));
+      expect(text.contains('ا') || text.contains('\uFE8D'), isTrue);
       expect(text, contains('Table cell'));
       document.dispose();
       expect(progress, 1);
@@ -204,8 +204,8 @@ List<int> _docx({bool includeImage = false}) {
       '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>Urdu ا and English</w:t></w:r></w:p><w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>List item</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Table cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p><w:r><w:drawing><a:blip xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" r:embed="rId1"/></w:drawing></w:r></w:p></w:body></w:document>''';
   const rels =
       '''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>''';
-  _add(archive, 'word/document.xml', document.codeUnits);
-  _add(archive, 'word/_rels/document.xml.rels', rels.codeUnits);
+  _add(archive, 'word/document.xml', utf8.encode(document));
+  _add(archive, 'word/_rels/document.xml.rels', utf8.encode(rels));
   if (includeImage) {
     const onePixelPng =
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';

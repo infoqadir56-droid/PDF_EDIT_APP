@@ -1234,6 +1234,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some characters may not appear because no suitable font is available.'**
   String get offlineMissingGlyphs;
+
+  /// No description provided for @offlineImagesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Some embedded images were skipped because they exceed the offline image limits.'**
+  String get offlineImagesSkipped;
 }
 
 class _AppLocalizationsDelegate

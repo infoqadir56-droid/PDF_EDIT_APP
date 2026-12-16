@@ -626,4 +626,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get offlineMissingGlyphs =>
       'Alcuni caratteri potrebbero non apparire perché non è disponibile un font adatto.';
+
+  @override
+  String get offlineImagesSkipped =>
+      'Alcune immagini incorporate sono state ignorate perché superavano i limiti offline.';
 }

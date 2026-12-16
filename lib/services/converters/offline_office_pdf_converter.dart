@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/services.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -101,6 +103,18 @@ abstract class OfflineOfficePdfConverter implements Converter {
           await _renderDocx(
             document,
             (parsed['blocks'] as List).cast<Map<String, Object?>>(),
+            regular.buffer.asUint8List(),
+            bold.buffer.asUint8List(),
+            fallback,
+            cancel,
+            onProgress,
+          );
+        } else if (parsed['kind'] == 'pptx') {
+          await _renderPptx(
+            document,
+            (parsed['slides'] as List).cast<Map<String, Object?>>(),
+            (parsed['width'] as num).toDouble(),
+            (parsed['height'] as num).toDouble(),
             regular.buffer.asUint8List(),
             bold.buffer.asUint8List(),
             fallback,
@@ -525,6 +539,179 @@ abstract class OfflineOfficePdfConverter implements Converter {
     }
   }
 
+  Future<void> _renderPptx(
+    PdfDocument document,
+    List<Map<String, Object?>> slides,
+    double slideWidth,
+    double slideHeight,
+    List<int> regularBytes,
+    List<int> boldBytes,
+    PdfFont? fallback,
+    CancelToken cancel,
+    void Function(double) progress,
+  ) async {
+    if (slides.isEmpty || slideWidth <= 0 || slideHeight <= 0) {
+      throw const OfflineOfficeException('OFFLINE_CORRUPT');
+    }
+    document.pageSettings.size = Size(slideWidth, slideHeight);
+    document.pageSettings.orientation = slideWidth > slideHeight
+        ? PdfPageOrientation.landscape
+        : PdfPageOrientation.portrait;
+    final regular = PdfTrueTypeFont(regularBytes, 12);
+    final bold = PdfTrueTypeFont(boldBytes, 12, style: PdfFontStyle.bold);
+    for (var slideIndex = 0; slideIndex < slides.length; slideIndex++) {
+      _checkCancelled(cancel);
+      final page = document.pages.add();
+      final blocks = (slides[slideIndex]['blocks'] as List)
+          .cast<Map<String, Object?>>();
+      for (final block in blocks) {
+        _checkCancelled(cancel);
+        final left = ((block['x'] as num?)?.toDouble() ?? 36)
+            .clamp(0.0, slideWidth - 1)
+            .toDouble();
+        final top = ((block['y'] as num?)?.toDouble() ?? 36)
+            .clamp(0.0, slideHeight - 1)
+            .toDouble();
+        final width = ((block['width'] as num?)?.toDouble() ?? slideWidth - 72)
+            .clamp(1.0, slideWidth - left)
+            .toDouble();
+        final height = ((block['height'] as num?)?.toDouble() ?? 36)
+            .clamp(1.0, slideHeight - top)
+            .toDouble();
+        if (block['type'] == 'image') {
+          try {
+            final image = PdfBitmap((block['bytes'] as List).cast<int>());
+            final scale = math.min(width / image.width, height / image.height);
+            final drawWidth = image.width * scale;
+            final drawHeight = image.height * scale;
+            page.graphics.drawImage(
+              image,
+              Rect.fromLTWH(
+                left + (width - drawWidth) / 2,
+                top + (height - drawHeight) / 2,
+                drawWidth,
+                drawHeight,
+              ),
+            );
+          } catch (_) {
+            throw const OfflineOfficeException('OFFLINE_CORRUPT');
+          }
+        } else if (block['type'] == 'table') {
+          final rows = (block['rows'] as List).cast<List<String>>();
+          final text = rows.map((row) => row.join('  |  ')).join('\n');
+          _drawSlideText(page, text, regular, left, top, width, height);
+        } else if (block['type'] == 'text') {
+          final paragraphs = (block['paragraphs'] as List)
+              .cast<Map<String, Object?>>();
+          if (paragraphs.isNotEmpty) {
+            final lineHeight = height / paragraphs.length;
+            for (
+              var paragraphIndex = 0;
+              paragraphIndex < paragraphs.length;
+              paragraphIndex++
+            ) {
+              final paragraph = paragraphs[paragraphIndex];
+              final paragraphText = paragraph['text'] as String;
+              final text = paragraph['bullet'] == true
+                  ? '• $paragraphText'
+                  : paragraphText;
+              final rtl =
+                  paragraph['rtl'] == true || _containsArabic(paragraphText);
+              final isTitleParagraph =
+                  block['title'] == true && paragraphIndex == 0;
+              final isBold = isTitleParagraph || paragraph['bold'] == true;
+              final isItalic = paragraph['italic'] == true;
+              final isUnderline = paragraph['underline'] == true;
+              final PdfFont paragraphFont;
+              if (isTitleParagraph) {
+                paragraphFont = PdfTrueTypeFont(boldBytes, 20);
+              } else if (isBold && isItalic) {
+                paragraphFont = PdfTrueTypeFont(
+                  boldBytes,
+                  12,
+                  style: PdfFontStyle.italic,
+                );
+              } else if (isBold) {
+                paragraphFont = bold;
+              } else if (isItalic && isUnderline) {
+                paragraphFont = PdfTrueTypeFont(
+                  regularBytes,
+                  12,
+                  multiStyle: const [
+                    PdfFontStyle.italic,
+                    PdfFontStyle.underline,
+                  ],
+                );
+              } else if (isItalic) {
+                paragraphFont = PdfTrueTypeFont(
+                  regularBytes,
+                  12,
+                  style: PdfFontStyle.italic,
+                );
+              } else if (isUnderline) {
+                paragraphFont = PdfTrueTypeFont(
+                  regularBytes,
+                  12,
+                  style: PdfFontStyle.underline,
+                );
+              } else {
+                paragraphFont = regular;
+              }
+              final paragraphFormat = PdfStringFormat(
+                alignment: rtl ? PdfTextAlignment.right : PdfTextAlignment.left,
+                textDirection: rtl
+                    ? PdfTextDirection.rightToLeft
+                    : PdfTextDirection.leftToRight,
+              );
+              PdfTextElement(
+                text: text,
+                font: fallback != null && _needsFallback(text) && !rtl
+                    ? fallback
+                    : paragraphFont,
+                format: paragraphFormat,
+              ).draw(
+                page: page,
+                bounds: Rect.fromLTWH(
+                  left,
+                  top + paragraphIndex * lineHeight,
+                  width,
+                  math.max(lineHeight, 48),
+                ),
+                format: PdfLayoutFormat(layoutType: PdfLayoutType.onePage),
+              );
+            }
+          }
+        }
+        await Future<void>.delayed(Duration.zero);
+      }
+      progress((slideIndex + 1) / slides.length);
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  static void _drawSlideText(
+    PdfPage page,
+    String text,
+    PdfFont font,
+    double x,
+    double y,
+    double width,
+    double height,
+  ) {
+    final rtl = _containsArabic(text);
+    page.graphics.drawString(
+      text,
+      font,
+      bounds: Rect.fromLTWH(x, y, width, height),
+      format: PdfStringFormat(
+        alignment: rtl ? PdfTextAlignment.right : PdfTextAlignment.left,
+        textDirection: rtl
+            ? PdfTextDirection.rightToLeft
+            : PdfTextDirection.leftToRight,
+      ),
+    );
+  }
+
   static bool _containsArabic(String text) =>
       RegExp(r'[\u0600-\u08FF]').hasMatch(text);
 
@@ -536,6 +723,26 @@ abstract class OfflineOfficePdfConverter implements Converter {
   );
 
   static List<String> _parsedText(Map<String, Object?> parsed) {
+    if (parsed['kind'] == 'pptx') {
+      final text = <String>[];
+      for (final slide in parsed['slides'] as List) {
+        for (final item in (slide as Map)['blocks'] as List) {
+          final block = item as Map;
+          if (block['type'] == 'text') {
+            text.addAll(
+              (block['paragraphs'] as List).map(
+                (paragraph) => (paragraph as Map)['text'] as String,
+              ),
+            );
+          } else if (block['type'] == 'table') {
+            text.addAll(
+              (block['rows'] as List).map((row) => (row as List).join(' ')),
+            );
+          }
+        }
+      }
+      return text;
+    }
     if (parsed['kind'] == 'docx') {
       final text = <String>[];
       for (final item in parsed['blocks'] as List) {
@@ -617,4 +824,8 @@ class OfflineOfficeConversionWarnings {
 
 class DocxToPdfConverter extends OfflineOfficePdfConverter {
   const DocxToPdfConverter();
+}
+
+class PptxToPdfConverter extends OfflineOfficePdfConverter {
+  const PptxToPdfConverter();
 }

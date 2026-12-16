@@ -632,4 +632,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get offlineMissingGlyphs =>
       'Einige Zeichen werden möglicherweise nicht angezeigt, da keine passende Schrift verfügbar ist.';
+
+  @override
+  String get offlineImagesSkipped =>
+      'Einige eingebettete Bilder wurden wegen der Offline-Bildlimits ausgelassen.';
 }

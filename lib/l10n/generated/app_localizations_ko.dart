@@ -620,4 +620,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get offlineMissingGlyphs => '적절한 글꼴이 없어 일부 문자가 표시되지 않을 수 있습니다.';
+
+  @override
+  String get offlineImagesSkipped => '오프라인 이미지 제한을 초과한 일부 포함 이미지가 생략되었습니다.';
 }

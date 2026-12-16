@@ -18,17 +18,25 @@ class SimulatedConverter implements Converter {
   final Duration duration;
 
   @override
-  Future<File> convert(ConversionJob job, void Function(double) onProgress, CancelToken cancel) async {
+  Future<File> convert(
+    ConversionJob job,
+    void Function(double) onProgress,
+    CancelToken cancel,
+  ) async {
     const ticks = 40;
     for (var i = 1; i <= ticks; i++) {
-      await Future<void>.delayed(Duration(milliseconds: duration.inMilliseconds ~/ ticks));
+      await Future<void>.delayed(
+        Duration(milliseconds: duration.inMilliseconds ~/ ticks),
+      );
       if (cancel.isCancelled) throw const ConversionCancelledException();
       onProgress(i / ticks);
     }
     final output = File(job.outputPath);
     await output.parent.create(recursive: true);
     if (cancel.isCancelled) throw const ConversionCancelledException();
-    await output.writeAsString('Placeholder output created by the simulated converter.\nSource: ${job.sourceFiles.join(', ')}\n');
+    await output.writeAsString(
+      'Placeholder output created by the simulated converter.\nSource: ${job.sourceFiles.join(', ')}\n',
+    );
     return output;
   }
 }
@@ -46,23 +54,45 @@ class ConverterRegistry {
     for (final id in _cloudToolIds) id: CloudConvertConverter(toolId: id),
     'wordPdf': const DocxToPdfConverter(),
     'excelPdf': const ExcelToPdfConverter(),
+    'powerPointPdf': const PptxToPdfConverter(),
     'rtfPdf': const RtfToPdfConverter(),
   };
   static const _supportedToolIds = <String>{
-    'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfText', 'pdfRtf', 'pdfJpg', 'pdfPng',
-    'wordPdf', 'excelPdf', 'powerPointPdf', 'textPdf', 'rtfPdf', 'markdownPdf', 'imagesPdf',
+    'pdfWord',
+    'pdfExcel',
+    'pdfPowerPoint',
+    'pdfText',
+    'pdfRtf',
+    'pdfJpg',
+    'pdfPng',
+    'wordPdf',
+    'excelPdf',
+    'powerPointPdf',
+    'textPdf',
+    'rtfPdf',
+    'markdownPdf',
+    'imagesPdf',
   };
   static const _cloudToolIds = <String>{
-    'pdfWord', 'pdfExcel', 'pdfPowerPoint', 'pdfRtf',
-    'powerPointPdf', 'libraryOfficePdf',
+    'pdfWord',
+    'pdfExcel',
+    'pdfPowerPoint',
+    'pdfRtf',
+    'libraryOfficePdf',
   };
 
   static Converter? forTool(String toolId) => _converters[toolId];
-  static void register(String toolId, Converter converter) => _converters[toolId] = converter;
+  static void register(String toolId, Converter converter) =>
+      _converters[toolId] = converter;
 
   static String extensionFor(String toolId) => switch (toolId) {
-    'pdfWord' => 'docx', 'pdfExcel' => 'xlsx', 'pdfPowerPoint' => 'pptx',
-    'pdfText' => 'txt', 'pdfRtf' => 'rtf', 'pdfJpg' => 'jpg', 'pdfPng' => 'png',
+    'pdfWord' => 'docx',
+    'pdfExcel' => 'xlsx',
+    'pdfPowerPoint' => 'pptx',
+    'pdfText' => 'txt',
+    'pdfRtf' => 'rtf',
+    'pdfJpg' => 'jpg',
+    'pdfPng' => 'png',
     _ => 'pdf',
   };
 }

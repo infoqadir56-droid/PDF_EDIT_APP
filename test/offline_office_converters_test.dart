@@ -113,8 +113,13 @@ void main() {
       expect(ConverterRegistry.forTool('excelPdf'), isA<ExcelToPdfConverter>());
       expect(CloudConvertNaming.formatsFor('rtfPdf'), isNull);
       expect(CloudConvertNaming.formatsFor('excelPdf'), isNull);
-      expect(CloudConvertNaming.formatsFor('wordPdf'), ('docx', 'pdf'));
-      expect(CloudConvertNaming.formatsFor('powerPointPdf'), ('pptx', 'pdf'));
+      expect(ConverterRegistry.forTool('wordPdf'), isA<DocxToPdfConverter>());
+      expect(CloudConvertNaming.formatsFor('wordPdf'), isNull);
+      expect(
+        ConverterRegistry.forTool('powerPointPdf'),
+        isA<PptxToPdfConverter>(),
+      );
+      expect(CloudConvertNaming.formatsFor('powerPointPdf'), isNull);
     },
   );
 
