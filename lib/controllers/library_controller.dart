@@ -133,6 +133,9 @@ class LibraryController extends ChangeNotifier {
   }
 
   Future<void> _cleanZipTempCache() async {
+    // This cache is used by Android ZIP extraction. Desktop widget tests may
+    // not provide the path-provider platform channel, so do not block startup.
+    if (!Platform.isAndroid) return;
     try {
       final temporary = await getTemporaryDirectory();
       await cleanZipTempCache(temporary.path);

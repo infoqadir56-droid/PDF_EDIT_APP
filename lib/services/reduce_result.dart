@@ -22,7 +22,7 @@ String reduceResultMessage(int originalBytes, int reducedBytes) =>
     '(${percentSmaller(originalBytes, reducedBytes)}% smaller)';
 
 String reducedFileName(String sourcePath, {int suffix = 0}) {
-  final basename = sourcePath.split(Platform.pathSeparator).last;
+  final basename = sourcePath.split(RegExp(r'[/\\]')).last;
   final dot = basename.lastIndexOf('.');
   final stem = dot > 0 ? basename.substring(0, dot) : basename;
   final safeStem = stem.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');

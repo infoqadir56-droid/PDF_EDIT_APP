@@ -982,11 +982,13 @@ abstract class AppLocalizations {
   String get splitPdfTitle => _splitText(0);
   String get splitEvery => _splitText(1);
   String get splitPageUnit => _splitText(2);
-  String get splitEveryHint => _splitText(3);
+  String splitEveryHint(int max) =>
+      _splitText(3).replaceAll('{max}', '$max');
   String get splitSinglePage => _splitText(4);
   String get splitOpenFailed => _splitText(5);
   String get splitComplete => _splitText(6);
-  String get splitCutAfterPage => _splitText(7);
+  String splitCutAfterPage(int page) =>
+      _splitText(7).replaceAll('{page}', '$page');
 
   /// No description provided for @toolMarkdownToPdf.
   ///

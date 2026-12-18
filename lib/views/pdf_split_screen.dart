@@ -276,10 +276,7 @@ class _PdfSplitScreenState extends State<PdfSplitScreen> {
                             child: Text(
                               AppLocalizations.of(
                                 context,
-                              ).splitEveryHint.replaceAll(
-                                '{max}',
-                                '${(_pageCount ?? 1) - 1}',
-                              ),
+                              ).splitEveryHint((_pageCount ?? 1) - 1),
                               style: TextStyle(
                                 color: theme.colorScheme.error,
                                 fontSize: 12,
@@ -409,7 +406,7 @@ class _PdfSplitScreenState extends State<PdfSplitScreen> {
             button: true,
             label: AppLocalizations.of(
               context,
-            ).splitCutAfterPage.replaceAll('{page}', '$afterPage'),
+            ).splitCutAfterPage(afterPage),
             selected: active,
             child: Material(
               color: active

@@ -10,7 +10,7 @@ class ZipEntryInfo {
 }
 
 String zipOutputName(String firstPath, {int suffix = 0}) {
-  final name = firstPath.split(Platform.pathSeparator).last;
+  final name = _portableBasename(firstPath);
   final dot = name.lastIndexOf('.');
   final rawStem = dot > 0 ? name.substring(0, dot) : name;
   final stem = rawStem.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
@@ -20,7 +20,7 @@ String zipOutputName(String firstPath, {int suffix = 0}) {
 List<String> uniqueZipEntryNames(Iterable<String> paths) {
   final used = <String>{};
   return paths.map((path) {
-    final name = path.split(Platform.pathSeparator).last;
+    final name = _portableBasename(path);
     if (used.add(name)) return name;
     final dot = name.lastIndexOf('.');
     final stem = dot > 0 ? name.substring(0, dot) : name;
@@ -34,6 +34,8 @@ List<String> uniqueZipEntryNames(Iterable<String> paths) {
     return candidate;
   }).toList(growable: false);
 }
+
+String _portableBasename(String path) => path.split(RegExp(r'[/\\]')).last;
 
 bool zipShouldStore(String name) => const {
   'jpg','jpeg','png','webp','gif','mp3','mp4','mkv','zip','rar','7z',

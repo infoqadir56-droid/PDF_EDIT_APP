@@ -165,12 +165,13 @@ class _PdfCropScreenState extends State<PdfCropScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(); // progress
       await overlay;
-      if (saved == null)
+      final outputItem = saved;
+      if (outputItem == null)
         throw StateError('The cropped PDF was not added to the library.');
       Navigator.of(context).pop();
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => PdfWorkspacePage(item: saved)),
-      );
+      await Navigator.of(context).push<void>(MaterialPageRoute(
+        builder: (_) => PdfWorkspacePage(item: outputItem),
+      ));
     } catch (error) {
       if (mounted) {
         Navigator.of(context).pop();
