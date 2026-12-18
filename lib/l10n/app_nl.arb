@@ -33,7 +33,38 @@
   "toolsOthers": "Overig",
   "toolPdfToWord": "PDF naar Word",
   "toolSplit": "Splitsen",
+  "splitPdfTitle": "PDF splitsen",
+  "splitEvery": "Splits elke",
+  "splitPageUnit": "pagina(’s)",
+  "splitEveryHint": "Voer een getal van 1 tot {max} in",
+  "splitSinglePage": "Deze PDF heeft maar één pagina",
+  "splitOpenFailed": "Deze PDF kan niet worden geopend. Het bestand is mogelijk beschadigd of met een wachtwoord beveiligd.",
+  "splitComplete": "Splitsen voltooid",
+  "splitCutAfterPage": "Splitsen na pagina {page}",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "Samenvoegen",
+  "mergeClear": "Wissen",
+  "mergeDragHint": "Houd ingedrukt en sleep om de volgorde te wijzigen.",
+  "addPdfFile": "PDF-bestand toevoegen",
+  "showPages": "Pagina’s tonen",
+  "mergePage": "Pagina",
+  "mergePages": "pagina’s",
+  "mergeSavedToLibrary": "Samengevoegde PDF opgeslagen in je bibliotheek.",
+  "mergeFailed": "Deze PDF-pagina’s konden niet worden samengevoegd.",
+  "mergeOpenFailed": "Deze PDF kon niet worden geopend.",
   "toolMarkdownToPdf": "Markdown naar PDF",
   "toolCompressToZip": "Comprimeren naar ZIP",
   "toolPdfToJpg": "PDF naar JPG",
@@ -74,5 +105,41 @@
   "offlineTooLarge": "Dit bestand is te groot voor offline conversie (limiet: 20 MiB).",
   "offlineUnsupported": "Dit bestandsformaat wordt offline niet ondersteund.",
   "offlineMissingGlyphs": "Sommige tekens worden mogelijk niet weergegeven omdat er geen geschikt lettertype is.",
-  "offlineImagesSkipped": "Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden."
+  "offlineImagesSkipped": "Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden.",
+  "reduceHighLevel": "Hoog niveau",
+  "reduceHighDescription": "Kleiner bestand en lagere kwaliteit",
+  "reduceMediumLevel": "Gemiddeld niveau",
+  "reduceMediumDescription": "Gemiddelde grootte en gebalanceerde kwaliteit",
+  "reduceLowLevel": "Laag niveau",
+  "reduceLowDescription": "Groter bestand en hogere kwaliteit",
+  "reduceAction": "Verkleinen",
+  "reduceAlreadyOptimized": "Dit bestand is al geoptimaliseerd en kan niet verder worden verkleind.",
+  "reduceFailure": "Deze PDF kon niet worden verkleind. Het bestand is mogelijk beschadigd of met een wachtwoord beveiligd.",
+  "reduceResultMessage": "Van {original} naar {reduced} ({percent}% kleiner)",
+  "reduceOpen": "Openen",
+  "zipCreated": "ZIP gemaakt: {count} bestanden, {size}",
+  "zipFailure": "Deze ZIP kon niet worden gemaakt. Een bestand ontbreekt mogelijk.",
+  "zipLowStorage": "Onvoldoende opslagruimte om deze ZIP te maken.",
+  "zipItemCount": "{count} items",
+  "zipCorrupt": "Dit ZIP-bestand is beschadigd of kan niet worden gelezen.",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "Pagina",
+  "cropRestore": "Herstellen",
+  "cropApplyAll": "Toepassen op alle pagina's",
+  "cropDone": "Gereed",
+  "cropFailure": "Deze PDF kan niet worden bijgesneden. Het bestand is mogelijk beschadigd, beveiligd of niet ondersteund.",
+  "extractAll": "Alles",
+  "extractSelectedCount": "{count} geselecteerd",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "Extraheren",
+  "extractFailure": "Het extraheren van de gekozen paginas is mislukt. De PDF is mogelijk beschadigd of beveiligd."
 }

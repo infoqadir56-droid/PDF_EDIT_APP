@@ -623,4 +623,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get offlineImagesSkipped => '오프라인 이미지 제한을 초과한 일부 포함 이미지가 생략되었습니다.';
+
+  @override
+  String get cropPage => '페이지';
+  @override
+  String get cropRestore => '복원';
+  @override
+  String get cropApplyAll => '모든 페이지에 적용';
+  @override
+  String get cropDone => '완료';
+  @override
+  String get cropFailure => '이 PDF를 자를 수 없습니다. 파일이 손상되었거나 보호되었거나 지원되지 않을 수 있습니다.';
+
+  @override
+  String get extractAll => '전체';
+  @override
+  String extractSelectedCount(int count) => '{count}개 선택됨'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => '추출';
+  @override
+  String get extractFailure => '선택한 페이지를 추출할 수 없습니다. PDF가 손상되었거나 보호되어 있을 수 있습니다.';
 }

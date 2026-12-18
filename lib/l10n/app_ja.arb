@@ -33,7 +33,38 @@
   "toolsOthers": "その他",
   "toolPdfToWord": "PDFからWord",
   "toolSplit": "分割",
+  "splitPdfTitle": "PDFを分割",
+  "splitEvery": "分割間隔",
+  "splitPageUnit": "ページごと",
+  "splitEveryHint": "1から{max}までの数を入力してください",
+  "splitSinglePage": "このPDFは1ページのみです",
+  "splitOpenFailed": "PDFを開けませんでした。破損しているか、パスワードで保護されている可能性があります。",
+  "splitComplete": "分割が完了しました",
+  "splitCutAfterPage": "{page}ページの後で分割",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "結合",
+  "mergeClear": "クリア",
+  "mergeDragHint": "長押ししてドラッグすると順序を変更できます。",
+  "addPdfFile": "PDFファイルを追加",
+  "showPages": "ページを表示",
+  "mergePage": "ページ",
+  "mergePages": "ページ",
+  "mergeSavedToLibrary": "結合したPDFをライブラリに保存しました。",
+  "mergeFailed": "PDFページを結合できませんでした。",
+  "mergeOpenFailed": "このPDFを開けませんでした。",
   "toolMarkdownToPdf": "MarkdownからPDF",
   "toolCompressToZip": "ZIPに圧縮",
   "toolPdfToJpg": "PDFからJPG",
@@ -74,5 +105,41 @@
   "offlineTooLarge": "ファイルが大きすぎるためオフライン変換できません（上限: 20 MiB）。",
   "offlineUnsupported": "この形式はオフライン変換に対応していません。",
   "offlineMissingGlyphs": "適切なフォントがないため、一部の文字が表示されない場合があります。",
-  "offlineImagesSkipped": "オフラインの画像制限を超えたため、一部の埋め込み画像を省略しました。"
+  "offlineImagesSkipped": "オフラインの画像制限を超えたため、一部の埋め込み画像を省略しました。",
+  "reduceHighLevel": "高レベル",
+  "reduceHighDescription": "サイズを小さく、画質を低く",
+  "reduceMediumLevel": "中レベル",
+  "reduceMediumDescription": "サイズと画質のバランス",
+  "reduceLowLevel": "低レベル",
+  "reduceLowDescription": "サイズを大きく、画質を高く",
+  "reduceAction": "縮小",
+  "reduceAlreadyOptimized": "このファイルはすでに最適化されており、これ以上縮小できません。",
+  "reduceFailure": "PDFを縮小できませんでした。破損しているか、パスワードで保護されている可能性があります。",
+  "reduceResultMessage": "{original} から {reduced} に縮小（{percent}%削減）",
+  "reduceOpen": "開く",
+  "zipCreated": "ZIPを作成しました: {count}ファイル、{size}",
+  "zipFailure": "ZIPを作成できませんでした。ファイルがないか読み取れない可能性があります。",
+  "zipLowStorage": "ZIPを作成する空き容量が不足しています。",
+  "zipItemCount": "{count}件",
+  "zipCorrupt": "ZIPファイルが破損しているか、読み取れません。",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "ページ",
+  "cropRestore": "元に戻す",
+  "cropApplyAll": "すべてのページに適用",
+  "cropDone": "完了",
+  "cropFailure": "このPDFをトリミングできません。破損、保護されているか、未対応の可能性があります。",
+  "extractAll": "すべて",
+  "extractSelectedCount": "{count} 件を選択",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "抽出",
+  "extractFailure": "選択したページを抽出できませんでした。PDFが破損しているか、保護されている可能性があります。"
 }

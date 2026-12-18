@@ -630,4 +630,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get offlineImagesSkipped =>
       'Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки.';
+
+  @override
+  String get cropPage => 'Страница';
+  @override
+  String get cropRestore => 'Сбросить';
+  @override
+  String get cropApplyAll => 'Применить ко всем страницам';
+  @override
+  String get cropDone => 'Готово';
+  @override
+  String get cropFailure => 'Не удалось обрезать PDF. Возможно, файл повреждён, защищён или не поддерживается.';
+
+  @override
+  String get extractAll => 'Все';
+  @override
+  String extractSelectedCount(int count) => 'Выбрано: {count}'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => 'Извлечь';
+  @override
+  String get extractFailure => 'Не удалось извлечь выбранные страницы. Возможно, PDF повреждён или защищён.';
 }

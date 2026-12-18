@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -10,6 +11,8 @@ import 'saved_file_actions_sheet.dart';
 import 'pdf_workspace_page.dart';
 import 'settings_feedback_screen.dart';
 import 'settings_language_screen.dart';
+import 'zip_contents_screen.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'tools_page.dart';
 import 'conversion_progress_dialog.dart';
 import '../models/conversion_job.dart';
@@ -481,7 +484,9 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
             const SizedBox(height: 5),
             Text(
-              _date(item.addedAt),
+              item.kind == 'zip'
+                  ? AppLocalizations.of(context).zipItemCount(item.itemCount ?? 0)
+                  : _date(item.addedAt),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: _muted),
@@ -532,7 +537,9 @@ class _LibraryPageState extends State<LibraryPage> {
       child: Center(
         child: Icon(
           _fileIcon(item),
-          size: item.kind == 'folder' ? 78 : 68,
+          size: item.kind == 'folder' || item.kind == 'zip' ||
+                  item.kind == 'conversion' && item.path.toLowerCase().endsWith('.zip')
+              ? 78 : 68,
           color: _fileColor(item),
         ),
       ),
@@ -551,7 +558,9 @@ class _LibraryPageState extends State<LibraryPage> {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontWeight: FontWeight.w600, color: _ink),
       ),
-      subtitle: Text(_date(item.addedAt), style: TextStyle(color: _muted)),
+      subtitle: Text(item.kind == 'zip'
+          ? AppLocalizations.of(context).zipItemCount(item.itemCount ?? 0)
+          : _date(item.addedAt), style: TextStyle(color: _muted)),
       trailing: item.kind == 'conversion'
           ? _conversionStatusAction(item)
           : IconButton(onPressed: () => _actions(item), icon: const Icon(Icons.more_vert_rounded)),
@@ -559,7 +568,8 @@ class _LibraryPageState extends State<LibraryPage> {
   );
 
   IconData _fileIcon(LibraryItem item) => switch (item.kind) {
-    'folder' => Icons.folder_rounded,
+    'folder' || 'zip' => Icons.folder_rounded,
+    _ when item.kind == 'conversion' && item.path.toLowerCase().endsWith('.zip') => Icons.folder_rounded,
     'word' => Icons.article_rounded,
     'excel' => Icons.table_chart_rounded,
     'powerpoint' => Icons.slideshow_rounded,
@@ -573,7 +583,8 @@ class _LibraryPageState extends State<LibraryPage> {
   };
 
   Color _fileColor(LibraryItem item) => switch (item.kind) {
-    'folder' => const Color(0xFF56C5F0),
+    'folder' || 'zip' => const Color(0xFF56C5F0),
+    _ when item.kind == 'conversion' && item.path.toLowerCase().endsWith('.zip') => const Color(0xFF56C5F0),
     'word' => const Color(0xFF398ED8),
     'excel' => const Color(0xFF45A878),
     'powerpoint' => const Color(0xFFE8754D),
@@ -761,6 +772,12 @@ class _LibraryPageState extends State<LibraryPage> {
           builder: (_) => FolderContentsScreen(folder: item, controller: c),
         ),
       );
+      return;
+    }
+    if (item.kind == 'zip') {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ZipContentsScreen(item: item, controller: c),
+      ));
       return;
     }
     if (item.kind == 'pdf') {
@@ -996,7 +1013,7 @@ class _LibraryPageState extends State<LibraryPage> {
                   Navigator.pop(ctx);
                   _convertOfficeToPdf(item);
                 }),
-                _actionTile('Share', Icons.ios_share_rounded, () {
+                _actionTile(AppLocalizations.of(context).share, Icons.ios_share_rounded, () {
                   Navigator.pop(ctx);
                   _runAction(() => PdfActionsController.shareLibraryFile(item.path, item.name, isImage: item.kind == 'image'));
                 }),
@@ -1007,13 +1024,15 @@ class _LibraryPageState extends State<LibraryPage> {
               ]),
               if (!_isOffice(item)) ...[
               _actionGroup([
-                _actionTile('Share', Icons.ios_share_rounded, () {
+                _actionTile(AppLocalizations.of(context).share, Icons.ios_share_rounded, () {
                   Navigator.pop(ctx);
                   _runAction(
-                    () => PdfActionsController.shareLibraryFile(item.path, item.name, isImage: item.kind == 'image'),
+                    () => item.kind == 'zip'
+                        ? PdfActionsController.shareAnyLibraryFile(item.path, '${item.name}.zip')
+                        : PdfActionsController.shareLibraryFile(item.path, item.name, isImage: item.kind == 'image'),
                   );
                 }),
-                _actionTile('Print', Icons.print_outlined, () {
+                if (item.kind != 'zip') _actionTile('Print', Icons.print_outlined, () {
                   Navigator.pop(ctx);
                   _runAction(
                     () => PdfActionsController.printLibraryFile(
@@ -1021,6 +1040,10 @@ class _LibraryPageState extends State<LibraryPage> {
                       isImage: item.kind == 'image',
                     ),
                   );
+                }),
+                if (item.kind == 'zip') _actionTile(AppLocalizations.of(context).saveAs, Icons.save_alt_rounded, () {
+                  Navigator.pop(ctx);
+                  _runAction(() => PdfActionsController.saveLibraryFileCopy(item.path, '${item.name}.zip').then((saved) => saved ? ConversionStrings(Localizations.localeOf(context)).text('saved') : null));
                 }),
               ]),
               const SizedBox(height: 12),
@@ -1036,6 +1059,20 @@ class _LibraryPageState extends State<LibraryPage> {
                     _convertToPdf(item);
                   },
                 ),
+              if (item.kind == 'zip') ...[
+                _actionTile(AppLocalizations.of(context).rename, Icons.drive_file_rename_outline, () {
+                  Navigator.pop(ctx);
+                  _renameZip(item);
+                }),
+                _actionTile(AppLocalizations.of(context).move, Icons.drive_file_move_outline, () {
+                  Navigator.pop(ctx);
+                  _moveZip(item);
+                }),
+                _actionTile(AppLocalizations.of(context).delete, Icons.delete_outline, () {
+                  Navigator.pop(ctx);
+                  _deleteZip(item);
+                }),
+              ],
               _actionTile(
                 item.isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
                 item.isFavorite
@@ -1152,6 +1189,36 @@ class _LibraryPageState extends State<LibraryPage> {
     } catch (_) {
       if (mounted) _toast(ConversionStrings(Localizations.localeOf(context)).text('fileActionFailed'));
     }
+  }
+
+  Future<void> _renameZip(LibraryItem item) async {
+    final controller = TextEditingController(text: item.name);
+    final name = await showDialog<String>(context: context, builder: (context) => AlertDialog(
+      title: Text(AppLocalizations.of(context).zipRenameTitle),
+      content: TextField(controller: controller, autofocus: true, textDirection: Directionality.of(context)),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(AppLocalizations.of(context).rename))],
+    ));
+    controller.dispose();
+    if (name == null || !mounted) return;
+    try { await c.renameZipItem(item, name); } catch (_) { _toast(AppLocalizations.of(context).zipActionFailure); }
+  }
+
+  Future<void> _moveZip(LibraryItem item) async {
+    try {
+      final directory = await FilePicker.platform.getDirectoryPath();
+      if (directory != null) await c.moveZipItem(item, directory);
+    } catch (_) { if (mounted) _toast(AppLocalizations.of(context).zipActionFailure); }
+  }
+
+  Future<void> _deleteZip(LibraryItem item) async {
+    final accepted = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(AppLocalizations.of(context).zipDeleteTitle),
+      content: Text(item.name),
+      actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.of(context).delete))],
+    ));
+    if (accepted == true) await c.remove(item);
   }
 
   Future<void> _runAction(Future<String?> Function() action) async {

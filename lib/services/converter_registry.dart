@@ -10,6 +10,9 @@ import 'converters/pdf_to_text_converter.dart';
 import 'converters/pdf_to_image_converter.dart';
 import 'converters/cloudconvert_converter.dart';
 import 'converters/offline_office_pdf_converter.dart';
+import 'converters/split_converter.dart';
+import 'converters/reduce_converter.dart';
+import 'converters/zip_converter.dart';
 
 export 'converter.dart';
 
@@ -51,6 +54,9 @@ class ConverterRegistry {
     'pdfText': const PdfToTextConverter(),
     'pdfJpg': const PdfToImageConverter(PdfImageOutput.jpg),
     'pdfPng': const PdfToImageConverter(PdfImageOutput.png),
+    'split': const SplitConverter(),
+    'reduce': const ReduceConverter(),
+    'zip': const ZipConverter(),
     for (final id in _cloudToolIds) id: CloudConvertConverter(toolId: id),
     'wordPdf': const DocxToPdfConverter(),
     'excelPdf': const ExcelToPdfConverter(),
@@ -86,6 +92,9 @@ class ConverterRegistry {
       _converters[toolId] = converter;
 
   static String extensionFor(String toolId) => switch (toolId) {
+    'split' => 'split',
+    'reduce' => 'reduced',
+    'zip' => 'zip',
     'pdfWord' => 'docx',
     'pdfExcel' => 'xlsx',
     'pdfPowerPoint' => 'pptx',

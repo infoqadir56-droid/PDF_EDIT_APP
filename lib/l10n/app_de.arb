@@ -33,7 +33,38 @@
   "toolsOthers": "Weitere",
   "toolPdfToWord": "PDF zu Word",
   "toolSplit": "Teilen",
+  "splitPdfTitle": "PDF teilen",
+  "splitEvery": "Teilen alle",
+  "splitPageUnit": "Seite(n)",
+  "splitEveryHint": "Gib eine Zahl von 1 bis {max} ein",
+  "splitSinglePage": "Dieses PDF hat nur eine Seite",
+  "splitOpenFailed": "Dieses PDF konnte nicht geöffnet werden. Es ist möglicherweise beschädigt oder passwortgeschützt.",
+  "splitComplete": "Aufteilung abgeschlossen",
+  "splitCutAfterPage": "Nach Seite {page} teilen",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "Zusammenführen",
+  "mergeClear": "Leeren",
+  "mergeDragHint": "Lange drücken und ziehen, um die Reihenfolge zu ändern.",
+  "addPdfFile": "PDF-Datei hinzufügen",
+  "showPages": "Seiten anzeigen",
+  "mergePage": "Seite",
+  "mergePages": "Seiten",
+  "mergeSavedToLibrary": "Zusammengeführte PDF in der Bibliothek gespeichert.",
+  "mergeFailed": "PDF-Seiten konnten nicht zusammengeführt werden.",
+  "mergeOpenFailed": "Diese PDF konnte nicht geöffnet werden.",
   "toolMarkdownToPdf": "Markdown zu PDF",
   "toolCompressToZip": "Als ZIP komprimieren",
   "toolPdfToJpg": "PDF zu JPG",
@@ -74,5 +105,41 @@
   "offlineTooLarge": "Die Datei ist für die Offline-Konvertierung zu groß (Limit: 20 MiB).",
   "offlineUnsupported": "Dieses Dateiformat wird offline nicht unterstützt.",
   "offlineMissingGlyphs": "Einige Zeichen werden möglicherweise nicht angezeigt, da keine passende Schrift verfügbar ist.",
-  "offlineImagesSkipped": "Einige eingebettete Bilder wurden wegen der Offline-Bildlimits ausgelassen."
+  "offlineImagesSkipped": "Einige eingebettete Bilder wurden wegen der Offline-Bildlimits ausgelassen.",
+  "reduceHighLevel": "Hohe Stufe",
+  "reduceHighDescription": "Kleinere Datei und geringere Qualität",
+  "reduceMediumLevel": "Mittlere Stufe",
+  "reduceMediumDescription": "Mittlere Dateigröße und ausgewogene Qualität",
+  "reduceLowLevel": "Niedrige Stufe",
+  "reduceLowDescription": "Größere Datei und höhere Qualität",
+  "reduceAction": "Verkleinern",
+  "reduceAlreadyOptimized": "Diese Datei ist bereits optimiert und kann nicht weiter verkleinert werden.",
+  "reduceFailure": "Diese PDF konnte nicht verkleinert werden. Sie ist möglicherweise beschädigt oder passwortgeschützt.",
+  "reduceResultMessage": "{original} auf {reduced} verkleinert ({percent}% kleiner)",
+  "reduceOpen": "Öffnen",
+  "zipCreated": "ZIP erstellt: {count} Dateien, {size}",
+  "zipFailure": "ZIP konnte nicht erstellt werden. Eine Datei fehlt möglicherweise.",
+  "zipLowStorage": "Nicht genügend Speicherplatz für dieses ZIP.",
+  "zipItemCount": "{count} Elemente",
+  "zipCorrupt": "Diese ZIP-Datei ist beschädigt oder konnte nicht gelesen werden.",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "Seite",
+  "cropRestore": "Zurücksetzen",
+  "cropApplyAll": "Auf alle Seiten anwenden",
+  "cropDone": "Fertig",
+  "cropFailure": "Diese PDF konnte nicht zugeschnitten werden. Sie ist möglicherweise beschädigt, geschützt oder wird nicht unterstützt.",
+  "extractAll": "Alle",
+  "extractSelectedCount": "{count} ausgewählt",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "Extrahieren",
+  "extractFailure": "Die ausgewählten Seiten konnten nicht extrahiert werden. Die PDF ist möglicherweise beschädigt oder geschützt."
 }

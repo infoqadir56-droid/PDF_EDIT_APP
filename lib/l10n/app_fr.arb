@@ -33,7 +33,38 @@
   "toolsOthers": "Autres",
   "toolPdfToWord": "PDF vers Word",
   "toolSplit": "Diviser",
+  "splitPdfTitle": "Diviser le PDF",
+  "splitEvery": "Diviser toutes les",
+  "splitPageUnit": "page(s)",
+  "splitEveryHint": "Saisissez un nombre de 1 à {max}",
+  "splitSinglePage": "Ce PDF ne contient qu’une page",
+  "splitOpenFailed": "Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.",
+  "splitComplete": "Division terminée",
+  "splitCutAfterPage": "Couper après la page {page}",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "Fusionner",
+  "mergeClear": "Effacer",
+  "mergeDragHint": "Maintenez appuyé et faites glisser pour modifier l’ordre.",
+  "addPdfFile": "Ajouter un fichier PDF",
+  "showPages": "Afficher les pages",
+  "mergePage": "Page",
+  "mergePages": "pages",
+  "mergeSavedToLibrary": "Le PDF fusionné a été enregistré dans votre bibliothèque.",
+  "mergeFailed": "Impossible de fusionner ces pages PDF.",
+  "mergeOpenFailed": "Impossible d’ouvrir ce PDF.",
   "toolMarkdownToPdf": "Markdown vers PDF",
   "toolCompressToZip": "Compresser en ZIP",
   "toolPdfToJpg": "PDF vers JPG",
@@ -74,5 +105,41 @@
   "offlineTooLarge": "Ce fichier est trop volumineux pour une conversion hors ligne (limite : 20 Mio).",
   "offlineUnsupported": "Ce format n’est pas pris en charge pour la conversion hors ligne.",
   "offlineMissingGlyphs": "Certains caractères peuvent manquer, car aucune police adaptée n’est disponible.",
-  "offlineImagesSkipped": "Certaines images intégrées ont été ignorées car elles dépassent les limites hors ligne."
+  "offlineImagesSkipped": "Certaines images intégrées ont été ignorées car elles dépassent les limites hors ligne.",
+  "reduceHighLevel": "Niveau élevé",
+  "reduceHighDescription": "Fichier plus petit et qualité inférieure",
+  "reduceMediumLevel": "Niveau moyen",
+  "reduceMediumDescription": "Taille moyenne et qualité équilibrée",
+  "reduceLowLevel": "Niveau faible",
+  "reduceLowDescription": "Fichier plus grand et meilleure qualité",
+  "reduceAction": "Réduire",
+  "reduceAlreadyOptimized": "Ce fichier est déjà optimisé et ne peut pas être davantage réduit.",
+  "reduceFailure": "Impossible de réduire ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.",
+  "reduceResultMessage": "De {original} à {reduced} ({percent} % de moins)",
+  "reduceOpen": "Ouvrir",
+  "zipCreated": "ZIP créé : {count} fichiers, {size}",
+  "zipFailure": "Impossible de créer ce ZIP. Un fichier est peut-être manquant.",
+  "zipLowStorage": "Espace insuffisant pour créer ce ZIP.",
+  "zipItemCount": "{count} éléments",
+  "zipCorrupt": "Ce ZIP est endommagé ou illisible.",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "Page",
+  "cropRestore": "Rétablir",
+  "cropApplyAll": "Appliquer à toutes les pages",
+  "cropDone": "Terminé",
+  "cropFailure": "Impossible de recadrer ce PDF. Il est peut-être endommagé, protégé ou non pris en charge.",
+  "extractAll": "Tout",
+  "extractSelectedCount": "{count} sélectionnée(s)",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "Extraire",
+  "extractFailure": "Impossible d’extraire les pages sélectionnées. Le PDF est peut-être endommagé ou protégé."
 }

@@ -631,4 +631,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get offlineImagesSkipped =>
       'Se omitieron algunas imágenes incrustadas por superar los límites sin conexión.';
+
+  @override
+  String get cropPage => 'Página';
+  @override
+  String get cropRestore => 'Restablecer';
+  @override
+  String get cropApplyAll => 'Aplicar a todas las páginas';
+  @override
+  String get cropDone => 'Hecho';
+  @override
+  String get cropFailure => 'No se pudo recortar este PDF. Puede estar dañado, protegido o no ser compatible.';
+
+  @override
+  String get extractAll => 'Todas';
+  @override
+  String extractSelectedCount(int count) => '{count} seleccionadas'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => 'Extraer';
+  @override
+  String get extractFailure => 'No se pudieron extraer las páginas seleccionadas. El PDF puede estar dañado o protegido.';
 }

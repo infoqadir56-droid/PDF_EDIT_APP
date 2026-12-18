@@ -33,7 +33,38 @@
   "toolsOthers": "기타",
   "toolPdfToWord": "PDF를 Word로",
   "toolSplit": "분할",
+  "splitPdfTitle": "PDF 분할",
+  "splitEvery": "분할 간격",
+  "splitPageUnit": "페이지마다",
+  "splitEveryHint": "1에서 {max} 사이의 숫자를 입력하세요",
+  "splitSinglePage": "이 PDF는 한 페이지뿐입니다",
+  "splitOpenFailed": "PDF를 열 수 없습니다. 파일이 손상되었거나 암호로 보호되어 있을 수 있습니다.",
+  "splitComplete": "분할 완료",
+  "splitCutAfterPage": "{page}페이지 뒤에서 자르기",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "병합",
+  "mergeClear": "지우기",
+  "mergeDragHint": "길게 누른 후 드래그하여 순서를 변경하세요.",
+  "addPdfFile": "PDF 파일 추가",
+  "showPages": "페이지 표시",
+  "mergePage": "페이지",
+  "mergePages": "페이지",
+  "mergeSavedToLibrary": "병합된 PDF를 라이브러리에 저장했습니다.",
+  "mergeFailed": "PDF 페이지를 병합할 수 없습니다.",
+  "mergeOpenFailed": "이 PDF를 열 수 없습니다.",
   "toolMarkdownToPdf": "Markdown을 PDF로",
   "toolCompressToZip": "ZIP으로 압축",
   "toolPdfToJpg": "PDF를 JPG로",
@@ -74,5 +105,41 @@
   "offlineTooLarge": "오프라인 변환에 파일이 너무 큽니다(한도: 20MiB).",
   "offlineUnsupported": "이 형식은 오프라인 변환을 지원하지 않습니다.",
   "offlineMissingGlyphs": "적절한 글꼴이 없어 일부 문자가 표시되지 않을 수 있습니다.",
-  "offlineImagesSkipped": "오프라인 이미지 제한을 초과한 일부 포함 이미지가 생략되었습니다."
+  "offlineImagesSkipped": "오프라인 이미지 제한을 초과한 일부 포함 이미지가 생략되었습니다.",
+  "reduceHighLevel": "높은 수준",
+  "reduceHighDescription": "작은 파일 크기와 낮은 품질",
+  "reduceMediumLevel": "중간 수준",
+  "reduceMediumDescription": "중간 크기와 균형 잡힌 품질",
+  "reduceLowLevel": "낮은 수준",
+  "reduceLowDescription": "큰 파일 크기와 높은 품질",
+  "reduceAction": "축소",
+  "reduceAlreadyOptimized": "이 파일은 이미 최적화되어 더 줄일 수 없습니다.",
+  "reduceFailure": "PDF를 줄일 수 없습니다. 파일이 손상되었거나 암호로 보호되어 있을 수 있습니다.",
+  "reduceResultMessage": "{original}에서 {reduced}로 축소됨 ({percent}% 감소)",
+  "reduceOpen": "열기",
+  "zipCreated": "ZIP 생성 완료: 파일 {count}개, {size}",
+  "zipFailure": "ZIP을 만들 수 없습니다. 파일이 없거나 읽을 수 없습니다.",
+  "zipLowStorage": "ZIP을 만들 저장 공간이 부족합니다.",
+  "zipItemCount": "항목 {count}개",
+  "zipCorrupt": "ZIP 파일이 손상되었거나 읽을 수 없습니다.",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "페이지",
+  "cropRestore": "복원",
+  "cropApplyAll": "모든 페이지에 적용",
+  "cropDone": "완료",
+  "cropFailure": "이 PDF를 자를 수 없습니다. 파일이 손상되었거나 보호되었거나 지원되지 않을 수 있습니다.",
+  "extractAll": "전체",
+  "extractSelectedCount": "{count}개 선택됨",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "추출",
+  "extractFailure": "선택한 페이지를 추출할 수 없습니다. PDF가 손상되었거나 보호되어 있을 수 있습니다."
 }

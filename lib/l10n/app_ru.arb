@@ -33,7 +33,38 @@
   "toolsOthers": "Другое",
   "toolPdfToWord": "PDF в Word",
   "toolSplit": "Разделить",
+  "splitPdfTitle": "Разделить PDF",
+  "splitEvery": "Разделять каждые",
+  "splitPageUnit": "стр. (страниц)",
+  "splitEveryHint": "Введите число от 1 до {max}",
+  "splitSinglePage": "В этом PDF только одна страница",
+  "splitOpenFailed": "Не удалось открыть PDF. Возможно, файл повреждён или защищён паролем.",
+  "splitComplete": "Разделение завершено",
+  "splitCutAfterPage": "Разрезать после страницы {page}",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "Объединить",
+  "mergeClear": "Очистить",
+  "mergeDragHint": "Нажмите и удерживайте, затем перетащите для изменения порядка.",
+  "addPdfFile": "Добавить PDF-файл",
+  "showPages": "Показать страницы",
+  "mergePage": "Страница",
+  "mergePages": "страниц",
+  "mergeSavedToLibrary": "Объединённый PDF сохранён в библиотеке.",
+  "mergeFailed": "Не удалось объединить страницы PDF.",
+  "mergeOpenFailed": "Не удалось открыть этот PDF.",
   "toolMarkdownToPdf": "Markdown в PDF",
   "toolCompressToZip": "Сжать в ZIP",
   "toolPdfToJpg": "PDF в JPG",
@@ -53,5 +84,41 @@
   "offlineTooLarge": "Файл слишком велик для офлайн-конвертации (лимит: 20 МиБ).",
   "offlineUnsupported": "Этот формат не поддерживается для офлайн-конвертации.",
   "offlineMissingGlyphs": "Некоторые символы могут не отображаться: подходящий шрифт недоступен.",
-  "offlineImagesSkipped": "Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки."
+  "offlineImagesSkipped": "Некоторые встроенные изображения пропущены из-за ограничений офлайн-обработки.",
+  "reduceHighLevel": "Высокий уровень",
+  "reduceHighDescription": "Меньший размер и более низкое качество",
+  "reduceMediumLevel": "Средний уровень",
+  "reduceMediumDescription": "Средний размер и сбалансированное качество",
+  "reduceLowLevel": "Низкий уровень",
+  "reduceLowDescription": "Больший размер и более высокое качество",
+  "reduceAction": "Уменьшить",
+  "reduceAlreadyOptimized": "Этот файл уже оптимизирован и не может быть уменьшен.",
+  "reduceFailure": "Не удалось уменьшить PDF. Возможно, файл повреждён или защищён паролем.",
+  "reduceResultMessage": "С {original} до {reduced} (на {percent}% меньше)",
+  "reduceOpen": "Открыть",
+  "zipCreated": "ZIP создан: файлов {count}, {size}",
+  "zipFailure": "Не удалось создать ZIP. Возможно, файл отсутствует или недоступен.",
+  "zipLowStorage": "Недостаточно свободного места для создания ZIP.",
+  "zipItemCount": "Элементов: {count}",
+  "zipCorrupt": "ZIP-файл повреждён или не может быть прочитан.",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "Страница",
+  "cropRestore": "Сбросить",
+  "cropApplyAll": "Применить ко всем страницам",
+  "cropDone": "Готово",
+  "cropFailure": "Не удалось обрезать PDF. Возможно, файл повреждён, защищён или не поддерживается.",
+  "extractAll": "Все",
+  "extractSelectedCount": "Выбрано: {count}",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "Извлечь",
+  "extractFailure": "Не удалось извлечь выбранные страницы. Возможно, PDF повреждён или защищён."
 }

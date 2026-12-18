@@ -623,4 +623,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get offlineImagesSkipped => 'オフラインの画像制限を超えたため、一部の埋め込み画像を省略しました。';
+
+  @override
+  String get cropPage => 'ページ';
+  @override
+  String get cropRestore => '元に戻す';
+  @override
+  String get cropApplyAll => 'すべてのページに適用';
+  @override
+  String get cropDone => '完了';
+  @override
+  String get cropFailure => 'このPDFをトリミングできません。破損、保護されているか、未対応の可能性があります。';
+
+  @override
+  String get extractAll => 'すべて';
+  @override
+  String extractSelectedCount(int count) => '{count} 件を選択'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => '抽出';
+  @override
+  String get extractFailure => '選択したページを抽出できませんでした。PDFが破損しているか、保護されている可能性があります。';
 }

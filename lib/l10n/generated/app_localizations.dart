@@ -779,6 +779,17 @@ abstract class AppLocalizations {
   /// **'Crop Pages'**
   String get toolCropPages;
 
+  String get cropPage;
+  String get cropRestore;
+  String get cropApplyAll;
+  String get cropDone;
+  String get cropFailure;
+
+  String get extractAll;
+  String extractSelectedCount(int count);
+  String get extractAction;
+  String get extractFailure;
+
   /// No description provided for @toolWordToPdf.
   ///
   /// In en, this message translates to:
@@ -832,6 +843,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Merge'**
   String get toolMerge;
+
+  static const _mergeStrings = <String, List<String>>{
+    'en': ['Clear','Long press and drag to rearrange the order.','Add PDF File','Show Pages','Page','pages','Merged PDF saved to your library.','Could not merge these PDF pages.','Could not open this PDF.'],
+    'de': ['Leeren','Lange drücken und ziehen, um die Reihenfolge zu ändern.','PDF-Datei hinzufügen','Seiten anzeigen','Seite','Seiten','Zusammengeführte PDF in der Bibliothek gespeichert.','PDF-Seiten konnten nicht zusammengeführt werden.','Diese PDF konnte nicht geöffnet werden.'],
+    'es': ['Borrar','Mantén pulsado y arrastra para cambiar el orden.','Añadir archivo PDF','Mostrar páginas','Página','páginas','PDF combinada guardada en tu biblioteca.','No se pudieron combinar estas páginas PDF.','No se pudo abrir este PDF.'],
+    'fr': ['Effacer','Maintenez appuyé et faites glisser pour modifier l’ordre.','Ajouter un fichier PDF','Afficher les pages','Page','pages','Le PDF fusionné a été enregistré dans votre bibliothèque.','Impossible de fusionner ces pages PDF.','Impossible d’ouvrir ce PDF.'],
+    'it': ['Cancella','Tieni premuto e trascina per modificare l’ordine.','Aggiungi file PDF','Mostra pagine','Pagina','pagine','PDF unito salvato nella raccolta.','Impossibile unire queste pagine PDF.','Impossibile aprire questo PDF.'],
+    'ja': ['クリア','長押ししてドラッグすると順序を変更できます。','PDFファイルを追加','ページを表示','ページ','ページ','結合したPDFをライブラリに保存しました。','PDFページを結合できませんでした。','このPDFを開けませんでした。'],
+    'ko': ['지우기','길게 누른 후 드래그하여 순서를 변경하세요.','PDF 파일 추가','페이지 표시','페이지','페이지','병합된 PDF를 라이브러리에 저장했습니다.','PDF 페이지를 병합할 수 없습니다.','이 PDF를 열 수 없습니다.'],
+    'nl': ['Wissen','Houd ingedrukt en sleep om de volgorde te wijzigen.','PDF-bestand toevoegen','Pagina’s tonen','Pagina','pagina’s','Samengevoegde PDF opgeslagen in je bibliotheek.','Deze PDF-pagina’s konden niet worden samengevoegd.','Deze PDF kon niet worden geopend.'],
+    'pt': ['Limpar','Toque e segure, depois arraste para reordenar.','Adicionar arquivo PDF','Mostrar páginas','Página','páginas','PDF mesclado salvo na biblioteca.','Não foi possível mesclar estas páginas do PDF.','Não foi possível abrir este PDF.'],
+    'ru': ['Очистить','Нажмите и удерживайте, затем перетащите для изменения порядка.','Добавить PDF-файл','Показать страницы','Страница','страниц','Объединённый PDF сохранён в библиотеке.','Не удалось объединить страницы PDF.','Не удалось открыть этот PDF.'],
+    'zh': ['清除','长按并拖动以调整顺序。','添加 PDF 文件','显示页面','页','页','合并后的 PDF 已保存到资料库。','无法合并这些 PDF 页面。','无法打开此 PDF。'],
+  };
+  String _mergeText(int index) => (_mergeStrings[localeName] ?? _mergeStrings['en']!)[index];
+  String get mergeClear => _mergeText(0);
+  String get mergeDragHint => _mergeText(1);
+  String get addPdfFile => _mergeText(2);
+  String get showPages => _mergeText(3);
+  String get mergePage => _mergeText(4);
+  String get mergePages => _mergeText(5);
+  String get mergeSavedToLibrary => _mergeText(6);
+  String get mergeFailed => _mergeText(7);
+  String get mergeOpenFailed => _mergeText(8);
+
+  static const _reduceStrings = <String, List<String>>{
+    'en': ['High Level','Smaller size and lower quality','Medium Level','Medium size and balanced quality','Low Level','Larger size and higher quality','Reduce','This file is already optimized and can\'t be reduced further.','Could not reduce this PDF. It may be damaged or password-protected.','{original} to {reduced} ({percent}% smaller)'],
+    'de': ['Hohe Stufe','Kleinere Datei und geringere Qualität','Mittlere Stufe','Mittlere Dateigröße und ausgewogene Qualität','Niedrige Stufe','Größere Datei und höhere Qualität','Verkleinern','Diese Datei ist bereits optimiert und kann nicht weiter verkleinert werden.','Diese PDF konnte nicht verkleinert werden. Sie ist möglicherweise beschädigt oder passwortgeschützt.','{original} auf {reduced} verkleinert ({percent}% kleiner)'],
+    'es': ['Nivel alto','Menor tamaño y menor calidad','Nivel medio','Tamaño medio y calidad equilibrada','Nivel bajo','Mayor tamaño y mayor calidad','Reducir','Este archivo ya está optimizado y no se puede reducir más.','No se pudo reducir este PDF. Puede estar dañado o protegido con contraseña.','De {original} a {reduced} ({percent}% menos)'],
+    'fr': ['Niveau élevé','Fichier plus petit et qualité inférieure','Niveau moyen','Taille moyenne et qualité équilibrée','Niveau faible','Fichier plus grand et meilleure qualité','Réduire','Ce fichier est déjà optimisé et ne peut pas être davantage réduit.','Impossible de réduire ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.','De {original} à {reduced} ({percent} % de moins)'],
+    'it': ['Livello alto','Dimensioni ridotte e qualità inferiore','Livello medio','Dimensioni medie e qualità equilibrata','Livello basso','Dimensioni maggiori e qualità superiore','Riduci','Questo file è già ottimizzato e non può essere ridotto ulteriormente.','Impossibile ridurre questo PDF. Potrebbe essere danneggiato o protetto da password.','Da {original} a {reduced} ({percent}% in meno)'],
+    'ja': ['高レベル','サイズを小さく、画質を低く','中レベル','サイズと画質のバランス','低レベル','サイズを大きく、画質を高く','縮小','このファイルはすでに最適化されており、これ以上縮小できません。','PDFを縮小できませんでした。破損しているか、パスワードで保護されている可能性があります。','{original} から {reduced} に縮小（{percent}%削減）'],
+    'ko': ['높은 수준','작은 파일 크기와 낮은 품질','중간 수준','중간 크기와 균형 잡힌 품질','낮은 수준','큰 파일 크기와 높은 품질','축소','이 파일은 이미 최적화되어 더 줄일 수 없습니다.','PDF를 줄일 수 없습니다. 파일이 손상되었거나 암호로 보호되어 있을 수 있습니다.','{original}에서 {reduced}로 축소됨 ({percent}% 감소)'],
+    'nl': ['Hoog niveau','Kleiner bestand en lagere kwaliteit','Gemiddeld niveau','Gemiddelde grootte en gebalanceerde kwaliteit','Laag niveau','Groter bestand en hogere kwaliteit','Verkleinen','Dit bestand is al geoptimaliseerd en kan niet verder worden verkleind.','Deze PDF kon niet worden verkleind. Het bestand is mogelijk beschadigd of met een wachtwoord beveiligd.','Van {original} naar {reduced} ({percent}% kleiner)'],
+    'pt': ['Nível alto','Arquivo menor e qualidade inferior','Nível médio','Tamanho médio e qualidade equilibrada','Nível baixo','Arquivo maior e qualidade superior','Reduzir','Este arquivo já está otimizado e não pode ser reduzido mais.','Não foi possível reduzir este PDF. Ele pode estar danificado ou protegido por senha.','De {original} para {reduced} ({percent}% menor)'],
+    'ru': ['Высокий уровень','Меньший размер и более низкое качество','Средний уровень','Средний размер и сбалансированное качество','Низкий уровень','Больший размер и более высокое качество','Уменьшить','Этот файл уже оптимизирован и не может быть уменьшен.','Не удалось уменьшить PDF. Возможно, файл повреждён или защищён паролем.','С {original} до {reduced} (на {percent}% меньше)'],
+    'zh': ['高质量压缩','文件更小，画质较低','中等压缩','文件大小和画质均衡','低压缩','文件较大，画质较高','压缩','此文件已优化，无法进一步缩小。','无法压缩此 PDF。文件可能已损坏或受密码保护。','从 {original} 缩小到 {reduced}（减少 {percent}%）'],
+  };
+  String _reduceText(int index) => (_reduceStrings[localeName] ?? _reduceStrings['en']!)[index];
+  String get reduceHighLevel => _reduceText(0);
+  String get reduceHighDescription => _reduceText(1);
+  String get reduceMediumLevel => _reduceText(2);
+  String get reduceMediumDescription => _reduceText(3);
+  String get reduceLowLevel => _reduceText(4);
+  String get reduceLowDescription => _reduceText(5);
+  String get reduceAction => _reduceText(6);
+  String get reduceAlreadyOptimized => _reduceText(7);
+  String get reduceFailure => _reduceText(8);
+  String get reduceOpen => const {
+    'de': 'Öffnen', 'es': 'Abrir', 'fr': 'Ouvrir', 'it': 'Apri',
+    'ja': '開く', 'ko': '열기', 'nl': 'Openen', 'pt': 'Abrir',
+    'ru': 'Открыть', 'zh': '打开',
+  }[localeName] ?? 'Open';
+
+  static const _zipStrings = <String, List<String>>{
+    'en': ['ZIP created: {count} files, {size}','Could not create this ZIP. A file may be missing or unreadable.','There is not enough free storage to create this ZIP.','{count} items','This ZIP file is damaged or could not be read.'],
+    'de': ['ZIP erstellt: {count} Dateien, {size}','ZIP konnte nicht erstellt werden. Eine Datei fehlt möglicherweise.','Nicht genügend Speicherplatz für dieses ZIP.','{count} Elemente','Diese ZIP-Datei ist beschädigt oder konnte nicht gelesen werden.'],
+    'es': ['ZIP creado: {count} archivos, {size}','No se pudo crear el ZIP. Puede faltar un archivo.','No hay suficiente espacio para crear el ZIP.','{count} elementos','Este ZIP está dañado o no se pudo leer.'],
+    'fr': ['ZIP créé : {count} fichiers, {size}','Impossible de créer ce ZIP. Un fichier est peut-être manquant.','Espace insuffisant pour créer ce ZIP.','{count} éléments','Ce ZIP est endommagé ou illisible.'],
+    'it': ['ZIP creato: {count} file, {size}','Impossibile creare lo ZIP. Potrebbe mancare un file.','Spazio insufficiente per creare lo ZIP.','{count} elementi','Questo ZIP è danneggiato o non può essere letto.'],
+    'ja': ['ZIPを作成しました: {count}ファイル、{size}','ZIPを作成できませんでした。ファイルがないか読み取れない可能性があります。','ZIPを作成する空き容量が不足しています。','{count}件','ZIPファイルが破損しているか、読み取れません。'],
+    'ko': ['ZIP 생성 완료: 파일 {count}개, {size}','ZIP을 만들 수 없습니다. 파일이 없거나 읽을 수 없습니다.','ZIP을 만들 저장 공간이 부족합니다.','항목 {count}개','ZIP 파일이 손상되었거나 읽을 수 없습니다.'],
+    'nl': ['ZIP gemaakt: {count} bestanden, {size}','Deze ZIP kon niet worden gemaakt. Een bestand ontbreekt mogelijk.','Onvoldoende opslagruimte om deze ZIP te maken.','{count} items','Dit ZIP-bestand is beschadigd of kan niet worden gelezen.'],
+    'pt': ['ZIP criado: {count} arquivos, {size}','Não foi possível criar o ZIP. Um arquivo pode estar ausente.','Não há espaço suficiente para criar este ZIP.','{count} itens','Este ZIP está danificado ou não pôde ser lido.'],
+    'ru': ['ZIP создан: файлов {count}, {size}','Не удалось создать ZIP. Возможно, файл отсутствует или недоступен.','Недостаточно свободного места для создания ZIP.','Элементов: {count}','ZIP-файл повреждён или не может быть прочитан.'],
+    'zh': ['ZIP 已创建：{count} 个文件，{size}','无法创建 ZIP。文件可能缺失或无法读取。','存储空间不足，无法创建 ZIP。','{count} 个项目','此 ZIP 文件已损坏或无法读取。'],
+  };
+  String _zipText(int index) => (_zipStrings[localeName] ?? _zipStrings['en']!)[index];
+  String zipCreated(int count, String size) {
+    if (count == 1) {
+      final single = const {
+        'en':'ZIP created: 1 file, {size}', 'de':'ZIP erstellt: 1 Datei, {size}',
+        'es':'ZIP creado: 1 archivo, {size}', 'fr':'ZIP créé : 1 fichier, {size}',
+        'it':'ZIP creato: 1 file, {size}', 'ja':'ZIPを作成しました: 1ファイル、{size}',
+        'ko':'ZIP 생성 완료: 파일 1개, {size}', 'nl':'ZIP gemaakt: 1 bestand, {size}',
+        'pt':'ZIP criado: 1 arquivo, {size}', 'ru':'ZIP создан: 1 файл, {size}',
+        'zh':'ZIP 已创建：1 个文件，{size}',
+      }[localeName] ?? 'ZIP created: 1 file, {size}';
+      return single.replaceAll('{size}', size);
+    }
+    return _zipText(0).replaceAll('{count}', '$count').replaceAll('{size}', size);
+  }
+  String get zipFailure => _zipText(1);
+  String get zipLowStorage => _zipText(2);
+  String zipItemCount(int count) {
+    if (count == 1) {
+      return const {
+        'en': '1 item', 'de': '1 Element', 'es': '1 elemento', 'fr': '1 élément',
+        'it': '1 elemento', 'ja': '1件', 'ko': '항목 1개', 'nl': '1 item',
+        'pt': '1 item', 'ru': '1 элемент', 'zh': '1 个项目',
+      }[localeName] ?? '1 item';
+    }
+    return _zipText(3).replaceAll('{count}', '$count');
+  }
+  String get zipCorrupt => _zipText(4);
+  String get zipRenameTitle => const {
+    'de':'ZIP umbenennen','es':'Renombrar ZIP','fr':'Renommer le ZIP','it':'Rinomina ZIP',
+    'ja':'ZIPの名前を変更','ko':'ZIP 이름 변경','nl':'ZIP hernoemen','pt':'Renomear ZIP',
+    'ru':'Переименовать ZIP','zh':'重命名 ZIP',
+  }[localeName] ?? 'Rename ZIP';
+  String get zipDeleteTitle => const {
+    'de':'ZIP löschen?','es':'¿Eliminar ZIP?','fr':'Supprimer le ZIP ?','it':'Eliminare lo ZIP?',
+    'ja':'ZIPを削除しますか？','ko':'ZIP을 삭제할까요?','nl':'ZIP verwijderen?','pt':'Excluir ZIP?',
+    'ru':'Удалить ZIP?','zh':'删除 ZIP？',
+  }[localeName] ?? 'Delete ZIP?';
+  String get zipActionFailure => const {
+    'de':'Diese ZIP-Aktion konnte nicht abgeschlossen werden.','es':'No se pudo completar esta acción ZIP.',
+    'fr':'Impossible de terminer cette action ZIP.','it':'Impossibile completare questa azione ZIP.',
+    'ja':'ZIP操作を完了できませんでした。','ko':'ZIP 작업을 완료할 수 없습니다.',
+    'nl':'Deze ZIP-actie kon niet worden voltooid.','pt':'Não foi possível concluir esta ação ZIP.',
+    'ru':'Не удалось выполнить это действие с ZIP.','zh':'无法完成此 ZIP 操作。',
+  }[localeName] ?? 'Could not complete this ZIP action.';
+  String get zipEntryFailure => const {
+    'de':'Dieser ZIP-Eintrag konnte nicht extrahiert werden.','es':'No se pudo extraer esta entrada ZIP.',
+    'fr':'Impossible d’extraire cette entrée ZIP.','it':'Impossibile estrarre questa voce ZIP.',
+    'ja':'ZIP内のファイルを展開できませんでした。','ko':'ZIP 항목을 추출할 수 없습니다.',
+    'nl':'Dit ZIP-item kon niet worden uitgepakt.','pt':'Não foi possível extrair esta entrada ZIP.',
+    'ru':'Не удалось извлечь этот элемент ZIP.','zh':'无法解压此 ZIP 条目。',
+  }[localeName] ?? 'Could not extract this ZIP entry.';
+  String reduceResultMessage(String original, String reduced, int percent) =>
+      _reduceText(9).replaceAll('{original}', original).replaceAll('{reduced}', reduced).replaceAll('{percent}', '$percent');
+
+  static const _splitStrings = <String, List<String>>{
+    'en': ['Split PDF','Split every','page(s)','Enter a number from 1 to {max}','This PDF has only one page','Could not open this PDF. It may be damaged or password-protected.','Split complete','Cut after page {page}'],
+    'de': ['PDF teilen','Teilen alle','Seite(n)','Gib eine Zahl von 1 bis {max} ein','Dieses PDF hat nur eine Seite','Dieses PDF konnte nicht geöffnet werden. Es ist möglicherweise beschädigt oder passwortgeschützt.','Aufteilung abgeschlossen','Nach Seite {page} teilen'],
+    'es': ['Dividir PDF','Dividir cada','página(s)','Introduce un número del 1 al {max}','Este PDF solo tiene una página','No se pudo abrir este PDF. Puede estar dañado o protegido con contraseña.','División completada','Cortar después de la página {page}'],
+    'fr': ['Diviser le PDF','Diviser toutes les','page(s)','Saisissez un nombre de 1 à {max}','Ce PDF ne contient qu’une page','Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.','Division terminée','Couper après la page {page}'],
+    'it': ['Dividi PDF','Dividi ogni','pagina/e','Inserisci un numero da 1 a {max}','Questo PDF ha una sola pagina','Impossibile aprire questo PDF. Potrebbe essere danneggiato o protetto da password.','Suddivisione completata','Taglia dopo la pagina {page}'],
+    'ja': ['PDFを分割','分割間隔','ページごと','1から{max}までの数を入力してください','このPDFは1ページのみです','PDFを開けませんでした。破損しているか、パスワードで保護されている可能性があります。','分割が完了しました','{page}ページの後で分割'],
+    'ko': ['PDF 분할','분할 간격','페이지마다','1에서 {max} 사이의 숫자를 입력하세요','이 PDF는 한 페이지뿐입니다','PDF를 열 수 없습니다. 파일이 손상되었거나 암호로 보호되어 있을 수 있습니다.','분할 완료','{page}페이지 뒤에서 자르기'],
+    'nl': ['PDF splitsen','Splits elke','pagina(’s)','Voer een getal van 1 tot {max} in','Deze PDF heeft maar één pagina','Deze PDF kan niet worden geopend. Het bestand is mogelijk beschadigd of met een wachtwoord beveiligd.','Splitsen voltooid','Splitsen na pagina {page}'],
+    'pt': ['Dividir PDF','Dividir a cada','página(s)','Digite um número de 1 a {max}','Este PDF tem apenas uma página','Não foi possível abrir este PDF. Ele pode estar danificado ou protegido por senha.','Divisão concluída','Cortar após a página {page}'],
+    'ru': ['Разделить PDF','Разделять каждые','стр. (страниц)','Введите число от 1 до {max}','В этом PDF только одна страница','Не удалось открыть PDF. Возможно, файл повреждён или защищён паролем.','Разделение завершено','Разрезать после страницы {page}'],
+    'zh': ['拆分 PDF','每隔','页拆分','请输入 1 到 {max} 之间的数字','此 PDF 只有一页','无法打开此 PDF。文件可能已损坏或受密码保护。','拆分完成','在第 {page} 页后拆分'],
+  };
+  String _splitText(int index) => (_splitStrings[localeName] ?? _splitStrings['en']!)[index];
+  String get splitPdfTitle => _splitText(0);
+  String get splitEvery => _splitText(1);
+  String get splitPageUnit => _splitText(2);
+  String get splitEveryHint => _splitText(3);
+  String get splitSinglePage => _splitText(4);
+  String get splitOpenFailed => _splitText(5);
+  String get splitComplete => _splitText(6);
+  String get splitCutAfterPage => _splitText(7);
 
   /// No description provided for @toolMarkdownToPdf.
   ///

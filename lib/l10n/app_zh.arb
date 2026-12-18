@@ -33,7 +33,38 @@
   "toolsOthers": "其他",
   "toolPdfToWord": "PDF 转 Word",
   "toolSplit": "拆分",
+  "splitPdfTitle": "拆分 PDF",
+  "splitEvery": "每隔",
+  "splitPageUnit": "页拆分",
+  "splitEveryHint": "请输入 1 到 {max} 之间的数字",
+  "splitSinglePage": "此 PDF 只有一页",
+  "splitOpenFailed": "无法打开此 PDF。文件可能已损坏或受密码保护。",
+  "splitComplete": "拆分完成",
+  "splitCutAfterPage": "在第 {page} 页后拆分",
+  "@splitEveryHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@splitCutAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolMerge": "合并",
+  "mergeClear": "清除",
+  "mergeDragHint": "长按并拖动以调整顺序。",
+  "addPdfFile": "添加 PDF 文件",
+  "showPages": "显示页面",
+  "mergePage": "页",
+  "mergePages": "页",
+  "mergeSavedToLibrary": "合并后的 PDF 已保存到资料库。",
+  "mergeFailed": "无法合并这些 PDF 页面。",
+  "mergeOpenFailed": "无法打开此 PDF。",
   "toolMarkdownToPdf": "Markdown 转 PDF",
   "toolCompressToZip": "压缩为 ZIP",
   "toolPdfToJpg": "PDF 转 JPG",
@@ -53,5 +84,41 @@
   "offlineTooLarge": "文件过大，无法离线转换（上限：20 MiB）。",
   "offlineUnsupported": "离线转换不支持此文件格式。",
   "offlineMissingGlyphs": "由于没有合适的字体，部分字符可能无法显示。",
-  "offlineImagesSkipped": "部分嵌入图片超出离线限制，已跳过。"
+  "offlineImagesSkipped": "部分嵌入图片超出离线限制，已跳过。",
+  "reduceHighLevel": "高质量压缩",
+  "reduceHighDescription": "文件更小，画质较低",
+  "reduceMediumLevel": "中等压缩",
+  "reduceMediumDescription": "文件大小和画质均衡",
+  "reduceLowLevel": "低压缩",
+  "reduceLowDescription": "文件较大，画质较高",
+  "reduceAction": "压缩",
+  "reduceAlreadyOptimized": "此文件已优化，无法进一步缩小。",
+  "reduceFailure": "无法压缩此 PDF。文件可能已损坏或受密码保护。",
+  "reduceResultMessage": "从 {original} 缩小到 {reduced}（减少 {percent}%）",
+  "reduceOpen": "打开",
+  "zipCreated": "ZIP 已创建：{count} 个文件，{size}",
+  "zipFailure": "无法创建 ZIP。文件可能缺失或无法读取。",
+  "zipLowStorage": "存储空间不足，无法创建 ZIP。",
+  "zipItemCount": "{count} 个项目",
+  "zipCorrupt": "此 ZIP 文件已损坏或无法读取。",
+  "zipEntryFailure": "Could not extract this ZIP entry.",
+  "zipDeleteTitle": "Delete ZIP?",
+  "zipActionFailure": "Could not complete this ZIP action.",
+  "zipRenameTitle": "Rename ZIP",
+  "cropPage": "页面",
+  "cropRestore": "恢复",
+  "cropApplyAll": "应用到所有页面",
+  "cropDone": "完成",
+  "cropFailure": "无法裁剪此 PDF。文件可能已损坏、受保护或不受支持。",
+  "extractAll": "全选",
+  "extractSelectedCount": "已选择 {count} 页",
+  "@extractSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractAction": "提取",
+  "extractFailure": "无法提取所选页面。PDF 可能已损坏或受保护。"
 }

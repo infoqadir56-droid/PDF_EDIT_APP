@@ -625,4 +625,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get offlineImagesSkipped => '部分嵌入图片超出离线限制，已跳过。';
+
+  @override
+  String get cropPage => '页面';
+  @override
+  String get cropRestore => '恢复';
+  @override
+  String get cropApplyAll => '应用到所有页面';
+  @override
+  String get cropDone => '完成';
+  @override
+  String get cropFailure => '无法裁剪此 PDF。文件可能已损坏、受保护或不受支持。';
+
+  @override
+  String get extractAll => '全选';
+  @override
+  String extractSelectedCount(int count) => '已选择 {count} 页'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => '提取';
+  @override
+  String get extractFailure => '无法提取所选页面。PDF 可能已损坏或受保护。';
 }

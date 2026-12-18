@@ -634,4 +634,24 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get offlineImagesSkipped =>
       'Sommige ingesloten afbeeldingen zijn overgeslagen omdat ze de offline limieten overschrijden.';
+
+  @override
+  String get cropPage => 'Pagina';
+  @override
+  String get cropRestore => 'Herstellen';
+  @override
+  String get cropApplyAll => 'Toepassen op alle paginas';
+  @override
+  String get cropDone => 'Gereed';
+  @override
+  String get cropFailure => 'Deze PDF kan niet worden bijgesneden. Het bestand is mogelijk beschadigd, beveiligd of niet ondersteund.';
+
+  @override
+  String get extractAll => 'Alles';
+  @override
+  String extractSelectedCount(int count) => '{count} geselecteerd'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => 'Extraheren';
+  @override
+  String get extractFailure => 'Het extraheren van de gekozen paginas is mislukt. De PDF is mogelijk beschadigd of beveiligd.';
 }

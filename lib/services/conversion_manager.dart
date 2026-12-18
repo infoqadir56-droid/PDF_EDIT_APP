@@ -11,6 +11,8 @@ import 'converter_registry.dart';
 import 'conversion_notifications.dart';
 import 'converters/cloudconvert_converter.dart';
 import 'converters/offline_office_pdf_converter.dart';
+import 'reduce_result.dart';
+import 'converters/zip_converter.dart';
 
 typedef ConversionTaskCallback = void Function(ConversionJob job);
 
@@ -51,7 +53,7 @@ class ConversionManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<ConversionJob> start(String toolId, List<String> sourceFiles) async {
+  Future<ConversionJob> start(String toolId, List<String> sourceFiles, {Set<int>? splitCuts, String? reduceLevel}) async {
     if (sourceFiles.isEmpty) throw ArgumentError('Select at least one file.');
     final converter = ConverterRegistry.forTool(toolId);
     if (converter == null) throw StateError('This conversion tool is not available.');
@@ -61,6 +63,8 @@ class ConversionManager extends ChangeNotifier {
       id: DateTime.now().microsecondsSinceEpoch.toString(), toolId: toolId,
       sourceFiles: List.unmodifiable(sourceFiles), outputPath: outputPath,
       status: ConversionStatus.queued, progress: 0, createdAt: DateTime.now(),
+      splitCuts: splitCuts == null ? null : List.unmodifiable(splitCuts),
+      reduceLevel: reduceLevel,
     );
     jobs.insert(0, job);
     createTaskItem(job);
@@ -87,7 +91,7 @@ class ConversionManager extends ChangeNotifier {
     if (old == null || old.status != ConversionStatus.failed) return null;
     jobs.remove(old);
     await removeTaskItem(old);
-    return start(old.toolId, old.sourceFiles);
+    return start(old.toolId, old.sourceFiles, splitCuts: old.splitCuts?.toSet(), reduceLevel: old.reduceLevel);
   }
 
   Future<void> _pump() async {
@@ -137,6 +141,21 @@ class ConversionManager extends ChangeNotifier {
     } catch (error) {
       final index = jobs.indexWhere((candidate) => candidate.id == job.id);
       if (index >= 0 && !token.isCancelled) {
+        if (error is ReduceAlreadyOptimizedException) {
+          jobs[index] = jobs[index].copyWith(
+            status: ConversionStatus.done,
+            progress: 1,
+            warning: 'REDUCE_ALREADY_OPTIMIZED',
+          );
+          completed = jobs[index];
+          await removeTaskItem(job);
+          return;
+        }
+        if (error is ZipFreeSpaceException) {
+          jobs[index] = jobs[index].copyWith(status: ConversionStatus.failed, error: 'ZIP_LOW_STORAGE');
+          updateTaskItem(jobs[index]);
+          return;
+        }
         final errorCode = error is CloudConvertApiException
             ? error.code
             : error is OfflineOfficeException

@@ -631,4 +631,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineImagesSkipped =>
       'Some embedded images were skipped because they exceed the offline image limits.';
+
+  @override
+  String get cropPage => 'Page';
+  @override
+  String get cropRestore => 'Restore';
+  @override
+  String get cropApplyAll => 'Apply to all pages';
+  @override
+  String get cropDone => 'Done';
+  @override
+  String get cropFailure => 'Could not crop this PDF. It may be damaged, protected, or unsupported.';
+
+  @override
+  String get extractAll => 'All';
+  @override
+  String extractSelectedCount(int count) => '{count} Selected'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => 'Extract';
+  @override
+  String get extractFailure => 'Could not extract the selected pages. The PDF may be damaged or protected.';
 }

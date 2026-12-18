@@ -51,6 +51,8 @@ class ConversionJob {
     this.error,
     this.diagnostic,
     this.warning,
+    this.splitCuts,
+    this.reduceLevel,
   });
 
   final String id;
@@ -63,6 +65,8 @@ class ConversionJob {
   final String? error;
   final CloudConversionDiagnostic? diagnostic;
   final String? warning;
+  final List<int>? splitCuts;
+  final String? reduceLevel;
 
   String get outputName => outputPath.split(Platform.pathSeparator).last;
 
@@ -77,6 +81,8 @@ class ConversionJob {
     error: error,
     diagnostic: diagnostic ?? this.diagnostic,
     warning: warning ?? this.warning,
+    splitCuts: splitCuts,
+    reduceLevel: reduceLevel,
   );
 
   Map<String, Object?> toJson() => {
@@ -90,6 +96,8 @@ class ConversionJob {
     'error': error,
     'diagnostic': diagnostic?.toJson(),
     'warning': warning,
+    'splitCuts': splitCuts,
+    'reduceLevel': reduceLevel,
   };
 
   factory ConversionJob.fromJson(Map<String, dynamic> json) => ConversionJob(
@@ -105,6 +113,8 @@ class ConversionJob {
         ? CloudConversionDiagnostic.fromJson(json['diagnostic'] as Map<String, dynamic>)
         : null,
     warning: json['warning'] as String?,
+    splitCuts: (json['splitCuts'] as List?)?.cast<int>(),
+    reduceLevel: json['reduceLevel'] as String?,
   );
 }
 

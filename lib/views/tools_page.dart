@@ -1,13 +1,24 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../controllers/library_controller.dart';
 import 'tool_file_picker_page.dart';
+import 'pdf_merge_screen.dart';
+import 'pdf_split_screen.dart';
+import 'pdf_crop_screen.dart';
+import 'pdf_extract_screen.dart';
+import 'reduce_file_size_sheet.dart';
 import 'conversion_progress_dialog.dart';
 import '../services/conversion_notifications.dart';
 import '../services/conversion_strings.dart';
 import '../services/cloud_conversion_consent.dart';
 import '../services/converters/cloudconvert_converter.dart';
+import '../services/reduce_level.dart';
+import '../services/reduce_result.dart';
+import '../models/library_item.dart';
+import 'pdf_workspace_page.dart';
 
 enum ToolIconKind {
   pdfWord,
@@ -227,6 +238,15 @@ class ToolCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
+          if (item.id == 'merge') {
+            await Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PdfMergeScreen(controller: controller),
+              ),
+            );
+            return;
+          }
           final paths = await Navigator.push<List<String>>(
             context,
             MaterialPageRoute(
@@ -238,7 +258,55 @@ class ToolCard extends StatelessWidget {
             ),
           );
           if (!context.mounted) return;
-          if (paths == null || !_convertibleTool(item.id)) return;
+          String? selectedReduceLevel;
+          if (item.id == 'split' && paths != null && paths.isNotEmpty) {
+            await Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PdfSplitScreen(filePath: paths.first, controller: controller),
+              ),
+            );
+            return;
+          }
+          if (item.id == 'crop' && paths != null && paths.isNotEmpty) {
+            await Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PdfCropScreen(filePath: paths.first, controller: controller),
+              ),
+            );
+            return;
+          }
+          if (item.id == 'extract' && paths != null && paths.isNotEmpty) {
+            await Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PdfExtractScreen(
+                  filePath: paths.first,
+                  controller: controller,
+                ),
+              ),
+            );
+            return;
+          }
+          if (item.id == 'reduce' && paths != null && paths.isNotEmpty) {
+            final level = await showModalBottomSheet<int>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: false,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              builder: (_) => const ReduceFileSizeSheet(),
+            );
+            if (level == null) return;
+            selectedReduceLevel = ReduceLevel.values[level].name;
+          }
+          if (paths == null ||
+              (!_convertibleTool(item.id) && item.id != 'reduce' && item.id != 'zip')) {
+            return;
+          }
           final strings = ConversionStrings(Localizations.localeOf(context));
           try {
             if (CloudConvertNaming.formatsFor(item.id) != null &&
@@ -248,7 +316,11 @@ class ToolCard extends StatelessWidget {
             if (!context.mounted) return;
             await ConversionNotifications.explainAndRequest(context);
             if (!context.mounted) return;
-            final job = await controller.conversions.start(item.id, paths);
+            final job = await controller.conversions.start(
+              item.id,
+              paths,
+              reduceLevel: selectedReduceLevel,
+            );
             if (!context.mounted) return;
             final result = await showConversionProgressDialog(
               context,
@@ -260,9 +332,51 @@ class ToolCard extends StatelessWidget {
               final completed = controller.conversions.jobs
                   .where((entry) => entry.id == job.id);
               final warning = completed.isEmpty ? null : completed.first.warning;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(strings.text(warning ?? 'conversionSavedToFiles'))),
-              );
+              if (item.id == 'reduce') {
+                if (warning == 'REDUCE_ALREADY_OPTIMIZED') {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(AppLocalizations.of(context).reduceAlreadyOptimized)),
+                  );
+                } else {
+                  final output = File(job.outputPath);
+                  if (await output.exists()) {
+                    final originalSize = await File(paths.single).length();
+                    final reducedSize = await output.length();
+                    final matchingItems = controller.items.where((entry) => entry.path == output.path).toList();
+                    final itemToOpen = matchingItems.isEmpty ? null : matchingItems.first;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(AppLocalizations.of(context).reduceResultMessage(
+                          reduceSizeLabel(originalSize),
+                          reduceSizeLabel(reducedSize),
+                          percentSmaller(originalSize, reducedSize),
+                        )),
+                        action: itemToOpen == null
+                            ? null
+                            : SnackBarAction(
+                                label: AppLocalizations.of(context).reduceOpen,
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => PdfWorkspacePage(item: itemToOpen),
+                                  ),
+                                ),
+                              ),
+                      ),
+                    );
+                  }
+                }
+              } else if (item.id == 'zip') {
+                final output = File(job.outputPath);
+                if (await output.exists()) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(AppLocalizations.of(context).zipCreated(paths.length, _zipSize(await output.length())))),
+                  );
+                }
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(strings.text(warning ?? 'conversionSavedToFiles'))),
+                );
+              }
             }
             if (result == ConversionDialogAction.completed &&
                 const {
@@ -277,6 +391,22 @@ class ToolCard extends StatelessWidget {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(strings.text('stopped'))),
+                );
+              }
+            }
+            if (result == ConversionDialogAction.failed && (item.id == 'reduce' || item.id == 'zip')) {
+              final errors = controller.conversions.jobs
+                  .where((entry) => entry.id == job.id)
+                  .map((entry) => entry.error)
+                  .toList();
+              final error = errors.isEmpty ? null : errors.first;
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(item.id == 'zip'
+                      ? (error == 'ZIP_LOW_STORAGE'
+                          ? AppLocalizations.of(context).zipLowStorage
+                          : AppLocalizations.of(context).zipFailure)
+                      : AppLocalizations.of(context).reduceFailure + (error == null ? '' : ' ($error)'))),
                 );
               }
             }
@@ -353,6 +483,10 @@ bool _convertibleTool(String id) => <String>{
   'markdownPdf',
   'imagesPdf',
 }.contains(id);
+
+String _zipSize(int bytes) => bytes >= 1024 * 1024
+    ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+    : '${(bytes / 1024).toStringAsFixed(0)} KB';
 
 class ToolIcon extends StatelessWidget {
   const ToolIcon({super.key, required this.kind});

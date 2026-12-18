@@ -636,4 +636,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get offlineImagesSkipped =>
       'Einige eingebettete Bilder wurden wegen der Offline-Bildlimits ausgelassen.';
+
+  @override
+  String get cropPage => 'Seite';
+  @override
+  String get cropRestore => 'Zurücksetzen';
+  @override
+  String get cropApplyAll => 'Auf alle Seiten anwenden';
+  @override
+  String get cropDone => 'Fertig';
+  @override
+  String get cropFailure => 'Diese PDF konnte nicht zugeschnitten werden. Sie ist möglicherweise beschädigt, geschützt oder wird nicht unterstützt.';
+
+  @override
+  String get extractAll => 'Alle';
+  @override
+  String extractSelectedCount(int count) => '{count} ausgewählt'.replaceAll('{count}', '$count');
+  @override
+  String get extractAction => 'Extrahieren';
+  @override
+  String get extractFailure => 'Die ausgewählten Seiten konnten nicht extrahiert werden. Die PDF ist möglicherweise beschädigt oder geschützt.';
 }

@@ -5,7 +5,7 @@ import '../models/conversion_job.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../services/conversion_strings.dart';
 
-enum ConversionDialogAction { background, stopped, completed }
+enum ConversionDialogAction { background, stopped, completed, failed }
 
 Future<ConversionDialogAction?> showConversionProgressDialog(
   BuildContext context,
@@ -31,6 +31,12 @@ Future<ConversionDialogAction?> showConversionProgressDialog(
               completionHandled = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (dialogContext.mounted) Navigator.pop(dialogContext, ConversionDialogAction.completed);
+              });
+            }
+            if ((current.toolId == 'split' || current.toolId == 'reduce' || current.toolId == 'zip') && current.status == ConversionStatus.failed && !completionHandled) {
+              completionHandled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (dialogContext.mounted) Navigator.pop(dialogContext, ConversionDialogAction.failed);
               });
             }
             final l10n = AppLocalizations.of(context);
@@ -81,5 +87,7 @@ String _title(AppLocalizations l10n, String toolId) => switch (toolId) {
   'pdfText' => l10n.toolPdfToTxt, 'pdfRtf' => l10n.toolPdfToRtf, 'pdfJpg' => l10n.toolPdfToJpg, 'pdfPng' => l10n.toolPdfToPng,
   'wordPdf' => l10n.toolWordToPdf, 'excelPdf' => l10n.toolExcelToPdf, 'powerPointPdf' => l10n.toolPowerPointToPdf,
   'textPdf' => l10n.toolTxtToPdf, 'rtfPdf' => l10n.toolRtfToPdf, 'markdownPdf' => l10n.toolMarkdownToPdf, 'imagesPdf' => l10n.toolImagesToPdf,
+  'split' => l10n.splitPdfTitle,
+  'zip' => l10n.toolCompressToZip,
   _ => 'Converting file',
 };
