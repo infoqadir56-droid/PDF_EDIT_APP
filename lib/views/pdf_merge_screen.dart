@@ -9,6 +9,7 @@ import '../controllers/library_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'tool_file_picker_page.dart';
 import 'tools_page.dart';
+import 'pdf_workspace_page.dart';
 
 class _MergeSource {
   const _MergeSource(this.id, this.path, this.name, this.pageCount);
@@ -37,51 +38,76 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
   final List<_MergePage> _pages = [];
   bool _showPages = false;
   bool _working = false;
+  bool _addingPdf = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _addPdf();
+      if (mounted) _addPdf(insertAt: 0);
     });
   }
 
-  Future<void> _addPdf() async {
-    final item = ToolItem('merge', (l) => l.toolMerge, ToolIconKind.merge);
-    final path = await Navigator.push<List<String>>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ToolFilePickerPage(
-          item: item,
-          config: const ToolPickerConfig(extensions: ['pdf']),
-          controller: widget.controller,
-        ),
-      ),
-    );
-    if (!mounted || path == null || path.isEmpty) return;
-    final file = File(path.first);
-    if (!await file.exists()) return;
+  Future<void> _addPdf({int? insertAt}) async {
+    if (_addingPdf || _working) return;
+    setState(() => _addingPdf = true);
     try {
-      final document = await pdfx.PdfDocument.openFile(file.path);
-      final count = document.pagesCount;
-      await document.close();
-      if (count < 1) return;
-      final source = _MergeSource(
-        DateTime.now().microsecondsSinceEpoch.toString(),
-        file.path,
-        file.uri.pathSegments.last,
-        count,
+      final item = ToolItem('merge', (l) => l.toolMerge, ToolIconKind.merge);
+      final path = await Navigator.push<List<String>>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ToolFilePickerPage(
+            item: item,
+            config: const ToolPickerConfig(extensions: ['pdf']),
+            controller: widget.controller,
+          ),
+        ),
       );
-      setState(() {
-        _sources.add(source);
-        _pages.addAll(List.generate(count, (i) => _MergePage(source.id, i)));
-      });
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).mergeOpenFailed)),
+      if (!mounted || path == null || path.isEmpty) return;
+      final file = File(path.first);
+      if (!await file.exists()) return;
+      try {
+        final document = await pdfx.PdfDocument.openFile(file.path);
+        final count = document.pagesCount;
+        await document.close();
+        if (count < 1) return;
+        final source = _MergeSource(
+          DateTime.now().microsecondsSinceEpoch.toString(),
+          file.path,
+          file.uri.pathSegments.last,
+          count,
         );
+        final sourceIndex = (insertAt ?? _sources.length)
+            .clamp(0, _sources.length)
+            .toInt();
+        setState(() {
+          _sources.insert(sourceIndex, source);
+          var pageIndex = _pages.length;
+          for (final followingSource in _sources.skip(sourceIndex + 1)) {
+            final followingPage = _pages.indexWhere(
+              (page) => page.sourceId == followingSource.id,
+            );
+            if (followingPage >= 0) {
+              pageIndex = followingPage;
+              break;
+            }
+          }
+          _pages.insertAll(
+            pageIndex,
+            List.generate(count, (i) => _MergePage(source.id, i)),
+          );
+        });
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).mergeOpenFailed),
+            ),
+          );
+        }
       }
+    } finally {
+      if (mounted) setState(() => _addingPdf = false);
     }
   }
 
@@ -141,19 +167,24 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
         }
         final bytes = Uint8List.fromList(await output.save());
         final name = 'Merged_${DateTime.now().millisecondsSinceEpoch}.pdf';
-        await widget.controller.addGeneratedBytes(bytes, name);
+        final mergedItem = await widget.controller.addGeneratedBytes(
+          bytes,
+          name,
+        );
+        if (mounted) {
+          final navigator = Navigator.of(context, rootNavigator: true);
+          navigator.pop();
+          await navigator.push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => PdfWorkspacePage(item: mergedItem),
+            ),
+          );
+        }
       } finally {
         output.dispose();
         for (final document in opened.values) {
           document.dispose();
         }
-      }
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.mergeSavedToLibrary)));
-        Navigator.pop(context);
       }
     } catch (_) {
       if (mounted) {
@@ -179,6 +210,11 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
     final sourceById = {for (final source in _sources) source.id: source};
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back),
+        ),
         title: Text(l10n.toolMerge),
         centerTitle: true,
         actions: [
@@ -196,12 +232,19 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
       ),
       body: Column(
         children: [
-          if (_showPages && _pages.isNotEmpty)
+          if (_sources.isNotEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: theme.colorScheme.secondaryContainer,
-              child: Text(l10n.mergeDragHint),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              color: theme.colorScheme.secondaryContainer.withValues(
+                alpha: .72,
+              ),
+              child: Text(
+                l10n.mergeDragHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
+              ),
             ),
           Expanded(
             child: _sources.isEmpty
@@ -222,15 +265,15 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
                         padding: const EdgeInsets.all(16),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: columns,
-                          crossAxisSpacing: 16,
+                          crossAxisSpacing: 28,
                           mainAxisSpacing: 18,
-                          childAspectRatio: .76,
+                          childAspectRatio: .68,
                         ),
                         itemCount: entries.length + 1,
                         itemBuilder: (context, index) {
                           if (index == entries.length) {
                             return _AddPdfTile(
-                              onTap: _addPdf,
+                              onTap: _addingPdf ? null : () => _addPdf(),
                               label: l10n.addPdfFile,
                             );
                           }
@@ -253,7 +296,28 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
                                       .where((p) => p.sourceId == source.id)
                                       .length,
                                 );
-                          if (!_showPages) return tile;
+                          if (!_showPages) {
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                tile,
+                                PositionedDirectional(
+                                  end: -19,
+                                  top: 0,
+                                  bottom: 48,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: _InsertPdfButton(
+                                      onTap: _addingPdf
+                                          ? null
+                                          : () => _addPdf(insertAt: index + 1),
+                                      label: l10n.addPdfFile,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                           return DragTarget<int>(
                             onWillAcceptWithDetails: (details) =>
                                 details.data != index,
@@ -314,6 +378,10 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
               Expanded(child: Text(l10n.showPages)),
               FilledButton(
                 onPressed: _pages.isEmpty || _working ? null : _merge,
+                style: FilledButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(92, 48),
+                ),
                 child: _working
                     ? const SizedBox.square(
                         dimension: 18,
@@ -343,7 +411,8 @@ class _SourceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _MergeCard(
     name: source.name,
-    subtitle: '$pageCount ${AppLocalizations.of(context).mergePages}',
+    subtitle:
+        '$pageCount ${pageCount == 1 ? AppLocalizations.of(context).mergePage : AppLocalizations.of(context).mergePages}',
     onDelete: onDelete,
     path: source.path,
     pageIndex: 0,
@@ -392,35 +461,62 @@ class _MergeCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Container(color: theme.colorScheme.surfaceContainerHighest),
-                _MergeThumbnail(path: path, pageIndex: pageIndex),
-                Positioned(
-                  top: 7,
-                  child: Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: IconButton.filledTonal(
-                      tooltip: AppLocalizations.of(context).delete,
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(color: theme.colorScheme.surface),
+                  _MergeThumbnail(path: path, pageIndex: pageIndex),
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: Tooltip(
+                      message: AppLocalizations.of(context).delete,
+                      child: Material(
+                        color: theme.colorScheme.scrim.withValues(alpha: .58),
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          onTap: onDelete,
+                          borderRadius: BorderRadius.circular(8),
+                          child: const SizedBox.square(
+                            dimension: 42,
+                            child: Icon(
+                              Icons.delete_outline,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
         const SizedBox(height: 5),
-        Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            backgroundColor: theme.colorScheme.tertiaryContainer,
+        Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: double.infinity),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onTertiaryContainer,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 2),
@@ -438,7 +534,7 @@ class _MergeCard extends StatelessWidget {
 
 class _AddPdfTile extends StatelessWidget {
   const _AddPdfTile({required this.onTap, required this.label});
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String label;
 
   @override
@@ -464,6 +560,34 @@ class _AddPdfTile extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InsertPdfButton extends StatelessWidget {
+  const _InsertPdfButton({required this.onTap, required this.label});
+  final VoidCallback? onTap;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: theme.colorScheme.surface,
+        shape: const CircleBorder(),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 38,
+            child: Icon(Icons.add, color: theme.colorScheme.primary, size: 24),
+          ),
         ),
       ),
     );

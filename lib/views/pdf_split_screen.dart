@@ -27,9 +27,7 @@ class PdfSplitScreen extends StatefulWidget {
 }
 
 class _PdfSplitScreenState extends State<PdfSplitScreen> {
-  late final PdfThumbnailCache _thumbnails = PdfThumbnailCache(
-    widget.filePath,
-  );
+  late final PdfThumbnailCache _thumbnails = PdfThumbnailCache(widget.filePath);
   final Set<int> _cuts = {};
   final TextEditingController _everyController = TextEditingController(
     text: '1',
@@ -192,7 +190,13 @@ class _PdfSplitScreenState extends State<PdfSplitScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: theme.colorScheme.surfaceContainerLowest,
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back),
+        ),
         title: Text(AppLocalizations.of(context).splitPdfTitle),
         centerTitle: true,
       ),
@@ -216,86 +220,83 @@ class _PdfSplitScreenState extends State<PdfSplitScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
+                child: LayoutBuilder(
+                  builder: (context, _) {
+                    final l = AppLocalizations.of(context);
+                    final controls = Row(
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 34,
-                              child: Transform.scale(
-                                scale: .88,
-                                child: Checkbox(
-                                  value: _splitEvery,
-                                  onChanged: (value) =>
-                                      _setEvery(value ?? false),
-                                ),
-                              ),
-                            ),
-                            Text(AppLocalizations.of(context).splitEvery),
-                          ],
+                        SizedBox(
+                          width: 38,
+                          child: Checkbox(
+                            value: _splitEvery,
+                            onChanged: (value) => _setEvery(value ?? false),
+                            visualDensity: VisualDensity.compact,
+                          ),
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 56,
-                              child: TextField(
-                                controller: _everyController,
-                                textAlign: TextAlign.center,
-                                keyboardType: TextInputType.number,
-                                onTapOutside: (_) => FocusManager
-                                    .instance
-                                    .primaryFocus
-                                    ?.unfocus(),
-                                onChanged: (_) => setState(_recalculateEvery),
-                                decoration: const InputDecoration(
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(
-                                    vertical: 9,
-                                    horizontal: 4,
-                                  ),
-                                  border: OutlineInputBorder(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(AppLocalizations.of(context).splitPageUnit),
-                          ],
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l.splitEvery,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        if (_everyError != null)
-                          SizedBox(
-                            width: 180,
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 58,
+                          child: TextField(
+                            controller: _everyController,
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            onTapOutside: (_) =>
+                                FocusManager.instance.primaryFocus?.unfocus(),
+                            onChanged: (_) => setState(_recalculateEvery),
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: 9,
+                                horizontal: 4,
+                              ),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(l.splitPageUnit),
+                        const Spacer(),
+                        FilledButton(
+                          onPressed: _cuts.isNotEmpty && _validEveryValue
+                              ? _startSplit
+                              : null,
+                          style: FilledButton.styleFrom(
+                            shape: const StadiumBorder(),
+                            minimumSize: const Size(74, 48),
+                          ),
+                          child: Text(l.toolSplit),
+                        ),
+                      ],
+                    );
+                    final error = _everyError == null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 38,
+                              top: 4,
+                            ),
                             child: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).splitEveryHint((_pageCount ?? 1) - 1),
+                              l.splitEveryHint((_pageCount ?? 1) - 1),
                               style: TextStyle(
                                 color: theme.colorScheme.error,
                                 fontSize: 12,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    FilledButton(
-                      onPressed: _cuts.isNotEmpty && _validEveryValue
-                          ? _startSplit
-                          : null,
-                      style: FilledButton.styleFrom(
-                        shape: const StadiumBorder(),
-                        minimumSize: const Size(68, 48),
-                      ),
-                      child: Text(AppLocalizations.of(context).toolSplit),
-                    ),
-                  ],
+                          );
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [controls, error],
+                    );
+                  },
                 ),
               ),
             )
@@ -404,9 +405,7 @@ class _PdfSplitScreenState extends State<PdfSplitScreen> {
           ),
           Semantics(
             button: true,
-            label: AppLocalizations.of(
-              context,
-            ).splitCutAfterPage(afterPage),
+            label: AppLocalizations.of(context).splitCutAfterPage(afterPage),
             selected: active,
             child: Material(
               color: active
@@ -472,4 +471,3 @@ class _CutLinePainter extends CustomPainter {
   bool shouldRepaint(covariant _CutLinePainter oldDelegate) =>
       color != oldDelegate.color || active != oldDelegate.active;
 }
-
