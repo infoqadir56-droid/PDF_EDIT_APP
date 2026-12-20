@@ -346,6 +346,8 @@ class ToolCard extends StatelessWidget {
                     final itemToOpen = matchingItems.isEmpty ? null : matchingItems.first;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
+                        duration: const Duration(seconds: 3),
+                        persist: false,
                         content: Text(AppLocalizations.of(context).reduceResultMessage(
                           reduceSizeLabel(originalSize),
                           reduceSizeLabel(reducedSize),

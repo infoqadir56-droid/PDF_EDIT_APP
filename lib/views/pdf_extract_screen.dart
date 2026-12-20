@@ -1,12 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../controllers/library_controller.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../models/library_item.dart';
 import '../services/extract_pdf_service.dart';
 import '../services/pdf_thumbnail_cache.dart';
 import 'pdf_workspace_page.dart';
@@ -78,7 +77,8 @@ class _PdfExtractScreenState extends State<PdfExtractScreen> {
   Future<void> _extract() async {
     if (_exporting || _selected.isEmpty) return;
     setState(() => _exporting = true);
-    final progress = showDialog<void>(
+    final navigator = Navigator.of(context);
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
@@ -100,34 +100,18 @@ class _PdfExtractScreenState extends State<PdfExtractScreen> {
           ? sourceName.substring(0, extension)
           : sourceName;
       final outputName = '${stem}_extracted.pdf';
-      final previousIds = widget.controller.items
-          .map((item) => item.id)
-          .toSet();
-      await widget.controller.addGeneratedFile(tempPath, outputName);
-      LibraryItem? outputItem;
-      for (final item in widget.controller.items) {
-        if (!previousIds.contains(item.id) && item.kind == 'pdf') {
-          outputItem = item;
-          break;
-        }
-      }
-      if (outputItem == null) {
-        throw StateError('The extracted PDF was not added to the library.');
-      }
+      final outputItem = await widget.controller.addGeneratedFile(tempPath, outputName);
       if (!mounted) return;
-      Navigator.of(context).pop();
+      navigator.pop();
       progressOpen = false;
-      await progress;
-      Navigator.of(context).pop();
-      await Navigator.of(context).push<void>(
+      navigator.pushReplacement<void, void>(
         MaterialPageRoute<void>(
-          builder: (_) => PdfWorkspacePage(item: outputItem!),
+          builder: (_) => PdfWorkspacePage(item: outputItem),
         ),
       );
     } catch (_) {
       if (mounted) {
-        if (progressOpen) Navigator.of(context).pop();
-        await progress;
+        if (progressOpen) navigator.pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).extractFailure)),
         );
@@ -148,7 +132,15 @@ class _PdfExtractScreenState extends State<PdfExtractScreen> {
     final theme = Theme.of(context);
     final count = _pageCount;
     return Scaffold(
-      appBar: AppBar(title: Text(l.toolExtractPages), centerTitle: true),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        title: Text(l.toolExtractPages),
+        centerTitle: true,
+      ),
       body: _loadError != null
           ? Center(
               child: Padding(

@@ -1,13 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 
 import '../controllers/library_controller.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../models/library_item.dart';
 import '../services/crop_pdf_service.dart';
 import 'pdf_workspace_page.dart';
 
@@ -124,7 +123,9 @@ class _PdfCropScreenState extends State<PdfCropScreen> {
   Future<void> _crop() async {
     if (_saving || _pageSizes.isEmpty) return;
     setState(() => _saving = true);
-    final overlay = showDialog<void>(
+    final navigator = Navigator.of(context);
+    var progressOpen = true;
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
@@ -151,31 +152,16 @@ class _PdfCropScreenState extends State<PdfCropScreen> {
           ? sourceName.substring(0, extension)
           : sourceName;
       final outputName = '${stem}_cropped.pdf';
-      final previousIds = widget.controller.items
-          .map((item) => item.id)
-          .toSet();
-      await widget.controller.addGeneratedFile(tempPath, outputName);
-      LibraryItem? saved;
-      for (final item in widget.controller.items) {
-        if (!previousIds.contains(item.id) && item.kind == 'pdf') {
-          saved = item;
-          break;
-        }
-      }
+      final outputItem = await widget.controller.addGeneratedFile(tempPath, outputName);
       if (!mounted) return;
-      Navigator.of(context).pop(); // progress
-      await overlay;
-      final outputItem = saved;
-      if (outputItem == null)
-        throw StateError('The cropped PDF was not added to the library.');
-      Navigator.of(context).pop();
-      await Navigator.of(context).push<void>(MaterialPageRoute(
+      navigator.pop();
+      progressOpen = false;
+      navigator.pushReplacement<void, void>(MaterialPageRoute(
         builder: (_) => PdfWorkspacePage(item: outputItem),
       ));
     } catch (error) {
       if (mounted) {
-        Navigator.of(context).pop();
-        await overlay;
+        if (progressOpen) navigator.pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).cropFailure)),
         );

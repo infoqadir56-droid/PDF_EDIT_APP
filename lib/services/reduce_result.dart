@@ -13,6 +13,8 @@ int percentSmaller(int originalBytes, int reducedBytes) {
 }
 
 String reduceSizeLabel(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
   final megabytes = bytes / (1024 * 1024);
   return '${megabytes.toStringAsFixed(1)} MB';
 }

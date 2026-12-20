@@ -142,7 +142,7 @@ class LibraryController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> addGeneratedFile(String sourcePath, String name, {String kind = 'pdf', String? targetDirectory}) async {
+  Future<LibraryItem> addGeneratedFile(String sourcePath, String name, {String kind = 'pdf', String? targetDirectory}) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final libraryDir = Directory(targetDirectory ?? '${dir.path}${Platform.pathSeparator}paper_library');
@@ -158,14 +158,16 @@ class LibraryController extends ChangeNotifier {
         suffix++;
       }
       final copied = await File(sourcePath).copy(destination);
-      items.insert(0, LibraryItem(
+      final item = LibraryItem(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         name: safeName,
         path: copied.path,
         kind: kind,
         addedAt: DateTime.now(),
-      ));
+      );
+      items.insert(0, item);
       await _save();
+      return item;
     } catch (_) {
       error = 'Could not add the generated file to your library.';
       notifyListeners();
