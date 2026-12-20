@@ -1,5 +1,2 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
-
-// ML Kit's current simulator pods require x86_64.
-EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 arm64

@@ -54,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Prepare Flutter iOS configuration
+        run: flutter build ios --simulator --debug --no-codesign --config-only
+
       - name: Install CocoaPods
         id: pods
         run: cd ios && pod install --repo-update
@@ -99,6 +102,7 @@ jobs:
           if grep -Eq "Pods[_-]Runner.*not found|Linker command failed|ld:.*framework not found" "$RUNNER_TEMP/ios-build.log"; then
             set +e
             grep -n 'EXCLUDED_ARCHS' ios/Flutter/Generated.xcconfig ios/Flutter/Debug.xcconfig || true
+            xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -showBuildSettings 2>&1 | grep -E '(^Build settings for|^[[:space:]]*(ARCHS|EXCLUDED_ARCHS|LIBRARY_SEARCH_PATHS|PODS_CONFIGURATION_BUILD_DIR) =)' | tail -40
             xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build 2>&1 | grep -E 'error:|Pods[_-]Runner' | tail -80
           fi
 
