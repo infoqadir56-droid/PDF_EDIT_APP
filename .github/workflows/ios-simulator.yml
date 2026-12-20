@@ -98,7 +98,8 @@ jobs:
           if flutter build ios --simulator --debug --no-codesign -v > "$RUNNER_TEMP/ios-build.log" 2>&1; then
             echo 'Flutter iOS build completed.'
           else
-            echo 'Flutter iOS build failed. See linker diagnostics below.'
+            echo 'Flutter iOS build failed. Relevant errors:'
+            grep -E -A 6 'duplicate symbol|Error \(Xcode\)|error:|Linker command failed|Failed to build|Encountered error' "$RUNNER_TEMP/ios-build.log" | tail -120 || true
             exit 1
           fi
 
