@@ -113,6 +113,8 @@ void _splitWorker(Map<String, Object?> args) async {
         if (cancelled) throw const ConversionCancelledException();
         final range = ranges[rangeIndex];
         final output = sf.PdfDocument();
+        // Preserve the source page coordinates without adding PDF margins.
+        output.pageSettings.margins.all = 0;
         try {
           for (
             var pageIndex = range.start - 1;

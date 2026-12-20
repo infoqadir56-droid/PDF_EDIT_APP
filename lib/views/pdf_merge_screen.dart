@@ -138,6 +138,8 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
     setState(() => _working = true);
     try {
       final output = sf.PdfDocument();
+      // Page templates already contain the source page's margins.
+      output.pageSettings.margins.all = 0;
       final opened = <String, sf.PdfDocument>{};
       try {
         final outputPages = _showPages
