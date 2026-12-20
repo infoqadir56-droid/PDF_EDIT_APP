@@ -98,6 +98,7 @@ jobs:
         run: |
           if grep -Eq "Pods[_-]Runner.*not found|Linker command failed|ld:.*framework not found" "$RUNNER_TEMP/ios-build.log"; then
             set +e
+            grep -n 'EXCLUDED_ARCHS' ios/Flutter/Generated.xcconfig ios/Flutter/Debug.xcconfig || true
             xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build 2>&1 | grep -E 'error:|Pods[_-]Runner' | tail -80
           fi
 
