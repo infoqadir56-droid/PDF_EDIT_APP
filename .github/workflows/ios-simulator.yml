@@ -94,11 +94,23 @@ jobs:
       - name: Build iOS Simulator app
         id: build
         shell: bash
-        run: flutter build ios --simulator --debug --no-codesign 2>&1 | tee "$RUNNER_TEMP/ios-build.log"
+        run: |
+          if flutter build ios --simulator --debug --no-codesign -v > "$RUNNER_TEMP/ios-build.log" 2>&1; then
+            echo 'Flutter iOS build completed.'
+          else
+            echo 'Flutter iOS build failed. See linker diagnostics below.'
+            exit 1
+          fi
 
       - name: Diagnose Xcode linker failure
         if: ${{ failure() && steps.build.outcome == 'failure' }}
         run: |
+          if grep -q 'duplicate symbol' "$RUNNER_TEMP/ios-build.log"; then
+            echo 'Duplicate symbols and contributing object files:'
+            grep -A 6 'duplicate symbol' "$RUNNER_TEMP/ios-build.log" | head -160 || true
+            exit 0
+          fi
+          grep -E 'Error \(Xcode\)|error:|Linker command failed' "$RUNNER_TEMP/ios-build.log" | tail -80 || true
           if grep -Eq "Pods[_-]Runner.*not found|Linker command failed|ld:.*framework not found" "$RUNNER_TEMP/ios-build.log"; then
             set +e
             grep -n 'EXCLUDED_ARCHS' ios/Flutter/Generated.xcconfig ios/Flutter/Debug.xcconfig || true
