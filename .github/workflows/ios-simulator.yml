@@ -6,7 +6,7 @@ on:
       use_spm:
         description: Enable Flutter Swift Package Manager
         type: boolean
-        default: true
+        default: false
         required: false
 
 permissions:
